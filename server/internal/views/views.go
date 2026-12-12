@@ -1,0 +1,166 @@
+// Package views shapes models into JSON responses (the "V" of MVC for an API).
+package views
+
+import (
+	"time"
+
+	"mukky/server/internal/models"
+)
+
+const dateLayout = "2006-01-02"
+
+func FormatDate(t time.Time) string { return t.Format(dateLayout) }
+
+type Category struct {
+	ID   string `json:"id"`
+	Key  string `json:"key"`
+	Name string `json:"name"`
+	Kind string `json:"kind"`
+}
+
+type Transaction struct {
+	ID          string   `json:"id"`
+	Kind        string   `json:"kind"`
+	Amount      float64  `json:"amount"`
+	Title       string   `json:"title"`
+	TaxWithheld float64  `json:"taxWithheld"`
+	Date        string   `json:"date"`
+	Category    Category `json:"category"`
+}
+
+type Profile struct {
+	ID            string   `json:"id"`
+	DisplayName   string   `json:"displayName"`
+	Email         string   `json:"email"`
+	MonthlyBudget *float64 `json:"monthlyBudget"`
+	DailyReminder bool     `json:"dailyReminder"`
+	Stats         *Stats   `json:"stats,omitempty"`
+}
+
+type Stats struct {
+	TransactionsThisMonth int `json:"transactionsThisMonth"`
+	DaysRecorded          int `json:"daysRecorded"`
+}
+
+func Categories(cs []models.Category) []Category {
+	out := make([]Category, 0, len(cs))
+	for _, c := range cs {
+		out = append(out, Category{ID: c.ID, Key: c.Key, Name: c.Name, Kind: c.Kind})
+	}
+	return out
+}
+
+func TransactionOf(t models.Transaction) Transaction {
+	return Transaction{
+		ID: t.ID, Kind: t.Kind, Amount: t.Amount.Baht(), Title: t.Title, TaxWithheld: t.TaxWithheld.Baht(),
+		Date:     FormatDate(t.Date),
+		Category: Category{ID: t.CategoryID, Key: t.CategoryKey, Name: t.Category, Kind: t.Kind},
+	}
+}
+
+func Transactions(ts []models.Transaction) []Transaction {
+	out := make([]Transaction, 0, len(ts))
+	for _, t := range ts {
+		out = append(out, TransactionOf(t))
+	}
+	return out
+}
+
+func ProfileOf(p *models.Profile, email string, st *Stats) Profile {
+	var b *float64
+	if p.MonthlyBudget != nil {
+		v := p.MonthlyBudget.Baht()
+		b = &v
+	}
+	return Profile{ID: p.ID, DisplayName: p.DisplayName, Email: email, MonthlyBudget: b, DailyReminder: p.DailyReminder, Stats: st}
+}
+
+type CategoryTotal struct {
+	Category Category `json:"category"`
+	Total    float64  `json:"total"`
+	Percent  float64  `json:"percent"`
+}
+
+type DayTotal struct {
+	Date    string  `json:"date"`
+	Expense float64 `json:"expense"`
+	Income  float64 `json:"income"`
+}
+
+type MonthSummary struct {
+	Month        string          `json:"month"`
+	Empty        bool            `json:"empty"`
+	Income       float64         `json:"income"`
+	Expense      float64         `json:"expense"`
+	Balance      float64         `json:"balance"`
+	Savings      float64         `json:"savings"`
+	TaxWithheld  float64         `json:"taxWithheld"`
+	SpentPercent float64         `json:"spentPercent"`
+	AvgPerDay    float64         `json:"avgPerDay"`
+	DaysElapsed  int             `json:"daysElapsed"`
+	Budget       *float64        `json:"budget"`
+	ByCategory   []CategoryTotal `json:"byCategory"`
+	Daily        []DayTotal      `json:"daily"`
+}
+
+func MonthSummaryOf(s models.MonthSummary) MonthSummary {
+	out := MonthSummary{
+		Month:  time.Date(s.Year, time.Month(s.Month), 1, 0, 0, 0, 0, time.UTC).Format("2006-01"),
+		Empty:  s.TransactionCnt == 0,
+		Income: s.Income.Baht(), Expense: s.Expense.Baht(), Balance: s.Balance.Baht(),
+		Savings: s.Savings.Baht(), TaxWithheld: s.TaxWithheld.Baht(),
+		SpentPercent: s.SpentPercent, AvgPerDay: s.AvgPerDay.Baht(), DaysElapsed: s.DaysElapsed,
+		ByCategory: []CategoryTotal{}, Daily: []DayTotal{},
+	}
+	if s.Budget != nil {
+		b := s.Budget.Baht()
+		out.Budget = &b
+	}
+	for _, c := range s.ByCategory {
+		pct := 0.0
+		if s.Expense > 0 {
+			pct = float64(int64(float64(c.Total)/float64(s.Expense)*1000+0.5)) / 10
+		}
+		out.ByCategory = append(out.ByCategory, CategoryTotal{
+			Category: Category{ID: c.CategoryID, Key: c.Key, Name: c.Name, Kind: models.KindExpense},
+			Total:    c.Total.Baht(), Percent: pct,
+		})
+	}
+	for _, d := range s.Daily {
+		out.Daily = append(out.Daily, DayTotal{Date: FormatDate(d.Date), Expense: d.Expense.Baht(), Income: d.Income.Baht()})
+	}
+	return out
+}
+
+type WeekDay struct {
+	Date     string `json:"date"`
+	HasItems bool   `json:"hasItems"`
+	IsToday  bool   `json:"isToday"`
+}
+
+type Day struct {
+	Date          string        `json:"date"`
+	Spent         float64       `json:"spent"`
+	Income        float64       `json:"income"`
+	FoodAvgPerDay float64       `json:"foodAvgPerDay"`
+	MonthBalance  float64       `json:"monthBalance"`
+	Week          []WeekDay     `json:"week"`
+	Items         []Transaction `json:"items"`
+}
+
+func DayOf(d models.DayView) Day {
+	out := Day{
+		Date: FormatDate(d.Date), Spent: d.Spent.Baht(), Income: d.Income.Baht(),
+		FoodAvgPerDay: d.FoodAvgPerDay.Baht(), MonthBalance: d.MonthBalance.Baht(),
+		Items: Transactions(d.Items), Week: []WeekDay{},
+	}
+	for _, w := range d.Week {
+		out.Week = append(out.Week, WeekDay{Date: FormatDate(w.Date), HasItems: w.HasItems, IsToday: w.IsToday})
+	}
+	return out
+}
+
+type ErrorBody struct {
+	Error   string `json:"error"`
+	Message string `json:"message"`
+}

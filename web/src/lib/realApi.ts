@@ -1,0 +1,40 @@
+import type { Api } from './types'
+
+export class ApiError extends Error {
+  constructor(public status: number, message: string) { super(message) }
+}
+
+export function makeRealApi(baseUrl: string, getToken: () => Promise<string | null>): Api {
+  async function call(path: string, init: RequestInit = {}): Promise<Response> {
+    const token = await getToken()
+    const res = await fetch(baseUrl.replace(/\/$/, '') + '/api/v1' + path, {
+      ...init,
+      headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}), ...init.headers },
+    })
+    if (!res.ok) {
+      const body = await res.json().catch(() => null)
+      throw new ApiError(res.status, body?.message ?? 'มีบางอย่างผิดพลาด ลองใหม่อีกครั้งนะ')
+    }
+    return res
+  }
+  const json = async <T,>(path: string, init?: RequestInit) => (await call(path, init)).json() as Promise<T>
+  const body = (v: unknown) => JSON.stringify(v)
+  const qs = (o: Record<string, string | undefined>) => {
+    const p = new URLSearchParams(); Object.entries(o).forEach(([k, v]) => v && p.set(k, v)); const s = p.toString(); return s ? '?' + s : ''
+  }
+  return {
+    categories: async () => (await json<{ items: never[] }>('/categories')).items,
+    day: (date) => json(`/days/${date}`),
+    summary: (month) => json(`/summary${qs({ month })}`),
+    transactions: async (q) => (await json<{ items: never[] }>(`/transactions${qs({ month: q.month, kind: q.kind || undefined, category: q.category, q: q.q })}`)).items,
+    createTx: (i) => json('/transactions', { method: 'POST', body: body(i) }),
+    updateTx: (id, i) => json(`/transactions/${id}`, { method: 'PATCH', body: body(i) }),
+    deleteTx: async (id) => { await call(`/transactions/${id}`, { method: 'DELETE' }) },
+    me: () => json('/me'),
+    updateMe: (p) => json('/me', { method: 'PATCH', body: body(p.monthlyBudget === null ? { ...p, monthlyBudget: undefined, clearBudget: true } : p) }),
+    exportMonth: async (month) => {
+      const res = await call(`/export${qs({ month })}`)
+      return { blob: await res.blob(), filename: `mukky-money-${month}.xlsx` }
+    },
+  }
+}

@@ -1,0 +1,84 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { AnimatePresence } from 'motion/react'
+import { useMemo, useState } from 'react'
+import { MonthPicker } from '../components/MonthPicker'
+import { useShell } from '../components/Shell'
+import { useToast } from '../components/Toast'
+import { TxRow } from '../components/TxRow'
+import { CatIcon, Illustration, Ico, Seg, Skeleton } from '../components/Ui'
+import { useAuth } from '../lib/auth'
+import { baht, dayShort, monthLabel } from '../lib/format'
+import type { Kind, Tx } from '../lib/types'
+import { useMonthParam } from './SummaryPage'
+
+export default function TransactionsPage() {
+  const { api } = useAuth()
+  const qc = useQueryClient()
+  const toast = useToast()
+  const { openAdd, editTx } = useShell()
+  const [month, setMonth] = useMonthParam()
+  const [picker, setPicker] = useState(false)
+  const [kind, setKind] = useState<Kind | ''>('')
+  const [cat, setCat] = useState('')
+  const [text, setText] = useState('')
+  const [debounced, setDebounced] = useState('')
+  const cats = useQuery({ queryKey: ['cats'], queryFn: api.categories, staleTime: Infinity })
+  const q = useQuery({ queryKey: ['tx', month, kind, cat, debounced], queryFn: () => api.transactions({ month, kind, category: cat, q: debounced }), placeholderData: (d) => d })
+  const del = useMutation({
+    mutationFn: (t: Tx) => api.deleteTx(t.id),
+    onSuccess: (_r, t) => { qc.invalidateQueries(); toast({ tone: 'info', text: `ลบ “${t.title || t.category.name}” แล้ว`, action: { label: 'เอาคืน', run: () => api.createTx({ categoryId: t.category.id, kind: t.kind, amount: t.amount, title: t.title, date: t.date, taxWithheld: t.taxWithheld }).then(() => qc.invalidateQueries()) } }) },
+  })
+  const onText = (v: string) => { setText(v); clearTimeout((onText as unknown as { t?: number }).t); (onText as unknown as { t?: number }).t = window.setTimeout(() => setDebounced(v), 220) }
+
+  const groups = useMemo(() => {
+    const m = new Map<string, Tx[]>()
+    q.data?.forEach((t) => m.set(t.date, [...(m.get(t.date) ?? []), t]))
+    return [...m.entries()]
+  }, [q.data])
+  const totals = useMemo(() => ({
+    in: q.data?.filter((t) => t.kind === 'income').reduce((s, t) => s + t.amount, 0) ?? 0,
+    out: q.data?.filter((t) => t.kind === 'expense').reduce((s, t) => s + t.amount, 0) ?? 0,
+  }), [q.data])
+  const visibleCats = (cats.data ?? []).filter((c) => !kind || c.kind === kind)
+
+  return (
+    <div className="page">
+      <header className="mk-head">
+        <h1 className="title" style={{ margin: 0 }}>รายการ</h1>
+        <button className="mk-month" onClick={() => setPicker(true)}>{monthLabel(month)}<Ico n="down" size={18} /></button>
+      </header>
+
+      <div className="mk-search"><Ico n="search" size={20} /><input value={text} onChange={(e) => onText(e.target.value)} placeholder="ค้นหารายการหรือหมวด" aria-label="ค้นหา" />
+        {text && <button className="clear" onClick={() => { setText(''); setDebounced('') }} aria-label="ล้างคำค้น"><Ico n="x" size={18} /></button>}</div>
+
+      <Seg label="ประเภท" value={kind} onChange={(k) => { setKind(k); setCat('') }} options={[['', 'ทั้งหมด'], ['income', 'รายรับ'], ['expense', 'รายจ่าย']]} />
+
+      <div className="chips" role="group" aria-label="หมวดหมู่">
+        {visibleCats.map((c) => (
+          <button key={c.id} className={'mk-chip' + (cat === c.id ? ' on' : '')} aria-pressed={cat === c.id} onClick={() => setCat(cat === c.id ? '' : c.id)}>
+            <CatIcon k={c.key} size={28} />{c.name}</button>
+        ))}
+      </div>
+
+      <div className="mk-grid2 totals">
+        <div className="mk-stat mint"><div className="mk-stat-top">รายรับ</div><div className="mk-stat-num">+{baht(totals.in)}</div></div>
+        <div className="mk-stat pink"><div className="mk-stat-top">รายจ่าย</div><div className="mk-stat-num">-{baht(totals.out)}</div></div>
+      </div>
+
+      {!q.data && <div className="stack"><Skeleton h={64} /><Skeleton h={64} /><Skeleton h={64} /></div>}
+      {q.data && groups.length === 0 && (
+        <div className="empty-day"><Illustration /><b>ไม่พบรายการ</b><p>{debounced || kind || cat ? 'ลองเปลี่ยนตัวกรองดูนะ' : 'เดือนนี้ยังว่างอยู่เลย'}</p>
+          <button className="mk-btn sm" onClick={() => openAdd()}><Ico n="plus" size={18} />เพิ่มรายการ</button></div>
+      )}
+      <div className="tx-groups">
+        {groups.map(([date, items]) => (
+          <section key={date} className="mk-card tx-group">
+            <div className="mk-day"><span>{dayShort(date)}</span><span>ใช้ {baht(items.filter((t) => t.kind === 'expense').reduce((s, t) => s + t.amount, 0))}</span></div>
+            <AnimatePresence initial={false}>{items.map((t, i) => <TxRow key={t.id} tx={t} index={i} onOpen={editTx} onDelete={(x) => del.mutate(x)} />)}</AnimatePresence>
+          </section>
+        ))}
+      </div>
+      <MonthPicker open={picker} month={month} onPick={setMonth} onClose={() => setPicker(false)} />
+    </div>
+  )
+}

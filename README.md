@@ -1,61 +1,28 @@
-# SpendWise — Frontend (Phase 1)
+# Mukky Money
 
-เว็บแอปทำบัญชีรายรับรายจ่ายส่วนบุคคล พร้อมผู้ช่วย AI — ส่วน **Frontend เฟส 1**
-สร้างด้วย **React + Vite + Tailwind CSS v4**
-
-> เฟสนี้เป็น UI ทั้งหมดที่ทำงานได้จริงบน **ข้อมูลจำลอง (mock) ในเครื่อง** ยังไม่ต่อ backend/Supabase
-> โครงสร้าง API layer ออกแบบให้สลับไปเรียก Go backend จริงได้ภายหลังโดยแทบไม่ต้องแก้ component
-
-## ฟีเจอร์ในเฟสนี้
-
-- 🔐 **Login / Register** (mock auth เก็บ session ใน localStorage)
-- 📊 **Dashboard** — การ์ดสรุปรายรับ/รายจ่าย/คงเหลือ, Pie รายจ่ายตามหมวด, Line แนวโน้ม 6 เดือน, รายการล่าสุด
-- 💸 **Transactions** — filter เดือน/ประเภท/หมวด, quick-add ด้วย AI (พิมพ์ “KFC 249” → AI จัดหมวดให้), เพิ่ม/แก้ไข/ลบ
-- 🎯 **Goals** — progress bar + ปุ่ม “ให้ AI วางแผนออม” (คำนวณเงินออม/เดือน, OT, หมวดที่ควรลด)
-- ✨ **What-if** — ถามภาษาไทยอิสระ แล้วดูผลกระทบต่อเดือน/ปี/5 ปี
-- ⚙️ **Settings** — แก้ฐานเงินเดือน + จัดการหมวดหมู่ที่สร้างเอง
-
-UI ภาษาไทย, responsive (mobile-first), แสดงเงินรูปแบบ `1,234.56 ฿`
-
-## เริ่มใช้งาน
-
-```bash
-npm install
-npm run dev      # เปิด http://localhost:5173
-```
-
-หน้า Login (เดโม): กรอกอีเมล/รหัสผ่านใดก็ได้ (รหัสอย่างน้อย 6 ตัว) เพื่อเข้าใช้งาน
-
-```bash
-npm run build    # production build
-npm run lint     # ตรวจโค้ดด้วย oxlint
-```
-
-## โครงสร้างโค้ด
+แอปจดรายรับ-รายจ่าย (mobile first) — React + Go (MVC) + Supabase PostgreSQL
 
 ```
-src/
-  lib/
-    format.js       ฟังก์ชัน format เงิน/วันที่ (ภาษาไทย, พ.ศ.)
-    mockData.js     seed หมวดหมู่ + รายการ 6 เดือน + เป้าหมาย (อิง schema ใน PROJECT_SPEC.md)
-    api.js          fake API layer (async) จำลอง REST endpoints + logic AI
-  context/
-    AuthContext.jsx auth แบบจำลอง
-  components/
-    ui.jsx          UI primitives (Button, Card, Input, Modal, Badge, ไอคอนหมวด ...)
-    Layout.jsx      sidebar (desktop) + bottom nav (mobile)
-    MonthPicker.jsx
-  pages/            Login, Dashboard, Transactions, Goals, WhatIf, Settings
+web/      React + Vite + TS, motion, TanStack Query, PWA
+server/   Go + Gin — MVC: models (DB) · views (JSON) · controllers · routes · middleware
 ```
 
-## เชื่อมต่อ backend จริง (เฟสถัดไป)
+## รันแบบทดลอง (ไม่ต้องมี backend)
+```
+cd web && npm i && npm run dev
+```
+ปล่อย `VITE_*` ว่างไว้ → โหมดเดโม ข้อมูลเก็บใน localStorage (login: `mukky@example.com` / `mukky1234`)
 
-1. คัดลอก `.env.example` เป็น `.env` แล้วใส่ค่า `VITE_SUPABASE_*` และ `VITE_API_BASE_URL`
-2. แทนที่ฟังก์ชันใน `src/lib/api.js` ด้วย `fetch()` ที่แนบ `Authorization: Bearer <JWT>`
-3. แทน `AuthContext` ด้วย `supabase-js` (`signInWithPassword`, `onAuthStateChange`)
+## รันของจริง
+1. Supabase: สร้างโปรเจกต์ แล้วรัน `server/internal/database/migrations/001_init.sql` ใน SQL editor
+2. `server/.env` (ดู `.env.example`) → `cd server && go run ./cmd/api` (ใช้ `-migrate` เพื่อ apply SQL)
+3. `web/.env.local` → `VITE_API_URL`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`
 
-รูปแบบข้อมูลที่ทุกฟังก์ชันคืนค่าถูกออกแบบให้ตรงกับ endpoint ใน [PROJECT_SPEC.md](PROJECT_SPEC.md) แล้ว
+## API (`/api/v1`, Bearer = Supabase JWT)
+`GET /me` `PATCH /me` · `GET /categories` · `GET|POST /transactions` `PATCH|DELETE /transactions/:id` ·
+`GET /days/:date` · `GET /summary?month=YYYY-MM` · `GET /export?month=YYYY-MM` (xlsx)
 
-## Tech stack
+ตอน `APP_ENV=development` ใช้ `Authorization: Bearer dev-<uuid>` ได้เพื่อทดสอบโดยไม่ต้องมี Supabase (ปิดอัตโนมัติใน production)
 
-React 19 · Vite 8 · Tailwind CSS v4 · React Router · TanStack Query · Recharts · lucide-react
+## ทดสอบ
+`cd server && go test ./...` · `cd web && npm test`

@@ -1,0 +1,45 @@
+// Package routes wires URLs to controllers.
+package routes
+
+import (
+	"net/http"
+
+	"github.com/gin-contrib/cors"
+	"github.com/gin-gonic/gin"
+
+	"mukky/server/internal/config"
+	"mukky/server/internal/controllers"
+	"mukky/server/internal/middleware"
+)
+
+func Setup(cfg config.Config, ctl *controllers.Controller) (*gin.Engine, error) {
+	if !cfg.IsDev() {
+		gin.SetMode(gin.ReleaseMode)
+	}
+	r := gin.New()
+	r.Use(gin.Recovery(), gin.Logger())
+	r.Use(cors.New(cors.Config{
+		AllowOrigins:  cfg.AllowedOrigins,
+		AllowMethods:  []string{"GET", "POST", "PATCH", "DELETE", "OPTIONS"},
+		AllowHeaders:  []string{"Authorization", "Content-Type"},
+		ExposeHeaders: []string{"Content-Disposition"},
+	}))
+	r.GET("/healthz", func(c *gin.Context) { c.JSON(http.StatusOK, gin.H{"ok": true}) })
+
+	auth, err := middleware.Auth(cfg)
+	if err != nil {
+		return nil, err
+	}
+	api := r.Group("/api/v1", auth)
+	api.GET("/me", ctl.Me)
+	api.PATCH("/me", ctl.UpdateMe)
+	api.GET("/categories", ctl.Categories)
+	api.GET("/transactions", ctl.ListTransactions)
+	api.POST("/transactions", ctl.CreateTransaction)
+	api.PATCH("/transactions/:id", ctl.UpdateTransaction)
+	api.DELETE("/transactions/:id", ctl.DeleteTransaction)
+	api.GET("/days/:date", ctl.Day)
+	api.GET("/summary", ctl.Summary)
+	api.GET("/export", ctl.Export)
+	return r, nil
+}
