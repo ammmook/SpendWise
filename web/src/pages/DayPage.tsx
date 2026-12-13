@@ -1,7 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { AnimatePresence, motion } from 'motion/react'
+import mascot from '../assets/mascot-coins.svg'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { CatIcon, Illustration, Ico, Money, Ring, Skeleton } from '../components/Ui'
+import { Illustration, Ico, Money, Ring, Skeleton } from '../components/Ui'
 import { TxRow } from '../components/TxRow'
 import { useShell } from '../components/Shell'
 import { WeekStrip } from '../components/WeekStrip'
@@ -24,7 +25,6 @@ export default function DayPage() {
   const d = q.data
   const sum = useQuery({ queryKey: ['summary', today.slice(0, 7)], queryFn: () => api.summary(today.slice(0, 7)), staleTime: 20_000 })
   const pct = sum.data && !sum.data.empty ? Math.min(sum.data.spentPercent, 100) : null
-  const top = d?.items.filter((t) => t.kind === 'expense').sort((a, b) => b.amount - a.amount)[0]
   const go = (to: string) => nav(`/day/${to}`)
   const del = useMutation({
     mutationFn: (t: Tx) => api.deleteTx(t.id),
@@ -47,7 +47,7 @@ export default function DayPage() {
 
           <section className="mk-hero2" aria-label="สรุปวัน">
             <i className="blob1" /><i className="blob2" />
-            {top && <span className="stk"><CatIcon k={top.category.key} size={64} /></span>}
+            <span className="stk"><img src={mascot} alt="" /></span>
             <div className="t">
               <div className="mk-eyebrow">{date === today ? 'ใช้ไปวันนี้' : `ใช้ไปวันที่ ${dayShort(date)}`}</div>
               <div className="mk-big">{d ? <Money value={d.spent} /> : <Skeleton h={50} w={160} />}</div>
@@ -56,7 +56,7 @@ export default function DayPage() {
           </section>
 
           <Link to="/summary" className="mk-teaser2">
-            {pct !== null && <div className="mk-ring sm"><Ring pct={pct} size={56} r={22} sw={7} col="#FF6FA5" track="rgba(255,255,255,.2)" /><div>{Math.round(pct)}%</div></div>}
+            {pct !== null && <div className="mk-ring sm"><Ring pct={pct} size={56} r={22} sw={7} col="#14231c" track="rgba(20,35,28,.18)" /><div>{Math.round(pct)}%</div></div>}
             <div><small>คงเหลือเดือนนี้</small><b>{d ? <Money value={d.monthBalance} /> : '—'}</b></div>
             <span className="go" aria-label="ดูสรุปเดือน"><Ico n="right" size={22} /></span>
           </Link>
@@ -71,9 +71,13 @@ export default function DayPage() {
               <button className="mk-btn sm" onClick={() => openAdd({ date })}><Ico n="plus" size={18} />จดรายการ</button>
             </motion.div>
           )}
-          <AnimatePresence initial={false}>
-            {d?.items.map((t, i) => <TxRow key={t.id} tx={t} index={i} onOpen={editTx} onDelete={(x) => del.mutate(x)} />)}
-          </AnimatePresence>
+          {!!d?.items.length && (
+            <div className="mk-list">
+              <AnimatePresence initial={false}>
+                {d.items.map((t, i) => <TxRow key={t.id} tx={t} index={i} onOpen={editTx} onDelete={(x) => del.mutate(x)} />)}
+              </AnimatePresence>
+            </div>
+          )}
         </section>
       </div>
     </div>

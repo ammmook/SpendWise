@@ -1,34 +1,34 @@
 /* Mukky Money — generated from tokens.json */
 :root, [data-theme="light"] {
   --surface: #ffffff;
-  --surface-soft: #faf8ff;
-  --line: #ece8f7;
-  --line-strong: #d9d3ee;
-  --ink: #2b2350;
-  --ink-muted: #5f5988;
-  --pink: #ff6fa5;
-  --pink-tint: #ffe9f2;
+  --surface-soft: #fff4dc;
+  --line: #e6dfcf;
+  --line-strong: #cfc6b2;
+  --ink: #14231c;
+  --ink-muted: #4c5a52;
+  --pink: #ff6aa2;
+  --pink-tint: #ffe3ee;
   --yellow: #ffd23f;
-  --yellow-tint: #fff6d1;
+  --yellow-tint: #fff1b8;
   --mint: #2ec4a0;
-  --mint-tint: #ddf7ef;
-  --sky: #4da3ff;
-  --sky-tint: #e1f0ff;
-  --violet: #8f73ff;
-  --violet-deep: #6c47f0;
+  --mint-tint: #d3f5e8;
+  --sky: #4aa8ff;
+  --sky-tint: #dcefff;
+  --violet: #c9f26b;
+  --violet-deep: #c2185b;
   --on-violet-deep: #ffffff;
-  --violet-tint: #ece6ff;
-  --orange: #ff8a4c;
-  --orange-tint: #ffebdd;
+  --violet-tint: #eefbc9;
+  --orange: #ff8147;
+  --orange-tint: #ffe5d4;
   --coral: #f2555f;
-  --coral-tint: #ffe4e6;
-  --cyan: #26c6da;
-  --cyan-tint: #d9f6fa;
-  --lilac: #a9a3c7;
-  --lilac-tint: #f0eef8;
+  --coral-tint: #ffe1e3;
+  --cyan: #22c3d8;
+  --cyan-tint: #d3f4f8;
+  --lilac: #b7b0a3;
+  --lilac-tint: #efebe2;
   --positive: #0b7f63;
-  --negative: #d12b5f;
-  --focus-ring: #6c47f0;
+  --negative: #c8284f;
+  --focus-ring: #14231c;
   --cat-food: var(--orange);
   --cat-debt: var(--coral);
   --cat-saving: var(--mint);
@@ -38,9 +38,9 @@
   --cat-trip: var(--violet);
   --cat-shop: var(--yellow);
   --cat-other: var(--lilac);
-  --shadow-card: 0 6px 20px rgba(111,84,214,0.10);
-  --shadow-pop: 0 14px 36px rgba(111,84,214,0.16);
-  --shadow-fab: 0 8px 18px rgba(255,111,165,0.45);
+  --shadow-card: 4px 5px 0 #14231c;
+  --shadow-pop: 0 18px 40px rgba(20,35,28,.22);
+  --shadow-fab: 0 4px 0 #14231c;
 }
 :root {
   --space-1: 4px;
@@ -51,12 +51,15 @@
   --space-6: 24px;
   --space-7: 32px;
   --space-8: 48px;
-  --radius-sm: 10px;
-  --radius-md: 16px;
+  --radius-sm: 8px;
+  --radius-md: 18px;
   --radius-lg: 24px;
   --radius-xl: 32px;
   --radius-pill: 999px;
-  --font-sans: "Google Sans", "Noto Sans Thai", system-ui, sans-serif;
+  --font-sans: "Anuphan", "Noto Sans Thai", system-ui, sans-serif;
+  --font-display: "Prompt", "Anuphan", "Noto Sans Thai", system-ui, sans-serif;
+  --lime: #c9f26b; --lime-tint: #eefbc9; --ink-2: #26382f; --on-ink: #ffffff; --on-ink-muted: #bfd0c6; --pink-deep: #c2185b;
+  --shadow-key: 0 4px 0 #14231c; --shadow-hard-yellow: 5px 6px 0 #ffd23f; --shadow-hard-pink: 5px 6px 0 #ff6aa2;
   --font-ekkamai: "Ekkamai Vibe", "Noto Sans Thai", system-ui, sans-serif;
 }
 .num-xl { font-family: var(--font-sans); font-size: 44px; line-height: 52px; font-weight: 700; }

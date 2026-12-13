@@ -1,5 +1,6 @@
 import { animate, useMotionValue, useReducedMotion, useTransform, motion } from 'motion/react'
 import { useEffect, type ReactNode } from 'react'
+import emptyArt from '../assets/empty.svg'
 import { CATEGORY_ART } from '../lib/categoryArt'
 import { baht } from '../lib/format'
 
@@ -66,16 +67,7 @@ export function Field({ label, error, help, children }: { label: string; error?:
 }
 
 export function Illustration() {
-  return (
-    <svg className="mk-illus" width="180" height="150" viewBox="0 0 180 150" aria-hidden="true">
-      <circle cx="90" cy="78" r="62" fill="#ECE6FF" />
-      <circle cx="146" cy="32" r="14" fill="#FFD23F" /><circle cx="28" cy="46" r="9" fill="#FF6FA5" /><circle cx="150" cy="116" r="8" fill="#2EC4A0" />
-      <rect x="52" y="44" width="76" height="68" rx="22" fill="#fff" stroke="#D9D3EE" strokeWidth="3" />
-      <circle cx="76" cy="74" r="4" fill="#2B2350" /><circle cx="104" cy="74" r="4" fill="#2B2350" />
-      <path d="M78 90q12 8 24 0" fill="none" stroke="#2B2350" strokeWidth="3.5" strokeLinecap="round" />
-      <ellipse cx="66" cy="84" rx="6" ry="4" fill="#FF7BA9" opacity=".5" /><ellipse cx="114" cy="84" rx="6" ry="4" fill="#FF7BA9" opacity=".5" />
-    </svg>
-  )
+  return <img className="mk-illus" src={emptyArt} width={200} height={200} alt="" />
 }
 
 /** Segmented control. The pill slides with a plain CSS transform (no layout projection), so it stays smooth on phones. */
