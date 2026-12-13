@@ -147,6 +147,7 @@ h1, h2, h3, .title, .mk-ttl, .mk-big, .mk-stat-num, .mk-hero-num, .mk-tx-a, .mk-
   .stats .mk-stat.pink { margin-top: 0; margin-left: 24px; min-height: 104px; }
   .stats .mk-stat-num { font-size: clamp(26px, 8vw, 32px); }
 }
+.mk-ring.white { box-sizing: border-box; } .mk-ring.white svg { display: block; }
 .mk-ring.white > div { font-size: 15px; line-height: 17px; align-content: center; }
 .mk-ring.white small { font-size: 10px; line-height: 13px; }
 
