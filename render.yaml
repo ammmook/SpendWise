@@ -1,0 +1,21 @@
+# Render Blueprint: deploys the Go API on the free plan.
+# Secret values are asked for in the Render dashboard (sync: false) and never stored in git.
+services:
+  - type: web
+    name: mukky-api
+    runtime: docker
+    rootDir: server
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /healthz
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPABASE_JWKS_URL
+        sync: false
+      - key: SUPABASE_JWT_SECRET
+        sync: false
+      - key: ALLOWED_ORIGINS
+        sync: false   # e.g. https://mukky.pages.dev (comma-separated for more than one)
