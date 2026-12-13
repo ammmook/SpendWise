@@ -31,7 +31,7 @@ function seedStore(): Store {
   const txs: Tx[] = SEED.map(([date, key, amount, title, tax], i) => ({
     id: `t${String(i + 1).padStart(6, '0')}`, kind: cat(key).kind, amount, title, taxWithheld: tax ?? 0, date, category: cat(key),
   }))
-  return { txs, seq: txs.length, profile: { id: 'demo', displayName: 'มุกกี้', email: 'mukky@example.com', monthlyBudget: null, dailyReminder: false } }
+  return { txs, seq: txs.length, profile: { id: 'demo', displayName: 'มุกกี้', email: 'mukky@example.com', monthlyBudget: null, salary: null, dailyReminder: false } }
 }
 const load = (): Store => {
   try { const s = localStorage.getItem(KEY); if (s) return JSON.parse(s) } catch { /* corrupt → reseed */ }
@@ -70,7 +70,7 @@ export const demoApi: Api = {
   me: () => {
     const s = load(); const month = todayISO().slice(0, 7)
     const mine = s.txs.filter((t) => t.date.startsWith(month))
-    return wait({ ...s.profile, stats: { transactionsThisMonth: mine.length, daysRecorded: new Set(mine.map((t) => t.date)).size } })
+    return wait({ ...s.profile, salary: s.profile.salary ?? null, stats: { transactionsThisMonth: mine.length, daysRecorded: new Set(mine.map((t) => t.date)).size } })
   },
   updateMe: (p) => { const s = load(); s.profile = { ...s.profile, ...p } as Store['profile']; save(s); return wait(s.profile) },
   exportMonth: async (month) => {

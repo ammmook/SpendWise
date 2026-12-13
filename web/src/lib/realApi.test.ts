@@ -49,6 +49,16 @@ describe('makeRealApi', () => {
     expect(JSON.parse(fetchFn.mock.calls[0][1]?.body as string)).toEqual({ clearBudget: true })
   })
 
+  it('PATCHes the salary to /me', async () => {
+    const fetchFn = mockFetch(200, {})
+    const api = makeRealApi('', async () => 't')
+
+    await api.updateMe({ salary: 30000 })
+
+    expect(fetchFn.mock.calls[0][1]?.method).toBe('PATCH')
+    expect(JSON.parse(fetchFn.mock.calls[0][1]?.body as string)).toEqual({ salary: 30000 })
+  })
+
   it('throws ApiError with the server message on failure', async () => {
     mockFetch(400, { error: 'invalid', message: 'ข้อมูลไม่ครบหรือไม่ถูกต้อง' })
     const api = makeRealApi('', async () => 't')

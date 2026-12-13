@@ -41,6 +41,7 @@ type profileBody struct {
 	MonthlyBudget *float64 `json:"monthlyBudget"`
 	ClearBudget   bool     `json:"clearBudget"`
 	DailyReminder *bool    `json:"dailyReminder"`
+	Salary        *float64 `json:"salary"`
 }
 
 func (c *Controller) UpdateMe(g *gin.Context) {
@@ -53,6 +54,10 @@ func (c *Controller) UpdateMe(g *gin.Context) {
 	if b.MonthlyBudget != nil {
 		v := toSatang(*b.MonthlyBudget)
 		patch.MonthlyBudget = &v
+	}
+	if b.Salary != nil {
+		v := toSatang(*b.Salary)
+		patch.Salary = &v
 	}
 	uid := middleware.UserID(g)
 	p, err := c.Store.UpdateProfile(g, uid, patch)
