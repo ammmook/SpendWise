@@ -112,7 +112,7 @@ h1, h2, h3, .title, .mk-ttl, .mk-big, .mk-stat-num, .mk-hero-num, .mk-tx-a, .mk-
 .mk-note { background: var(--surface); border: 2px solid var(--ink); }
 
 /* ===== dock: white bar, round notch, raised pink button, pink dot under the active tab ===== */
-.mk-nav.bottom { background: none; box-shadow: none; border: 0; border-radius: 0; padding: 0; height: 76px; left: 20px; right: 20px; bottom: calc(18px + env(safe-area-inset-bottom)); max-width: 440px; margin: 0 auto; filter: drop-shadow(0 8px 14px rgba(20,35,28,.18)); align-items: stretch; }
+.mk-nav.bottom { background: none; box-shadow: none; border: 0; border-radius: 0; padding: 0; height: 76px; left: 20px; right: 20px; bottom: calc(4px + env(safe-area-inset-bottom)); max-width: 440px; margin: 0 auto; filter: drop-shadow(0 8px 14px rgba(20,35,28,.18)); align-items: stretch; }
 .mk-nav.bottom::before { content: ""; position: absolute; inset: 0; border-radius: var(--radius-xl); background: var(--surface); -webkit-mask: radial-gradient(circle 46px at 50% 0, transparent 97%, #000 100%); mask: radial-gradient(circle 46px at 50% 0, transparent 97%, #000 100%); }
 .mk-nav.bottom { grid-template-columns: 1fr 1fr 92px 1fr 1fr; }
 .mk-nav.bottom > * { position: relative; }
@@ -147,8 +147,8 @@ h1, h2, h3, .title, .mk-ttl, .mk-big, .mk-stat-num, .mk-hero-num, .mk-tx-a, .mk-
   .stats .mk-stat.pink { margin-top: 0; margin-left: 24px; min-height: 104px; }
   .stats .mk-stat-num { font-size: clamp(26px, 8vw, 32px); }
 }
-.mk-ring.white > div { font-size: 17px; line-height: 20px; }
-.mk-ring.white small { font-size: 11px; line-height: 14px; }
+.mk-ring.white > div { font-size: 15px; line-height: 17px; align-content: center; }
+.mk-ring.white small { font-size: 10px; line-height: 13px; }
 
 /* settings menu: solid white card so the dot grid doesn't show through */
 .mk-menu { background: var(--surface); border: 2px solid var(--ink); box-shadow: var(--shadow-hard-yellow); }

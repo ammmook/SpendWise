@@ -56,7 +56,7 @@ export default function SummaryPage() {
               <div className="mk-help" style={{ color: 'var(--ink)' }}>{s.budget ? `งบ ${baht(s.budget)}` : 'ยังไม่ตั้งงบ'}</div>
             </div>
             <div className="mk-ring white t" role="progressbar" aria-valuenow={s.spentPercent} aria-valuemin={0} aria-valuemax={100} aria-label="สัดส่วนที่ใช้ไป">
-              <Ring pct={Math.min(s.spentPercent, 100)} size={92} r={34} sw={11} col="#ff6aa2" track="#fff1b8" />
+              <Ring pct={Math.min(s.spentPercent, 100)} size={92} r={39} sw={8} col="#ff6aa2" track="#fff1b8" />
               <div>{s.spentPercent}%<small>ใช้แล้ว</small></div>
             </div>
           </motion.section>
