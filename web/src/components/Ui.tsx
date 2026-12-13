@@ -42,7 +42,7 @@ export function CatIcon({ k, size = 44, title }: { k: string; size?: number; tit
 export function Money({ value, signedKind, className }: { value: number; signedKind?: 'income' | 'expense'; className?: string }) {
   const mv = useMotionValue(value)
   const reduce = useReducedMotion()
-  const text = useTransform(mv, (v) => (signedKind ? (signedKind === 'income' ? '+' : '-') : '') + baht(v))
+  const text = useTransform(mv, (v) => (Math.abs(v) < 0.005 ? '' : signedKind ? (signedKind === 'income' ? '+' : '-') : v < 0 ? '-' : '') + baht(v))
   useEffect(() => {
     if (reduce) { mv.set(value); return }
     const c = animate(mv, value, { duration: 0.7, ease: [0.22, 1, 0.36, 1] })

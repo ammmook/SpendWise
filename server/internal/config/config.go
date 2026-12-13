@@ -2,6 +2,7 @@
 package config
 
 import (
+	"bufio"
 	"os"
 	"strings"
 )
@@ -16,6 +17,9 @@ type Config struct {
 }
 
 func Load() Config {
+	// Real environment variables win; then .env.local, then .env.
+	loadFile(".env.local")
+	loadFile(".env")
 	origins := get("ALLOWED_ORIGINS", "http://localhost:5173")
 	return Config{
 		Env:               get("APP_ENV", "development"),
@@ -34,4 +38,32 @@ func get(k, def string) string {
 		return v
 	}
 	return def
+}
+
+// loadFile sets KEY=VALUE pairs from a dotenv file without overriding existing vars.
+func loadFile(path string) {
+	f, err := os.Open(path)
+	if err != nil {
+		return
+	}
+	defer f.Close()
+	sc := bufio.NewScanner(f)
+	for sc.Scan() {
+		line := strings.TrimSpace(sc.Text())
+		if line == "" || strings.HasPrefix(line, "#") {
+			continue
+		}
+		line = strings.TrimPrefix(line, "export ")
+		k, v, ok := strings.Cut(line, "=")
+		if !ok {
+			continue
+		}
+		k, v = strings.TrimSpace(k), strings.TrimSpace(v)
+		if len(v) >= 2 && (v[0] == '"' || v[0] == '\'') && v[len(v)-1] == v[0] {
+			v = v[1 : len(v)-1]
+		}
+		if _, set := os.LookupEnv(k); !set {
+			os.Setenv(k, v)
+		}
+	}
 }

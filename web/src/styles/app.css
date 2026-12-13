@@ -65,6 +65,19 @@ a { color: inherit; text-decoration: none; }
 .mk-bar i { transition: background .2s; }
 .mk-bars { min-height: 152px; }
 .mk-state { padding: 40px 12px; }
+
+/* month calendar */
+.mk-cal-wd { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin-top: 10px; }
+.mk-cal-wd span { text-align: center; font-size: 12px; line-height: 18px; color: var(--ink-muted); font-weight: 700; }
+.mk-cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+.mk-cal-cell { box-sizing: border-box; min-width: 0; height: 50px; padding: 4px 0; border-radius: 14px; border: 1.5px solid var(--line); background: var(--surface); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; text-decoration: none; color: var(--ink); overflow: hidden; }
+.mk-cal-cell.empty { visibility: hidden; border: 0; }
+.mk-cal-cell small { font-size: 11px; line-height: 14px; color: var(--ink-muted); font-weight: 700; }
+.mk-cal-cell b { max-width: 100%; font-size: 9px; line-height: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.mk-cal-cell b.in { color: var(--mint); }
+.mk-cal-cell b.ex { color: var(--pink); }
+.mk-cal-cell.today { border-color: var(--ink); background: var(--lilac-tint); }
+.mk-cal-cell.today small { color: var(--ink); }
 .mk-state .acts { align-items: stretch; }
 
 /* list controls */
@@ -100,6 +113,9 @@ a { color: inherit; text-decoration: none; }
 .mk-amount { align-items: center; }
 .mk-amount input { width: 9ch; min-width: 60px; max-width: 70vw; field-sizing: content; }
 .add-meta { display: flex; justify-content: center; }
+.date-chip { position: relative; overflow: hidden; }
+.date-over { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; }
+.date-over::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 .add-foot { position: sticky; bottom: 0; background: linear-gradient(to top, var(--surface) 78%, transparent); padding-top: 8px; margin-top: 4px; }
 .add-foot p { margin: 0 0 6px; min-height: 18px; text-align: center; }
 .mk-cat { cursor: pointer; transition: border-color .15s, background .15s; }
@@ -158,8 +174,8 @@ a { color: inherit; text-decoration: none; }
   .sum-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 24px; }
   .sum-grid > .mk-hero { grid-column: 1 / span 7; }
   .sum-grid > .stats { grid-column: 1 / span 7; grid-template-columns: repeat(4, 1fr); }
-  .sum-grid > .avg { grid-column: 1 / span 7; }
-  .sum-grid > .donut-card { grid-column: 8 / span 5; grid-row: 1 / span 4; }
+  .sum-grid > .donut-card { grid-column: 8 / span 5; grid-row: 1 / span 2; }
+  .sum-grid > .cal-card { grid-column: 1 / -1; }
   .sum-grid > .bars-card { grid-column: 1 / -1; }
   .mk-stat { padding: 18px; } .mk-stat-num { font-size: 22px; }
   .mk-bars { height: 190px; }
@@ -220,10 +236,10 @@ a { color: inherit; text-decoration: none; }
 
 /* week carousel */
 .weeks { overflow: hidden; padding: 14px 0 4px; touch-action: pan-y; }
-.weeks-track { display: flex; width: 100%; margin-left: -100%; touch-action: pan-y; cursor: grab; will-change: transform; }
-.weeks-track:active { cursor: grabbing; }
+.weeks-track { display: flex; width: 100%; margin-left: -100%; touch-action: pan-y; will-change: transform; }
 .week { flex: 0 0 100%; display: flex; gap: 6px; padding: 0; }
 .mk-day-chip { transition: background .2s, color .2s, border-color .2s; user-select: none; -webkit-user-select: none; }
 .mk-day-chip.on { background: var(--ink); }
 @media (min-width: 960px) { .week { gap: 10px; } }
 .week .mk-day-chip { min-width: 0; }
+body:has(.auth-page) .toast-host { left: 16px; bottom: 28px; }

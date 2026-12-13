@@ -54,6 +54,12 @@ export function AddSheet({ open, onClose, editing, defaultDate }: Props) {
     onError: (e: Error) => toast({ tone: 'bad', text: e.message }),
   })
 
+  const del = useMutation({
+    mutationFn: () => api.deleteTx(editing!.id),
+    onSuccess: () => { qc.invalidateQueries(); onClose(); toast({ tone: 'ok', text: 'ลบรายการแล้ว' }) },
+    onError: (e: Error) => toast({ tone: 'bad', text: e.message }),
+  })
+
   const submit = () => { setTried(true); if (!missing) save.mutate() }
   const switchKind = (k: Kind) => { setKind(k); setCatId('') }
 
@@ -71,10 +77,11 @@ export function AddSheet({ open, onClose, editing, defaultDate }: Props) {
         </label>
 
         <div className="add-meta">
-          <button type="button" className="mk-chip txt" onClick={() => dateRef.current?.showPicker?.()}>
+          <label className="mk-chip txt date-chip">
             <Ico n="day" size={18} />{date === todayISO() ? 'วันนี้' : dayShort(date)}
-          </button>
-          <input ref={dateRef} type="date" className="vh" value={date} tabIndex={-1} aria-label="วันที่" onChange={(e) => e.target.value && setDate(e.target.value)} />
+            {/* real input stretched over the chip: a native tap opens the picker on iOS/Android (showPicker() isn't reliable there) */}
+            <input ref={dateRef} type="date" className="date-over" value={date} aria-label="วันที่" onChange={(e) => e.target.value && setDate(e.target.value)} />
+          </label>
         </div>
 
         <Field label="หมวดหมู่" error={tried && !catId && n > 0 ? 'เลือกหมวดหมู่ก่อนนะ' : undefined}>
@@ -97,6 +104,7 @@ export function AddSheet({ open, onClose, editing, defaultDate }: Props) {
         <div className="add-foot">
           <p className="mk-help" aria-live="polite">{tried && missing ? <span className="err-text">{missing}</span> : missing ? missing : ' '}</p>
           <button className="mk-btn wide" type="submit" disabled={!!missing || save.isPending}>{save.isPending ? 'กำลังบันทึก…' : 'บันทึกเลย'}</button>
+          {editing && <button className="mk-btn ghost wide" type="button" onClick={() => del.mutate()} disabled={del.isPending} style={{ marginTop: 8, color: 'var(--coral)' }}>{del.isPending ? 'กำลังลบ…' : 'ลบรายการนี้'}</button>}
         </div>
       </form>
     </Sheet>

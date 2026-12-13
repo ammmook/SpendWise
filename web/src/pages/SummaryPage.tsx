@@ -3,6 +3,7 @@ import { motion } from 'motion/react'
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { CAT_COLOR, DailyBars, Donut } from '../components/Charts'
+import { MonthCalendar } from '../components/MonthCalendar'
 import { MonthPicker } from '../components/MonthPicker'
 import { useShell } from '../components/Shell'
 import { CatIcon, Illustration, Ico, Money, Skeleton } from '../components/Ui'
@@ -12,8 +13,6 @@ import { addMonths, baht, monthLabel, todayISO } from '../lib/format'
 const STATS = [
   { k: 'income', label: 'รายรับสุทธิ', cls: 'mint', icon: 'plus', sign: 'income' },
   { k: 'expense', label: 'รายจ่าย', cls: 'pink', icon: 'list', sign: 'expense' },
-  { k: 'savings', label: 'เงินออม', cls: 'sky', icon: 'wallet', sign: undefined },
-  { k: 'taxWithheld', label: 'ภาษีที่ถูกหัก', cls: 'violet', icon: 'tag', sign: undefined },
 ] as const
 
 export function useMonthParam() {
@@ -67,9 +66,7 @@ export default function SummaryPage() {
             ))}
           </div>
 
-          <motion.div className="mk-pill avg" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.3 }}>
-            <Ico n="chart" size={22} /><div><small>ค่าเฉลี่ยต่อวัน ({s.daysElapsed} วัน)</small><b><Money value={s.avgPerDay} /></b></div>
-          </motion.div>
+          <MonthCalendar s={s} />
 
           <section className="mk-card donut-card" aria-label="รายจ่ายแยกหมวด">
             <div className="mk-sec-h"><h2>แยกตามหมวด</h2><span className="muted">{s.byCategory.length} หมวด</span></div>

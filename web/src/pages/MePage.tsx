@@ -9,10 +9,10 @@ import { isDemo, useAuth } from '../lib/auth'
 import { baht, monthOf, todayISO } from '../lib/format'
 import type { ProfilePatch } from '../lib/types'
 
-type Edit = null | 'name' | 'budget' | 'logout'
+type Edit = null | 'name' | 'budget' | 'password' | 'logout'
 
 export default function MePage() {
-  const { api, signOut } = useAuth()
+  const { api, signOut, changePassword } = useAuth()
   const qc = useQueryClient()
   const toast = useToast()
   const nav = useNavigate()
@@ -31,6 +31,11 @@ export default function MePage() {
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; a.click(); URL.revokeObjectURL(a.href)
       toast({ tone: 'ok', text: `ส่งออก ${filename} แล้ว` })
     },
+    onError: (e: Error) => toast({ tone: 'bad', text: e.message }),
+  })
+  const pw = useMutation({
+    mutationFn: (v: string) => changePassword(v),
+    onSuccess: () => { setEdit(null); toast({ tone: 'ok', text: 'เปลี่ยนรหัสผ่านแล้ว' }) },
     onError: (e: Error) => toast({ tone: 'bad', text: e.message }),
   })
   const p = me.data
@@ -65,7 +70,7 @@ export default function MePage() {
         </div>
         <div className="mk-menu">
           <Row icon="user" bg="var(--violet-tint)" label="ข้อมูลส่วนตัว" onClick={() => open('name', p?.displayName)} />
-          <Row icon="lock" bg="var(--lilac-tint)" label="เปลี่ยนรหัสผ่าน" onClick={() => toast({ tone: 'info', text: 'เปลี่ยนรหัสผ่านจะเปิดให้ใช้เร็วๆ นี้' })} />
+          <Row icon="lock" bg="var(--lilac-tint)" label="เปลี่ยนรหัสผ่าน" onClick={() => open('password')} />
           <button className="mk-row out" onClick={() => open('logout')}><span className="ico" style={{ background: 'var(--coral-tint)' }}><Ico n="logout" size={20} /></span>ออกจากระบบ</button>
         </div>
       </div>
@@ -84,6 +89,13 @@ export default function MePage() {
             onChange={(e) => /^\d{0,9}(\.\d{0,2})?$/.test(e.target.value) && setVal(e.target.value)} /></div></div>
           <button className="mk-btn wide" disabled={!(parsed > 0) || patch.isPending}>บันทึกเลย</button>
           {p?.monthlyBudget ? <button type="button" className="mk-btn ghost wide" onClick={() => patch.mutate({ monthlyBudget: null })}>ไม่ตั้งงบแล้ว</button> : null}
+        </form>
+      </Sheet>
+      <Sheet open={edit === 'password'} onClose={() => setEdit(null)} title="เปลี่ยนรหัสผ่าน">
+        <form className="sheet-body" onSubmit={(e) => { e.preventDefault(); val.length >= 6 && pw.mutate(val) }}>
+          <h2 className="title" style={{ margin: 0 }}>เปลี่ยนรหัสผ่าน</h2>
+          <div className="mk-field"><label htmlFor="npw">รหัสผ่านใหม่</label><div className="mk-input"><input id="npw" type="password" value={val} placeholder="อย่างน้อย 6 ตัวอักษร" autoComplete="new-password" onChange={(e) => setVal(e.target.value)} autoFocus /></div></div>
+          <button className="mk-btn wide" disabled={val.length < 6 || pw.isPending}>{pw.isPending ? 'กำลังบันทึก…' : 'บันทึกเลย'}</button>
         </form>
       </Sheet>
       <Sheet open={edit === 'logout'} onClose={() => setEdit(null)} title="ออกจากระบบ">

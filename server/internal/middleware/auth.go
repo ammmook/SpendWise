@@ -2,6 +2,8 @@
 package middleware
 
 import (
+	"fmt"
+	"log"
 	"net/http"
 	"strings"
 
@@ -29,6 +31,9 @@ func Auth(cfg config.Config) (gin.HandlerFunc, error) {
 	var kf jwt.Keyfunc
 	switch {
 	case cfg.SupabaseJWKSURL != "":
+		if strings.Contains(cfg.SupabaseJWKSURL, "xxxx") {
+			return nil, fmt.Errorf("SUPABASE_JWKS_URL is still the placeholder from .env.example")
+		}
 		k, err := keyfunc.NewDefault([]string{cfg.SupabaseJWKSURL})
 		if err != nil {
 			return nil, err
@@ -62,6 +67,9 @@ func Auth(cfg config.Config) (gin.HandlerFunc, error) {
 		parsed, err := jwt.ParseWithClaims(tok, cl, kf,
 			jwt.WithValidMethods([]string{"HS256", "ES256", "RS256"}), jwt.WithExpirationRequired())
 		if err != nil || !parsed.Valid {
+			if cfg.IsDev() {
+				log.Printf("auth: token rejected: %v", err)
+			}
 			deny(c)
 			return
 		}

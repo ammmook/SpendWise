@@ -53,13 +53,13 @@ export const demoApi: Api = {
       .sort((a, b) => (a.date === b.date ? (a.id < b.id ? 1 : -1) : a.date < b.date ? 1 : -1))
     return wait(out)
   },
-  createTx: (i) => {
+  createTx: async (i) => {
     const s = load(); const c = CATEGORIES.find((x) => x.id === i.categoryId)
     if (!c || c.kind !== i.kind || !(i.amount > 0)) fail('ข้อมูลไม่ครบหรือไม่ถูกต้อง')
     const t: Tx = { id: `t${String(++s.seq).padStart(6, '0')}`, kind: i.kind, amount: i.amount, title: i.title.trim(), taxWithheld: i.taxWithheld ?? 0, date: i.date, category: c! }
     s.txs.push(t); save(s); return wait(t)
   },
-  updateTx: (id, i) => {
+  updateTx: async (id, i) => {
     const s = load(); const idx = s.txs.findIndex((t) => t.id === id); const c = CATEGORIES.find((x) => x.id === i.categoryId)
     if (idx < 0) fail('ไม่พบรายการนี้')
     if (!c || c.kind !== i.kind || !(i.amount > 0)) fail('ข้อมูลไม่ครบหรือไม่ถูกต้อง')
@@ -85,6 +85,7 @@ export const demoApi: Api = {
 const USERS = 'mukky.demo.users'
 export const demoUsers = {
   list: (): Record<string, string> => { try { return JSON.parse(localStorage.getItem(USERS) ?? '{}') } catch { return {} } },
+  exists(email: string) { return email.toLowerCase() === 'mukky@example.com' || email.toLowerCase() in this.list() },
   add(email: string, pw: string) { const u = this.list(); u[email.toLowerCase()] = pw; localStorage.setItem(USERS, JSON.stringify(u)) },
   check(email: string, pw: string) {
     const u: Record<string, string> = { 'mukky@example.com': 'mukky1234', ...this.list() }

@@ -1,6 +1,7 @@
 import { motion } from 'motion/react'
 import { useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { useToast } from '../components/Toast'
 import { Field, Ico } from '../components/Ui'
 import { isDemo, useAuth } from '../lib/auth'
 
@@ -26,18 +27,19 @@ function Pw({ value, onChange, error, id, autoComplete }: { value: string; onCha
 
 export function LoginPage() {
   const { signIn } = useAuth(); const nav = useNavigate()
-  const [email, setEmail] = useState(isDemo ? 'mukky@example.com' : ''); const [pw, setPw] = useState(isDemo ? 'mukky1234' : '')
+  const loc = useLocation(); const registered = (loc.state as { registeredEmail?: string; from?: { pathname: string } } | null)
+  const [email, setEmail] = useState(registered?.registeredEmail ?? (isDemo ? 'mukky@example.com' : '')); const [pw, setPw] = useState(isDemo && !registered?.registeredEmail ? 'mukky1234' : '')
   const [err, setErr] = useState(''); const [busy, setBusy] = useState(false)
   const submit = async (e: FormEvent) => {
     e.preventDefault(); setErr(''); setBusy(true)
-    try { await signIn(email.trim(), pw); nav('/day', { replace: true }) } catch (x) { setErr((x as Error).message); navigator.vibrate?.([20, 40, 20]) } finally { setBusy(false) }
+    try { await signIn(email.trim(), pw); nav(registered?.from?.pathname ?? '/day', { replace: true }) } catch (x) { setErr((x as Error).message); navigator.vibrate?.([20, 40, 20]) } finally { setBusy(false) }
   }
   return (
     <div className="auth-page"><AuthCard brand={<div className="auth-brand"><Brand2 /></div>}>
       <motion.form className="mk-auth" onSubmit={submit} noValidate animate={err ? { x: [0, -8, 8, -5, 5, 0] } : {}} transition={{ duration: 0.4 }}>
         <Brand title="ยินดีต้อนรับกลับ" sub="เข้าสู่ระบบเพื่อดูเงินของคุณ" />
         {err && <div className="mk-toast bad" role="alert"><span className="tick"><Ico n="x" size={16} /></span>{err}</div>}
-        <Field label="อีเมล" error={err ? ' ' : undefined}><div className={'mk-input' + (err ? ' err' : '')}><Ico n="mail" size={20} /><input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" autoComplete="email" /></div></Field>
+        <Field label="อีเมล"><div className={'mk-input' + (err ? ' err' : '')}><Ico n="mail" size={20} /><input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" autoComplete="email" /></div></Field>
         <Field label="รหัสผ่าน"><Pw id="pw" value={pw} onChange={setPw} error={!!err} autoComplete="current-password" /></Field>
         <button className="mk-btn wide" disabled={busy || !email || !pw}>{busy ? 'กำลังเข้า…' : 'เข้าสู่ระบบ'}</button>
         {isDemo && <p className="mk-help" style={{ textAlign: 'center' }}>โหมดทดลอง · ข้อมูลเก็บในเครื่องนี้เท่านั้น</p>}
@@ -49,14 +51,18 @@ export function LoginPage() {
 const score = (p: string) => (p.length >= 6 ? 1 : 0) + (p.length >= 9 ? 1 : 0) + (/\d/.test(p) && /[a-zA-Zก-๙]/.test(p) ? 1 : 0) + (/[^\w\sก-๙]/.test(p) || p.length >= 12 ? 1 : 0)
 
 export function SignupPage() {
-  const { signUp } = useAuth(); const nav = useNavigate()
+  const { signUp } = useAuth(); const nav = useNavigate(); const toast = useToast()
   const [name, setName] = useState(''); const [email, setEmail] = useState(''); const [pw, setPw] = useState(''); const [ok, setOk] = useState(false)
   const [err, setErr] = useState(''); const [busy, setBusy] = useState(false)
   const sc = score(pw); const labels = ['', 'อ่อน', 'พอใช้', 'ดี', 'แข็งแรง']
   const valid = name.trim() && /\S+@\S+\.\S+/.test(email) && pw.length >= 6 && ok
   const submit = async (e: FormEvent) => {
     e.preventDefault(); setErr(''); setBusy(true)
-    try { await signUp(name.trim(), email.trim(), pw); nav('/day', { replace: true }) } catch (x) { setErr((x as Error).message) } finally { setBusy(false) }
+    try {
+      const r = await signUp(name.trim(), email.trim(), pw)
+      toast({ tone: 'ok', text: r.needsConfirm ? 'สมัครสมาชิกสำเร็จ! ยืนยันอีเมลก่อน แล้วเข้าสู่ระบบได้เลย' : 'สมัครสมาชิกสำเร็จ! เข้าสู่ระบบได้เลย' })
+      nav('/login', { replace: true, state: { registeredEmail: email.trim() } })
+    } catch (x) { setErr((x as Error).message) } finally { setBusy(false) }
   }
   return (
     <div className="auth-page"><AuthCard brand={<div className="auth-brand"><Brand2 /></div>}>
