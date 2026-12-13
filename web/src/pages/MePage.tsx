@@ -33,9 +33,10 @@ export default function MePage() {
     },
     onError: (e: Error) => toast({ tone: 'bad', text: e.message }),
   })
+  const [curPw, setCurPw] = useState('')
   const pw = useMutation({
-    mutationFn: (v: string) => changePassword(v),
-    onSuccess: () => { setEdit(null); toast({ tone: 'ok', text: 'เปลี่ยนรหัสผ่านแล้ว' }) },
+    mutationFn: () => changePassword(curPw, val),
+    onSuccess: () => { setEdit(null); setCurPw(''); toast({ tone: 'ok', text: 'เปลี่ยนรหัสผ่านแล้ว' }) },
     onError: (e: Error) => toast({ tone: 'bad', text: e.message }),
   })
   const p = me.data
@@ -70,7 +71,7 @@ export default function MePage() {
         </div>
         <div className="mk-menu">
           <Row icon="user" bg="var(--violet-tint)" label="ข้อมูลส่วนตัว" onClick={() => open('name', p?.displayName)} />
-          <Row icon="lock" bg="var(--lilac-tint)" label="เปลี่ยนรหัสผ่าน" onClick={() => open('password')} />
+          <Row icon="lock" bg="var(--lilac-tint)" label="เปลี่ยนรหัสผ่าน" onClick={() => { setCurPw(''); open('password') }} />
           <button className="mk-row out" onClick={() => open('logout')}><span className="ico" style={{ background: 'var(--coral-tint)' }}><Ico n="logout" size={20} /></span>ออกจากระบบ</button>
         </div>
       </div>
@@ -92,10 +93,11 @@ export default function MePage() {
         </form>
       </Sheet>
       <Sheet open={edit === 'password'} onClose={() => setEdit(null)} title="เปลี่ยนรหัสผ่าน">
-        <form className="sheet-body" onSubmit={(e) => { e.preventDefault(); val.length >= 6 && pw.mutate(val) }}>
+        <form className="sheet-body" onSubmit={(e) => { e.preventDefault(); curPw && val.length >= 6 && pw.mutate() }}>
           <h2 className="title" style={{ margin: 0 }}>เปลี่ยนรหัสผ่าน</h2>
-          <div className="mk-field"><label htmlFor="npw">รหัสผ่านใหม่</label><div className="mk-input"><input id="npw" type="password" value={val} placeholder="อย่างน้อย 6 ตัวอักษร" autoComplete="new-password" onChange={(e) => setVal(e.target.value)} autoFocus /></div></div>
-          <button className="mk-btn wide" disabled={val.length < 6 || pw.isPending}>{pw.isPending ? 'กำลังบันทึก…' : 'บันทึกเลย'}</button>
+          <div className="mk-field"><label htmlFor="cpw">รหัสผ่านปัจจุบัน</label><div className="mk-input"><input id="cpw" type="password" value={curPw} autoComplete="current-password" onChange={(e) => setCurPw(e.target.value)} autoFocus /></div></div>
+          <div className="mk-field"><label htmlFor="npw">รหัสผ่านใหม่</label><div className="mk-input"><input id="npw" type="password" value={val} placeholder="อย่างน้อย 6 ตัวอักษร" autoComplete="new-password" onChange={(e) => setVal(e.target.value)} /></div></div>
+          <button className="mk-btn wide" disabled={!curPw || val.length < 6 || pw.isPending}>{pw.isPending ? 'กำลังบันทึก…' : 'บันทึกเลย'}</button>
         </form>
       </Sheet>
       <Sheet open={edit === 'logout'} onClose={() => setEdit(null)} title="ออกจากระบบ">

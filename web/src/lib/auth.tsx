@@ -19,7 +19,7 @@ interface AuthCtx {
   /** Creates the account WITHOUT signing in. needsConfirm = user must confirm via email first. */
   signUp(name: string, email: string, password: string): Promise<{ needsConfirm: boolean }>
   signOut(): Promise<void>
-  changePassword(newPassword: string): Promise<void>
+  changePassword(currentPassword: string, newPassword: string): Promise<void>
 }
 const Ctx = createContext<AuthCtx | null>(null)
 export const useAuth = () => { const c = useContext(Ctx); if (!c) throw new Error('AuthProvider missing'); return c }
@@ -67,12 +67,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (data.user && data.user.identities?.length === 0) throw new Error('อีเมลนี้สมัครไว้แล้ว') // Supabase's duplicate signal when confirmation is on
       return { needsConfirm: !data.session }
     },
-    async changePassword(newPassword) {
+    async changePassword(currentPassword, newPassword) {
       if (newPassword.length < 6) throw new Error('รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร')
+      const wrongCurrent = () => new Error('รหัสผ่านปัจจุบันไม่ถูกต้อง')
       if (!supabase) {
         const email = localStorage.getItem(DEMO_SESSION)
-        if (email) demoUsers.add(email, newPassword)
+        if (!email || !demoUsers.check(email, currentPassword)) throw wrongCurrent()
+        demoUsers.add(email, newPassword)
         return
+      }
+      // re-verify the current password so a borrowed/stolen session can't take over the account
+      const email = (await supabase.auth.getUser()).data.user?.email
+      if (!email) throw new Error('กรุณาเข้าสู่ระบบอีกครั้ง')
+      const check = await supabase.auth.signInWithPassword({ email, password: currentPassword })
+      if (check.error) {
+        if (check.error.status === 429) throw new Error('ลองหลายครั้งเกินไป รอสักครู่แล้วลองใหม่นะ')
+        throw wrongCurrent()
       }
       const { error } = await supabase.auth.updateUser({ password: newPassword })
       if (!error) return

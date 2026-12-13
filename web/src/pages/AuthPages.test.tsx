@@ -21,6 +21,7 @@ const auth = vi.hoisted(() => ({
   onAuthStateChange: vi.fn(() => ({ data: { subscription: { unsubscribe: () => {} } } })),
   signOut: vi.fn(),
   updateUser: vi.fn(),
+  getUser: vi.fn(async () => ({ data: { user: { email: 'me@example.com' } } })),
 }))
 vi.mock('@supabase/supabase-js', () => ({ createClient: () => ({ auth }) }))
 
@@ -120,23 +121,34 @@ describe('useAuth().changePassword', () => {
   it('rejects passwords shorter than 6 characters without calling Supabase', async () => {
     const { result } = renderHook(() => useAuth(), { wrapper })
 
-    await expect(result.current.changePassword('123')).rejects.toThrow('อย่างน้อย 6')
+    await expect(result.current.changePassword('Old1234!', '123')).rejects.toThrow('อย่างน้อย 6')
     expect(auth.updateUser).not.toHaveBeenCalled()
   })
 
   it('updates the password through Supabase', async () => {
+    auth.signInWithPassword.mockResolvedValue({ error: null })
     auth.updateUser.mockResolvedValue({ error: null })
     const { result } = renderHook(() => useAuth(), { wrapper })
 
-    await result.current.changePassword('NewPass99')
+    await result.current.changePassword('Old1234!', 'NewPass99')
 
+    expect(auth.signInWithPassword).toHaveBeenCalledWith({ email: 'me@example.com', password: 'Old1234!' })
     expect(auth.updateUser).toHaveBeenCalledWith({ password: 'NewPass99' })
   })
 
+  it('refuses to change the password when the current password is wrong', async () => {
+    auth.signInWithPassword.mockResolvedValue({ error: { message: 'Invalid login credentials', status: 400 } })
+    const { result } = renderHook(() => useAuth(), { wrapper })
+
+    await expect(result.current.changePassword('wrong', 'NewPass99')).rejects.toThrow('รหัสผ่านปัจจุบันไม่ถูกต้อง')
+    expect(auth.updateUser).not.toHaveBeenCalled()
+  })
+
   it('explains when the new password equals the old one', async () => {
+    auth.signInWithPassword.mockResolvedValue({ error: null })
     auth.updateUser.mockResolvedValue({ error: { message: 'New password should be different from the old password.', status: 422 } })
     const { result } = renderHook(() => useAuth(), { wrapper })
 
-    await expect(result.current.changePassword('Same1234')).rejects.toThrow('ต้องไม่ซ้ำกับรหัสเดิม')
+    await expect(result.current.changePassword('Same1234', 'Same1234')).rejects.toThrow('ต้องไม่ซ้ำกับรหัสเดิม')
   })
 })

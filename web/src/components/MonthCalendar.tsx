@@ -4,7 +4,8 @@ import type { MonthSummary } from '../lib/types'
 
 const WEEKDAYS = ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส']
 
-const compact = (n: number) => (n >= 1000 ? (n % 1000 === 0 ? `${n / 1000}k` : `${(n / 1000).toFixed(1)}k`) : `${Math.round(n)}`)
+const compact = (n: number) => { const r = Math.round(n); return r >= 1000 ? (r % 1000 === 0 ? `${r / 1000}k` : `${(r / 1000).toFixed(1)}k`) : `${r}` }
+export { compact }
 
 export function MonthCalendar({ s }: { s: MonthSummary }) {
   const total = daysInMonth(s.month)

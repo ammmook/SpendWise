@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { motion } from 'motion/react'
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { CAT_COLOR, DailyBars, Donut } from '../components/Charts'
+import { CAT_COLOR, Donut } from '../components/Charts'
 import { MonthCalendar } from '../components/MonthCalendar'
 import { MonthPicker } from '../components/MonthPicker'
 import { useShell } from '../components/Shell'
@@ -81,11 +81,6 @@ export default function SummaryPage() {
                 </motion.div>
               ))}
             </div>
-          </section>
-
-          <section className="mk-card bars-card" aria-label="รายจ่ายรายวัน">
-            <div className="mk-sec-h"><h2>รายวัน</h2><span className="muted">แตะแท่งเพื่อดูยอด</span></div>
-            <DailyBars s={s} />
           </section>
         </div>
       )}
