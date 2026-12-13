@@ -333,3 +333,20 @@ body:has(.auth-page) .toast-host { left: 16px; bottom: 28px; }
   .mk-fab { width: 56px; height: 56px; margin-top: -28px; }
   .page { padding-bottom: calc(104px + env(safe-area-inset-bottom)); }
 }
+
+/* salary planner (50-30-20) */
+.sp-card { display: flex; flex-direction: column; gap: 14px; }
+.sp-lead, .sp-tip, .sp-empty { margin: 0; line-height: 1.6; }
+.sp-empty { color: var(--ink-muted); text-align: center; padding: 8px 0; }
+.sp-donut { position: relative; display: grid; place-items: center; margin: 4px 0 12px; }
+.sp-donut-c { position: absolute; display: flex; flex-direction: column; align-items: center; }
+.sp-donut-c small { color: var(--ink-muted); }
+.sp-donut-c b { font-size: 22px; font-variant-numeric: tabular-nums; }
+.sp-rows { display: flex; flex-direction: column; gap: 10px; }
+.sp-row { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 22px; }
+.sp-row .mk-ic { flex: none; }
+.sp-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.sp-txt small { color: var(--ink-muted); }
+.sp-amt { font-weight: 700; font-size: 18px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sp-tip { background: var(--surface); border-radius: 18px; padding: 12px 14px; }
+.sp-form { display: flex; flex-direction: column; gap: 12px; }

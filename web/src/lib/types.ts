@@ -8,7 +8,7 @@ export interface Tx {
 export interface TxInput { categoryId: string; kind: Kind; amount: number; title: string; date: string; taxWithheld?: number }
 export interface Profile {
   id: string; displayName: string; email: string
-  monthlyBudget: number | null; dailyReminder: boolean
+  monthlyBudget: number | null; salary: number | null; dailyReminder: boolean
   stats?: { transactionsThisMonth: number; daysRecorded: number }
 }
 export interface CategoryTotal { category: Category; total: number; percent: number }
@@ -25,7 +25,7 @@ export interface DayView {
   items: Tx[]
 }
 export interface TxQuery { month: string; kind?: Kind | ''; category?: string; q?: string }
-export interface ProfilePatch { displayName?: string; monthlyBudget?: number | null; dailyReminder?: boolean }
+export interface ProfilePatch { displayName?: string; monthlyBudget?: number | null; salary?: number; dailyReminder?: boolean }
 
 export interface Api {
   categories(): Promise<Category[]>

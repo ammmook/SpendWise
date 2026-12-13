@@ -53,7 +53,6 @@ export default function SummaryPage() {
             <div className="t" style={{ flex: 1 }}>
               <div className="mk-eyebrow">คงเหลือเดือนนี้</div>
               <div className="mk-big"><Money value={s.balance} /></div>
-              <div className="mk-help" style={{ color: 'var(--ink)' }}>{s.budget ? `งบ ${baht(s.budget)}` : 'ยังไม่ตั้งงบ'}</div>
             </div>
             <div className="mk-ring white t" role="progressbar" aria-valuenow={s.spentPercent} aria-valuemin={0} aria-valuemax={100} aria-label="สัดส่วนที่ใช้ไป">
               <Ring pct={Math.min(s.spentPercent, 100)} size={88} r={37} sw={8} col="#ff6aa2" track="#fff1b8" />

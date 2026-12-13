@@ -33,6 +33,7 @@ type Profile struct {
 	DisplayName   string   `json:"displayName"`
 	Email         string   `json:"email"`
 	MonthlyBudget *float64 `json:"monthlyBudget"`
+	Salary        *float64 `json:"salary"`
 	DailyReminder bool     `json:"dailyReminder"`
 	Stats         *Stats   `json:"stats,omitempty"`
 }
@@ -72,7 +73,12 @@ func ProfileOf(p *models.Profile, email string, st *Stats) Profile {
 		v := p.MonthlyBudget.Baht()
 		b = &v
 	}
-	return Profile{ID: p.ID, DisplayName: p.DisplayName, Email: email, MonthlyBudget: b, DailyReminder: p.DailyReminder, Stats: st}
+	var sal *float64
+	if p.Salary != nil {
+		v := p.Salary.Baht()
+		sal = &v
+	}
+	return Profile{ID: p.ID, DisplayName: p.DisplayName, Email: email, MonthlyBudget: b, Salary: sal, DailyReminder: p.DailyReminder, Stats: st}
 }
 
 type CategoryTotal struct {

@@ -2,14 +2,15 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { motion } from 'motion/react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { SalaryPlanner } from '../components/SalaryPlanner'
 import { Sheet } from '../components/Sheet'
 import { useToast } from '../components/Toast'
 import { Ico } from '../components/Ui'
 import { isDemo, useAuth } from '../lib/auth'
-import { baht, monthOf, todayISO } from '../lib/format'
+import { monthOf, todayISO } from '../lib/format'
 import type { ProfilePatch } from '../lib/types'
 
-type Edit = null | 'name' | 'budget' | 'password' | 'logout'
+type Edit = null | 'name' | 'password' | 'logout'
 
 export default function MePage() {
   const { api, signOut, changePassword } = useAuth()
@@ -41,7 +42,6 @@ export default function MePage() {
   })
   const p = me.data
   const open = (e: Edit, v = '') => { setVal(v); setEdit(e) }
-  const parsed = Number(val)
 
   return (
     <div className="page">
@@ -54,16 +54,13 @@ export default function MePage() {
           <button onClick={() => open('name', p?.displayName)} aria-label="แก้ไขชื่อ"><Ico n="pen" size={18} /></button>
         </div>
         <b>{p?.displayName ?? '…'}</b><span>{p?.email}</span>
-        <div className="mk-minis">
-          <div className="mk-stat violet"><div className="mk-stat-top">เดือนนี้</div><div className="mk-stat-num">{p?.stats?.transactionsThisMonth ?? 0} <small>รายการ</small></div></div>
-          <div className="mk-stat orange"><div className="mk-stat-top">จดแล้ว</div><div className="mk-stat-num">{p?.stats?.daysRecorded ?? 0} <small>วัน</small></div></div>
-        </div>
       </motion.div>
+
+      <SalaryPlanner />
 
       <div className="me-groups">
         <div className="mk-menu">
           <Row icon="tag" bg="var(--pink-tint)" label="หมวดหมู่" value={`${cats.data?.length ?? 12} หมวด`} onClick={() => toast({ tone: 'info', text: 'หมวดหมู่เริ่มต้น 12 หมวด แก้ไขเองได้เร็วๆ นี้' })} />
-          <Row icon="wallet" bg="var(--yellow-tint)" label="งบประมาณ" value={p?.monthlyBudget ? baht(p.monthlyBudget) : 'ยังไม่ตั้ง'} onClick={() => open('budget', p?.monthlyBudget ? String(p.monthlyBudget) : '')} />
           <div className="mk-row"><span className="ico" style={{ background: 'var(--sky-tint)' }}><Ico n="bell" size={20} /></span>เตือนให้จดทุกวัน
             <button className={'mk-switch' + (p?.dailyReminder ? ' on' : '')} role="switch" aria-checked={!!p?.dailyReminder} aria-label="เตือนให้จดทุกวัน"
               onClick={() => { navigator.vibrate?.(8); patch.mutate({ dailyReminder: !p?.dailyReminder }) }} /></div>
@@ -81,15 +78,6 @@ export default function MePage() {
           <h2 className="title" style={{ margin: 0 }}>ข้อมูลส่วนตัว</h2>
           <div className="mk-field"><label htmlFor="nm">ชื่อที่แสดง</label><div className="mk-input"><input id="nm" value={val} maxLength={60} onChange={(e) => setVal(e.target.value)} autoFocus /></div></div>
           <button className="mk-btn wide" disabled={!val.trim() || patch.isPending}>บันทึกเลย</button>
-        </form>
-      </Sheet>
-      <Sheet open={edit === 'budget'} onClose={() => setEdit(null)} title="ตั้งงบประมาณ">
-        <form className="sheet-body" onSubmit={(e) => { e.preventDefault(); parsed > 0 && patch.mutate({ monthlyBudget: parsed }) }}>
-          <h2 className="title" style={{ margin: 0 }}>งบประมาณต่อเดือน</h2>
-          <div className="mk-field"><label htmlFor="bg">จำนวนเงิน (บาท)</label><div className="mk-input"><span>฿</span><input id="bg" inputMode="decimal" value={val} placeholder="เช่น 15000" autoFocus
-            onChange={(e) => /^\d{0,9}(\.\d{0,2})?$/.test(e.target.value) && setVal(e.target.value)} /></div></div>
-          <button className="mk-btn wide" disabled={!(parsed > 0) || patch.isPending}>บันทึกเลย</button>
-          {p?.monthlyBudget ? <button type="button" className="mk-btn ghost wide" onClick={() => patch.mutate({ monthlyBudget: null })}>ไม่ตั้งงบแล้ว</button> : null}
         </form>
       </Sheet>
       <Sheet open={edit === 'password'} onClose={() => setEdit(null)} title="เปลี่ยนรหัสผ่าน">

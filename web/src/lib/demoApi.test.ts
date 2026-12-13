@@ -38,6 +38,12 @@ describe('demoApi', () => {
     expect(incomes.every((t) => t.kind === 'income')).toBe(true)
   })
 
+  it('saves the salary and returns it from me()', async () => {
+    expect((await demoApi.me()).salary).toBeNull()
+    await demoApi.updateMe({ salary: 30000 })
+    expect((await demoApi.me()).salary).toBe(30000)
+  })
+
   it('clears the budget when updateMe gets null', async () => {
     await demoApi.updateMe({ monthlyBudget: 5000 })
     const p = await demoApi.updateMe({ monthlyBudget: null })
