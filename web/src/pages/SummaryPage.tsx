@@ -6,7 +6,7 @@ import { CAT_COLOR, Donut } from '../components/Charts'
 import { MonthCalendar } from '../components/MonthCalendar'
 import { MonthPicker } from '../components/MonthPicker'
 import { useShell } from '../components/Shell'
-import { CatIcon, Illustration, Ico, Money, Skeleton } from '../components/Ui'
+import { CatIcon, Illustration, Ico, Money, Ring, Skeleton } from '../components/Ui'
 import { useAuth } from '../lib/auth'
 import { addMonths, baht, monthLabel, todayISO } from '../lib/format'
 
@@ -48,13 +48,17 @@ export default function SummaryPage() {
 
       {s && !s.empty && (
         <div className="sum-grid">
-          <motion.section className="mk-hero" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} aria-label="คงเหลือ">
-            <div className="mk-hero-top"><div className="mk-hero-label">คงเหลือเดือนนี้</div></div>
-            <div className="mk-hero-num"><Money value={s.balance} /></div>
-            <div className="mk-prog" role="progressbar" aria-valuenow={s.spentPercent} aria-valuemin={0} aria-valuemax={100} aria-label="สัดส่วนที่ใช้ไป">
-              <motion.i initial={{ width: 0 }} animate={{ width: `${Math.min(s.spentPercent, 100)}%` }} transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }} />
+          <motion.section className="mk-hero2 row" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} aria-label="คงเหลือ">
+            <i className="blob1" /><i className="blob2" />
+            <div className="t" style={{ flex: 1 }}>
+              <div className="mk-eyebrow">คงเหลือเดือนนี้</div>
+              <div className="mk-big"><Money value={s.balance} /></div>
+              <div className="mk-help" style={{ color: 'var(--ink)' }}>{s.budget ? `งบ ${baht(s.budget)}` : 'ยังไม่ตั้งงบ'}</div>
             </div>
-            <div className="mk-hero-foot"><span>ใช้ไป {s.spentPercent}%</span><span>{s.budget ? `งบ ${baht(s.budget)}` : 'ยังไม่ตั้งงบ'}</span></div>
+            <div className="mk-ring white t" role="progressbar" aria-valuenow={s.spentPercent} aria-valuemin={0} aria-valuemax={100} aria-label="สัดส่วนที่ใช้ไป">
+              <Ring pct={Math.min(s.spentPercent, 100)} size={92} r={34} sw={11} col="#FF6FA5" track="#FFF0B8" />
+              <div>{s.spentPercent}%<small>ใช้แล้ว</small></div>
+            </div>
           </motion.section>
 
           <div className="mk-grid2 stats">
@@ -68,7 +72,7 @@ export default function SummaryPage() {
 
           <MonthCalendar s={s} />
 
-          <section className="mk-card donut-card" aria-label="รายจ่ายแยกหมวด">
+          <section className="mk-card2 mk-card donut-card" aria-label="รายจ่ายแยกหมวด">
             <div className="mk-sec-h"><h2>แยกตามหมวด</h2><span className="muted">{s.byCategory.length} หมวด</span></div>
             <Donut s={s} />
             <div className="mk-leg">

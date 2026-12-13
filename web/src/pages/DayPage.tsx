@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { AnimatePresence, motion } from 'motion/react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { Illustration, Ico, Money, Skeleton } from '../components/Ui'
+import { CatIcon, Illustration, Ico, Money, Ring, Skeleton } from '../components/Ui'
 import { TxRow } from '../components/TxRow'
 import { useShell } from '../components/Shell'
 import { WeekStrip } from '../components/WeekStrip'
@@ -22,6 +22,9 @@ export default function DayPage() {
   const q = useQuery({ queryKey: ['day', date], queryFn: () => api.day(date), placeholderData: (d) => d })
   const me = useQuery({ queryKey: ['me'], queryFn: api.me })
   const d = q.data
+  const sum = useQuery({ queryKey: ['summary', today.slice(0, 7)], queryFn: () => api.summary(today.slice(0, 7)), staleTime: 20_000 })
+  const pct = sum.data && !sum.data.empty ? Math.min(sum.data.spentPercent, 100) : null
+  const top = d?.items.filter((t) => t.kind === 'expense').sort((a, b) => b.amount - a.amount)[0]
   const go = (to: string) => nav(`/day/${to}`)
   const del = useMutation({
     mutationFn: (t: Tx) => api.deleteTx(t.id),
@@ -42,16 +45,20 @@ export default function DayPage() {
         <div className="day-left">
           <WeekStrip selected={date} onSelect={go} />
 
-          <section className="mk-hero" aria-label="สรุปวัน">
-            <div className="mk-hero-label">{date === today ? 'ใช้ไปวันนี้' : `ใช้ไปวันที่ ${dayShort(date)}`}</div>
-            <div className="mk-hero-num">{d ? <Money value={d.spent} /> : <Skeleton h={50} w={160} />}</div>
-            {d && <div className="mk-hero-foot" style={{ marginTop: 14 }}><span>รายรับของวัน +{`฿${d.income.toFixed(2)}`}</span><span>อาหารเฉลี่ย/วัน ฿{d.foodAvgPerDay.toFixed(2)}</span></div>}
+          <section className="mk-hero2" aria-label="สรุปวัน">
+            <i className="blob1" /><i className="blob2" />
+            {top && <span className="stk"><CatIcon k={top.category.key} size={64} /></span>}
+            <div className="t">
+              <div className="mk-eyebrow">{date === today ? 'ใช้ไปวันนี้' : `ใช้ไปวันที่ ${dayShort(date)}`}</div>
+              <div className="mk-big">{d ? <Money value={d.spent} /> : <Skeleton h={50} w={160} />}</div>
+              {d && <div className="mk-chips"><span className="mk-delta">รับ +฿{d.income.toFixed(2)}</span><span className="mk-delta">อาหารเฉลี่ย/วัน ฿{d.foodAvgPerDay.toFixed(2)}</span></div>}
+            </div>
           </section>
 
-          <Link to="/summary" className="mk-teaser">
-            <Ico n="wallet" size={24} />
+          <Link to="/summary" className="mk-teaser2">
+            {pct !== null && <div className="mk-ring sm"><Ring pct={pct} size={56} r={22} sw={7} col="#FF6FA5" track="rgba(255,255,255,.2)" /><div>{Math.round(pct)}%</div></div>}
             <div><small>คงเหลือเดือนนี้</small><b>{d ? <Money value={d.monthBalance} /> : '—'}</b></div>
-            <span className="mk-link">ดูสรุป <Ico n="right" size={16} /></span>
+            <span className="go" aria-label="ดูสรุปเดือน"><Ico n="right" size={22} /></span>
           </Link>
         </div>
 

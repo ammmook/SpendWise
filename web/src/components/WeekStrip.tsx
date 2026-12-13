@@ -36,11 +36,12 @@ export function WeekStrip({ selected, onSelect }: { selected: string; onSelect: 
   const weeks = useMemo(() => [addDays(start, -7), start, addDays(start, 7)], [start])
   const months = useMemo(() => [...new Set([monthOf(weeks[0]), monthOf(addDays(weeks[2], 6))])], [weeks])
   const data = useQueries({ queries: months.map((m) => ({ queryKey: ['summary', m], queryFn: () => api.summary(m), staleTime: 20_000 })) })
-  const has = useMemo(() => {
-    const set = new Set<string>()
-    data.forEach((q) => q.data?.daily.forEach((d) => (d.expense > 0 || d.income > 0) && set.add(d.date)))
-    return set
-  }, [data])
+  const { has, spent, max } = useMemo(() => {
+    const set = new Set<string>(), sp = new Map<string, number>()
+    data.forEach((q) => q.data?.daily.forEach((d) => { if (d.expense > 0 || d.income > 0) set.add(d.date); sp.set(d.date, d.expense) }))
+    const wk = weeks.flatMap(days)
+    return { has: set, spent: sp, max: Math.max(1, ...wk.map((d) => sp.get(d) ?? 0)) }
+  }, [data, weeks])
 
   const go = useCallback((dir: -1 | 1) => {
     busy.current = true
@@ -88,7 +89,7 @@ export function WeekStrip({ selected, onSelect }: { selected: string; onSelect: 
               <button key={d} tabIndex={wi === 1 ? 0 : -1} className={'mk-day-chip' + (d === selected ? ' on' : '')} aria-pressed={d === selected}
                 aria-label={`${dayNum(d)} ${has.has(d) ? 'มีรายการ' : 'ยังไม่มีรายการ'}${d === today ? ' วันนี้' : ''}`}
                 onClick={() => onSelect(d)}>
-                <small>{weekdayShort(d)}</small><b>{dayNum(d)}</b><i className={'dot' + (has.has(d) ? ' has' : '')} />
+                <small>{weekdayShort(d)}</small><b>{dayNum(d)}</b><span className="bar"><i style={{ height: `${(spent.get(d) ?? 0) > 0 ? Math.max(((spent.get(d) ?? 0) / max) * 100, 12) : 0}%` }} /></span>
                 {d === today && <em>วันนี้</em>}
               </button>
             ))}

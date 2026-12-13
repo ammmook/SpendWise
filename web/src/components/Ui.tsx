@@ -90,3 +90,14 @@ export function Seg<T extends string>({ options, value, onChange, label }: { opt
     </div>
   )
 }
+
+/** Percentage ring (used on the hero and the dark teaser). */
+export function Ring({ pct, size, r, sw, col, track }: { pct: number; size: number; r: number; sw: number; col: string; track: string }) {
+  const c = 2 * Math.PI * r, h = size / 2
+  return (
+    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true">
+      <circle cx={h} cy={h} r={r} fill="none" stroke={track} strokeWidth={sw} />
+      <circle cx={h} cy={h} r={r} fill="none" stroke={col} strokeWidth={sw} strokeLinecap="round" strokeDasharray={`${(c * pct / 100).toFixed(1)} ${c.toFixed(1)}`} transform={`rotate(-90 ${h} ${h})`} />
+    </svg>
+  )
+}

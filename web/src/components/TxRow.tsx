@@ -9,10 +9,11 @@ const REVEAL = 88
 export function TxRow({ tx, onOpen, onDelete, index = 0 }: { tx: Tx; onOpen: (t: Tx) => void; onDelete: (t: Tx) => void; index?: number }) {
   const x = useMotionValue(0)
   const bg = useTransform(x, [-REVEAL, 0], [1, 0])
+  const vis = useTransform(x, (v) => (v < -1 ? 'visible' : 'hidden'))
   return (
     <motion.div className="tx-wrap" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, height: 0, transition: { duration: 0.2 } }} transition={{ delay: Math.min(index, 8) * 0.035, type: 'spring', stiffness: 300, damping: 28 }}>
-      <motion.button className="tx-del" style={{ opacity: bg }} onClick={() => onDelete(tx)} aria-label={`ลบ ${tx.title || tx.category.name}`}>
+      <motion.button className="tx-del" style={{ opacity: bg, visibility: vis }} onClick={() => onDelete(tx)} aria-label={`ลบ ${tx.title || tx.category.name}`}>
         <Ico n="trash" size={20} />ลบ
       </motion.button>
       <motion.div className="mk-tx tx-fg" style={{ x }} drag="x" dragDirectionLock dragConstraints={{ left: -REVEAL, right: 0 }} dragElastic={{ left: 0.1, right: 0 }}
