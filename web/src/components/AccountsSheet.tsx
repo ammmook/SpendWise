@@ -31,8 +31,11 @@ function AccRow({ a, opening, balance, onSave, onDelete }: { a: Account; opening
       <button type="button" className="acc-dot" aria-label={`เปลี่ยนสีบัญชี ${a.name}`}
         onClick={() => setTone(TONES[(TONES.indexOf(tone) + 1) % TONES.length])}><PassbookIcon tone={tone} size={34} /></button>
       <div className="acc-main">
-        <input value={name} maxLength={24} aria-label="ชื่อบัญชี" onChange={(e) => setName(e.target.value)}
-          onBlur={() => !trimmed && setName(a.name)} onKeyDown={(e) => e.key === 'Enter' && save()} />
+        <div className="acc-name">
+          <input value={name} maxLength={24} aria-label="ชื่อบัญชี" onChange={(e) => setName(e.target.value)}
+            onBlur={() => !trimmed && setName(a.name)} onKeyDown={(e) => e.key === 'Enter' && save()} />
+          <Ico n="pen" size={15} className="acc-pen" />
+        </div>
         <div className="acc-sub">
           <span className={'acc-bal' + (balance !== undefined && balance < 0 ? ' neg' : '')}>คงเหลือ <b>{balance === undefined ? '…' : (balance < 0 ? '−' : '') + baht(balance)}</b></span>
           <label className="acc-open">ตั้งต้น ฿
