@@ -49,6 +49,32 @@ describe('makeRealApi', () => {
     expect(JSON.parse(fetchFn.mock.calls[0][1]?.body as string)).toEqual({ clearBudget: true })
   })
 
+  it('lists, creates, renames and deletes accounts on /accounts', async () => {
+    const fetchFn = mockFetch(200, { items: [] })
+    const api = makeRealApi('', async () => 't')
+
+    await api.accounts()
+    await api.createAccount({ name: 'ออม', tone: 'pink' })
+    await api.updateAccount('a1', { name: 'ใหม่' })
+    mockFetch(204, undefined)
+    await api.deleteAccount('a1')
+
+    expect(fetchFn.mock.calls[0][0]).toBe('/api/v1/accounts')
+    expect(fetchFn.mock.calls[1][1]?.method).toBe('POST')
+    expect(JSON.parse(fetchFn.mock.calls[1][1]?.body as string)).toEqual({ name: 'ออม', tone: 'pink' })
+    expect(fetchFn.mock.calls[2][0]).toBe('/api/v1/accounts/a1')
+    expect(fetchFn.mock.calls[2][1]?.method).toBe('PATCH')
+  })
+
+  it('sends accountId with a new transaction', async () => {
+    const fetchFn = mockFetch(200, {})
+    const api = makeRealApi('', async () => 't')
+
+    await api.createTx({ categoryId: 'c', kind: 'expense', amount: 5, title: '', date: '2026-12-10', accountId: 'a1' })
+
+    expect(JSON.parse(fetchFn.mock.calls[0][1]?.body as string).accountId).toBe('a1')
+  })
+
   it('PATCHes the salary to /me', async () => {
     const fetchFn = mockFetch(200, {})
     const api = makeRealApi('', async () => 't')

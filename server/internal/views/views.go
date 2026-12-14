@@ -18,14 +18,30 @@ type Category struct {
 	Kind string `json:"kind"`
 }
 
+type Account struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+	Tone string `json:"tone"`
+}
+
+func AccountOf(a models.Account) Account { return Account{ID: a.ID, Name: a.Name, Tone: a.Tone} }
+
+func Accounts(as []models.Account) []Account {
+	out := make([]Account, 0, len(as))
+	for _, a := range as {
+		out = append(out, AccountOf(a))
+	}
+	return out
+}
+
 type Transaction struct {
 	ID          string   `json:"id"`
 	Kind        string   `json:"kind"`
 	Amount      float64  `json:"amount"`
 	Title       string   `json:"title"`
-	TaxWithheld float64  `json:"taxWithheld"`
 	Date        string   `json:"date"`
 	Category    Category `json:"category"`
+	Account     *Account `json:"account"`
 }
 
 type Profile struct {
@@ -34,7 +50,6 @@ type Profile struct {
 	Email         string   `json:"email"`
 	MonthlyBudget *float64 `json:"monthlyBudget"`
 	Salary        *float64 `json:"salary"`
-	DailyReminder bool     `json:"dailyReminder"`
 	Stats         *Stats   `json:"stats,omitempty"`
 }
 
@@ -52,8 +67,14 @@ func Categories(cs []models.Category) []Category {
 }
 
 func TransactionOf(t models.Transaction) Transaction {
+	var acc *Account
+	if t.Account != nil {
+		a := AccountOf(*t.Account)
+		acc = &a
+	}
 	return Transaction{
-		ID: t.ID, Kind: t.Kind, Amount: t.Amount.Baht(), Title: t.Title, TaxWithheld: t.TaxWithheld.Baht(),
+		Account: acc,
+		ID: t.ID, Kind: t.Kind, Amount: t.Amount.Baht(), Title: t.Title,
 		Date:     FormatDate(t.Date),
 		Category: Category{ID: t.CategoryID, Key: t.CategoryKey, Name: t.Category, Kind: t.Kind},
 	}
@@ -78,7 +99,7 @@ func ProfileOf(p *models.Profile, email string, st *Stats) Profile {
 		v := p.Salary.Baht()
 		sal = &v
 	}
-	return Profile{ID: p.ID, DisplayName: p.DisplayName, Email: email, MonthlyBudget: b, Salary: sal, DailyReminder: p.DailyReminder, Stats: st}
+	return Profile{ID: p.ID, DisplayName: p.DisplayName, Email: email, MonthlyBudget: b, Salary: sal, Stats: st}
 }
 
 type CategoryTotal struct {
@@ -100,7 +121,6 @@ type MonthSummary struct {
 	Expense      float64         `json:"expense"`
 	Balance      float64         `json:"balance"`
 	Savings      float64         `json:"savings"`
-	TaxWithheld  float64         `json:"taxWithheld"`
 	SpentPercent float64         `json:"spentPercent"`
 	AvgPerDay    float64         `json:"avgPerDay"`
 	DaysElapsed  int             `json:"daysElapsed"`
@@ -114,7 +134,7 @@ func MonthSummaryOf(s models.MonthSummary) MonthSummary {
 		Month:  time.Date(s.Year, time.Month(s.Month), 1, 0, 0, 0, 0, time.UTC).Format("2006-01"),
 		Empty:  s.TransactionCnt == 0,
 		Income: s.Income.Baht(), Expense: s.Expense.Baht(), Balance: s.Balance.Baht(),
-		Savings: s.Savings.Baht(), TaxWithheld: s.TaxWithheld.Baht(),
+		Savings: s.Savings.Baht(),
 		SpentPercent: s.SpentPercent, AvgPerDay: s.AvgPerDay.Baht(), DaysElapsed: s.DaysElapsed,
 		ByCategory: []CategoryTotal{}, Daily: []DayTotal{},
 	}

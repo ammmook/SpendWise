@@ -19,7 +19,6 @@ func TestComputeSummaryMatchesDesignRules(t *testing.T) {
 		tx(KindExpense, "saving", 2615, 5),
 		tx(KindExpense, "debt", 11414, 6),
 	}
-	txs[0].TaxWithheld = 15000
 	s := ComputeSummary(2026, time.December, txs, d(2026, 12, 9), nil)
 
 	if s.Income != 1772000 || s.Expense != 1441300 {
@@ -28,8 +27,8 @@ func TestComputeSummaryMatchesDesignRules(t *testing.T) {
 	if s.Balance != 330700 {
 		t.Errorf("balance = %d", s.Balance)
 	}
-	if s.Savings != 261500 || s.TaxWithheld != 15000 {
-		t.Errorf("savings=%d tax=%d", s.Savings, s.TaxWithheld)
+	if s.Savings != 261500 {
+		t.Errorf("savings=%d", s.Savings)
 	}
 	if s.DaysElapsed != 9 || s.AvgPerDay != Money(160144) { // 14413.00/9 = 1601.44
 		t.Errorf("elapsed=%d avg=%d", s.DaysElapsed, s.AvgPerDay)

@@ -26,7 +26,7 @@ export default function TransactionsPage() {
   const q = useQuery({ queryKey: ['tx', month, kind, cat, debounced], queryFn: () => api.transactions({ month, kind, category: cat, q: debounced }), placeholderData: (d) => d })
   const del = useMutation({
     mutationFn: (t: Tx) => api.deleteTx(t.id),
-    onSuccess: (_r, t) => { qc.invalidateQueries(); toast({ tone: 'info', text: `ลบ “${t.title || t.category.name}” แล้ว`, action: { label: 'เอาคืน', run: () => api.createTx({ categoryId: t.category.id, kind: t.kind, amount: t.amount, title: t.title, date: t.date, taxWithheld: t.taxWithheld }).then(() => qc.invalidateQueries()) } }) },
+    onSuccess: (_r, t) => { qc.invalidateQueries(); toast({ tone: 'info', text: `ลบ “${t.title || t.category.name}” แล้ว`, action: { label: 'เอาคืน', run: () => api.createTx({ categoryId: t.category.id, kind: t.kind, amount: t.amount, title: t.title, date: t.date, accountId: t.account?.id }).then(() => qc.invalidateQueries()) } }) },
   })
   const onText = (v: string) => { setText(v); clearTimeout((onText as unknown as { t?: number }).t); (onText as unknown as { t?: number }).t = window.setTimeout(() => setDebounced(v), 220) }
 

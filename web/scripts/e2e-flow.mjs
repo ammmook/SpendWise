@@ -29,7 +29,7 @@ const today = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10), mont
 
 ok((await fetch(api + '/api/v1/me')).status === 401, 'no token -> 401')
 let r = await call('/me'); ok(r.status === 200, 'GET /me', JSON.stringify(r.body)); console.log('      me:', JSON.stringify(r.body))
-r = await call('/me', { method: 'PATCH', body: JSON.stringify({ displayName: 'มุก', monthlyBudget: 15000, dailyReminder: true }) })
+r = await call('/me', { method: 'PATCH', body: JSON.stringify({ displayName: 'มุก', monthlyBudget: 15000 }) })
 ok(r.status === 200 && r.body.displayName === 'มุก' && r.body.monthlyBudget === 15000, 'PATCH /me', JSON.stringify(r.body))
 r = await call('/me', { method: 'PATCH', body: JSON.stringify({ clearBudget: true }) })
 ok(r.status === 200 && r.body.monthlyBudget == null, 'PATCH /me clearBudget', JSON.stringify(r.body))
@@ -38,7 +38,7 @@ const cats = r.body.items ?? []
 const exp = cats.find((c) => c.kind === 'expense'), inc = cats.find((c) => c.kind === 'income')
 r = await call('/transactions', { method: 'POST', body: JSON.stringify({ categoryId: exp?.id, kind: 'expense', amount: 120.5, title: 'ข้าวมันไก่', date: today }) })
 ok(r.status === 201 && r.body.amount === 120.5, 'POST expense', JSON.stringify(r.body)); const txId = r.body.id
-r = await call('/transactions', { method: 'POST', body: JSON.stringify({ categoryId: inc?.id, kind: 'income', amount: 30000, taxWithheld: 1500, title: 'เงินเดือน', date: today }) })
+r = await call('/transactions', { method: 'POST', body: JSON.stringify({ categoryId: inc?.id, kind: 'income', amount: 30000, title: 'เงินเดือน', date: today }) })
 ok(r.status === 201, 'POST income', JSON.stringify(r.body))
 r = await call('/transactions', { method: 'POST', body: JSON.stringify({ categoryId: inc?.id, kind: 'expense', amount: 10, date: today }) })
 ok(r.status === 400, 'POST kind/category mismatch -> 400', JSON.stringify(r.body))

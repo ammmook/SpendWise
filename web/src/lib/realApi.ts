@@ -30,6 +30,10 @@ export function makeRealApi(baseUrl: string, getToken: () => Promise<string | nu
     createTx: (i) => json('/transactions', { method: 'POST', body: body(i) }),
     updateTx: (id, i) => json(`/transactions/${id}`, { method: 'PATCH', body: body(i) }),
     deleteTx: async (id) => { await call(`/transactions/${id}`, { method: 'DELETE' }) },
+    accounts: async () => (await json<{ items: never[] }>('/accounts')).items,
+    createAccount: (i) => json('/accounts', { method: 'POST', body: body(i) }),
+    updateAccount: (id, p) => json(`/accounts/${id}`, { method: 'PATCH', body: body(p) }),
+    deleteAccount: async (id) => { await call(`/accounts/${id}`, { method: 'DELETE' }) },
     me: () => json('/me'),
     updateMe: (p) => json('/me', { method: 'PATCH', body: body(p.monthlyBudget === null ? { ...p, monthlyBudget: undefined, clearBudget: true } : p) }),
     exportMonth: async (month) => {

@@ -40,7 +40,6 @@ type profileBody struct {
 	DisplayName   *string  `json:"displayName"`
 	MonthlyBudget *float64 `json:"monthlyBudget"`
 	ClearBudget   bool     `json:"clearBudget"`
-	DailyReminder *bool    `json:"dailyReminder"`
 	Salary        *float64 `json:"salary"`
 }
 
@@ -50,7 +49,7 @@ func (c *Controller) UpdateMe(g *gin.Context) {
 		bad(g, "ข้อมูลไม่ถูกต้อง")
 		return
 	}
-	patch := models.ProfilePatch{DisplayName: b.DisplayName, DailyReminder: b.DailyReminder, ClearBudget: b.ClearBudget}
+	patch := models.ProfilePatch{DisplayName: b.DisplayName, ClearBudget: b.ClearBudget}
 	if b.MonthlyBudget != nil {
 		v := toSatang(*b.MonthlyBudget)
 		patch.MonthlyBudget = &v

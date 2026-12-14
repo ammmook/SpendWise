@@ -10,10 +10,9 @@ export function computeSummary(month: string, txs: Tx[], today: string, budget: 
   const daysElapsed = today < first ? 0 : today > last ? n : Number(today.slice(8))
   const daily = Array.from({ length: n }, (_, i) => ({ date: `${month}-${String(i + 1).padStart(2, '0')}`, expense: 0, income: 0 }))
   const cats = new Map<string, { category: Tx['category']; total: number }>()
-  let income = 0, expense = 0, savings = 0, tax = 0
+  let income = 0, expense = 0, savings = 0
   const inMonth = txs.filter((t) => t.date.startsWith(month))
   for (const t of inMonth) {
-    tax += t.taxWithheld
     const d = daily[Number(t.date.slice(8)) - 1]
     if (t.kind === 'income') { income += t.amount; d.income += t.amount }
     else {
@@ -28,7 +27,7 @@ export function computeSummary(month: string, txs: Tx[], today: string, budget: 
     .map((c) => ({ category: c.category, total: r2(c.total), percent: expense ? Math.round((c.total / expense) * 1000) / 10 : 0 }))
   return {
     month, empty: inMonth.length === 0,
-    income: r2(income), expense: r2(expense), balance: r2(income - expense), savings: r2(savings), taxWithheld: r2(tax),
+    income: r2(income), expense: r2(expense), balance: r2(income - expense), savings: r2(savings),
     spentPercent: income ? Math.round((expense / income) * 1000) / 10 : 0,
     avgPerDay: daysElapsed ? r2(expense / daysElapsed) : 0, daysElapsed, budget,
     byCategory, daily: daily.map((d) => ({ ...d, expense: r2(d.expense), income: r2(d.income) })),

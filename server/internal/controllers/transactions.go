@@ -15,15 +15,15 @@ type txBody struct {
 	Kind        string  `json:"kind"`
 	Amount      float64 `json:"amount"`
 	Title       string  `json:"title"`
-	TaxWithheld float64 `json:"taxWithheld"`
 	Date        string  `json:"date"`
+	AccountID   string  `json:"accountId"`
 }
 
 func (b txBody) input() (models.TransactionInput, error) {
 	d, err := parseDate(b.Date)
 	return models.TransactionInput{
 		CategoryID: b.CategoryID, Kind: b.Kind, Amount: toSatang(b.Amount),
-		Title: b.Title, TaxWithheld: toSatang(b.TaxWithheld), Date: d,
+		Title: b.Title, Date: d, AccountID: b.AccountID,
 	}, err
 }
 

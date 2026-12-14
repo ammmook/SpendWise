@@ -13,7 +13,6 @@ type Profile struct {
 	Email         string
 	MonthlyBudget *Money
 	Salary        *Money
-	DailyReminder bool
 }
 
 // EnsureProfile creates the profile row on first sight (covers users created before the trigger).
@@ -27,8 +26,8 @@ func (s *Store) GetProfile(ctx context.Context, id string) (*Profile, error) {
 	p := &Profile{ID: id}
 	var budget, salary *int64
 	err := s.pool.QueryRow(ctx,
-		`select display_name, (monthly_budget*100)::bigint, (salary*100)::bigint, daily_reminder from profiles where id=$1`, id).
-		Scan(&p.DisplayName, &budget, &salary, &p.DailyReminder)
+		`select display_name, (monthly_budget*100)::bigint, (salary*100)::bigint from profiles where id=$1`, id).
+		Scan(&p.DisplayName, &budget, &salary)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, ErrNotFound
 	}
@@ -51,7 +50,6 @@ type ProfilePatch struct {
 	MonthlyBudget *Money // use ClearBudget to unset
 	ClearBudget   bool
 	Salary        *Money
-	DailyReminder *bool
 }
 
 func (s *Store) UpdateProfile(ctx context.Context, id string, in ProfilePatch) (*Profile, error) {
@@ -77,10 +75,9 @@ func (s *Store) UpdateProfile(ctx context.Context, id string, in ProfilePatch) (
 	  update profiles set
 	    display_name   = coalesce($2, display_name),
 	    monthly_budget = case when $4 then null when $3::bigint is not null then $3::bigint/100.0 else monthly_budget end,
-	    daily_reminder = coalesce($5, daily_reminder),
-	    salary         = case when $6::bigint is not null then $6::bigint/100.0 else salary end,
+	    salary         = case when $5::bigint is not null then $5::bigint/100.0 else salary end,
 	    updated_at = now()
-	  where id=$1`, id, in.DisplayName, budget, in.ClearBudget, in.DailyReminder, salary)
+	  where id=$1`, id, in.DisplayName, budget, in.ClearBudget, salary)
 	if err != nil {
 		return nil, err
 	}
