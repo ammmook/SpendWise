@@ -350,3 +350,66 @@ body:has(.auth-page) .toast-host { left: 16px; bottom: 28px; }
 .sp-amt { font-weight: 700; font-size: 18px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .sp-tip { background: var(--surface); border-radius: 18px; padding: 12px 14px; }
 .sp-form { display: flex; flex-direction: column; gap: 12px; }
+
+/* salary entry card (tap to open planner) */
+.sp-entry { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; padding: 14px 16px; cursor: pointer; color: var(--ink); }
+.sp-entry-t { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.sp-entry-t b { font-size: 18px; } .sp-entry-t small { color: var(--ink-muted); line-height: 1.4; }
+
+/* accounts */
+.add-top { display: flex; align-items: center; gap: 10px; } .add-top .mk-seg { flex: 1; }
+.mk-iconbtn.mic { flex: none; background: var(--pink); border: 2px solid var(--ink); box-shadow: var(--shadow-key); }
+.acc-row { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 6px; scrollbar-width: none; }
+.acc-chip { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px 0 8px; border-radius: 999px; border: 1.5px solid var(--line-strong); background: var(--surface); font-weight: 600; font-size: 14px; }
+.acc-chip i, .vchip i { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid var(--ink); display: inline-block; }
+.acc-chip.on { background: var(--ink); color: var(--on-ink); border-color: var(--ink); }
+.acc-chip.add { border-style: dashed; color: var(--ink-muted); }
+.acc-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.acc-item { display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 12px; border: 2px solid var(--line-strong); border-radius: 22px; background: var(--surface); }
+.acc-item:focus-within { border-color: var(--ink); }
+.acc-item input { flex: 1; min-width: 0; border: 0; background: none; outline: 0; font-weight: 600; font-size: 16px; height: 44px; }
+.acc-dot { flex: none; width: 36px; height: 36px; padding: 0; border: 0; background: none; display: grid; place-items: center; }
+.acc-item .mk-iconbtn:disabled { opacity: .35; }
+
+/* voice entry */
+.voice-head { display: flex; align-items: center; gap: 12px; }
+.voice-stage { position: relative; display: grid; place-items: center; height: 150px; }
+.voice-mic { position: relative; z-index: 1; width: 92px; height: 92px; border-radius: 50%; border: 2px solid var(--ink); background: var(--pink); box-shadow: var(--shadow-key); display: grid; place-items: center; }
+.voice-mic.on { background: var(--yellow); } .voice-mic:disabled { background: var(--lilac-tint); box-shadow: none; }
+.voice-ring { position: absolute; width: 92px; height: 92px; border-radius: 50%; border: 3px solid var(--pink); }
+.voice-state { margin: 0; text-align: center; font-weight: 600; }
+/* voice result card: red = expense, blue = income */
+.vr { display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 28px; border: 2px solid var(--ink); box-shadow: var(--shadow-key); }
+.vr.expense { background: var(--coral-tint); } .vr.income { background: var(--sky-tint); }
+.vr-kind { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 999px; background: var(--surface); border: 2px solid var(--ink); }
+.vr-kind button { min-height: 38px; border: 0; border-radius: 999px; background: none; font-weight: 700; font-size: 14px; }
+.vr-kind .exp.on { background: var(--coral); } .vr-kind .inc.on { background: var(--sky); }
+.vr-amt { display: flex; align-items: baseline; justify-content: center; gap: 6px; cursor: text; color: var(--ink-muted); }
+.vr-amt .sign { font-family: var(--font-display); font-size: 30px; font-weight: 700; }
+.vr-amt input { width: 7ch; min-width: 2ch; max-width: 60vw; field-sizing: content; border: 0; background: none; outline: 0; text-align: center; font-family: var(--font-display); font-size: 44px; line-height: 1.1; font-weight: 700; }
+.vr.expense .sign, .vr.expense input { color: var(--negative); } .vr.income .sign, .vr.income input { color: #0f5fb8; }
+.vr-meta { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.vr-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px 0 8px; border-radius: 999px; border: 1.5px solid var(--ink); background: var(--surface); font-weight: 600; font-size: 14px; }
+.vr-chip.miss, .vr-chip.ghost { border-style: dashed; color: var(--ink-muted); padding-left: 12px; } .vr-chip.on { background: var(--ink); color: var(--on-ink); }
+.vr-chip.acc { padding-right: 4px; } .vr-x { width: 28px; height: 28px; border-radius: 50%; border: 0; background: var(--lilac-tint); display: grid; place-items: center; }
+.vr-pick { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; overflow: hidden; padding-top: 2px; }
+
+/* passbook empty states */
+.acc-empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; padding: 8px 12px 0; }
+.acc-empty b { font-size: 20px; } .acc-empty p { margin: 0; color: var(--ink-muted); max-width: 28ch; line-height: 1.5; }
+.acc-none { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 8px 14px 8px 8px; border: 2px dashed var(--line-strong); border-radius: 22px; background: var(--surface); }
+.acc-none span { flex: 1; display: flex; flex-direction: column; } .acc-none small { color: var(--ink-muted); }
+
+/* confirm dialog (above sheets) */
+.cfm-root { position: fixed; inset: 0; z-index: 120; display: grid; place-items: center; padding: 20px; }
+.cfm-scrim { position: absolute; inset: 0; background: rgba(20,35,28,.55); }
+.cfm { position: relative; width: 100%; max-width: 360px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; padding: 24px 20px 20px; background: var(--surface); border: 2px solid var(--ink); border-radius: var(--radius-xl); box-shadow: var(--shadow-hard-pink); }
+.cfm-ico { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--coral-tint); border: 2px solid var(--ink); }
+.cfm-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; margin-top: 8px; }
+
+/* delete confirms: plain heading + text + two buttons, no box */
+.sheet-body.confirm { gap: 12px; padding-top: 8px; }
+.ask-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+.tx-ask { padding: 14px 0; }
+.tx-ask p { margin: 0; display: flex; flex-direction: column; gap: 2px; line-height: 1.4; }
+.tx-ask small { color: var(--ink-muted); }

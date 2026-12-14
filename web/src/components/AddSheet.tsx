@@ -4,9 +4,14 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useAuth } from '../lib/auth'
 import { dayShort, todayISO } from '../lib/format'
 import type { Kind, Tx } from '../lib/types'
+import { useAccounts } from '../lib/accounts'
+import type { VoiceDraft } from '../lib/voice'
+import { AccountPicker } from './AccountPicker'
+import { AccountsSheet } from './AccountsSheet'
 import { Sheet } from './Sheet'
 import { useToast } from './Toast'
 import { CatIcon, Field, Ico, Seg } from './Ui'
+import { VoiceEntry } from './VoiceEntry'
 
 interface Props { open: boolean; onClose: () => void; editing?: Tx | null; defaultDate?: string }
 
@@ -21,17 +26,22 @@ export function AddSheet({ open, onClose, editing, defaultDate }: Props) {
   const [title, setTitle] = useState('')
   const [date, setDate] = useState(todayISO())
   const [tried, setTried] = useState(false)
+  const { accounts } = useAccounts()
+  const [accountId, setAccountId] = useState('')  // UI only for now: not sent to the API yet
+  const [voice, setVoice] = useState(false)
+  const [manage, setManage] = useState(false)
+  const [confirmDel, setConfirmDel] = useState(false)
   const amountRef = useRef<HTMLInputElement>(null)
   const dateRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => { // reset whenever the sheet opens
     if (!open) return
-    setTried(false)
+    setTried(false); setVoice(false); setConfirmDel(false); setAccountId((id) => (accounts.some((a) => a.id === id) ? id : accounts[0]?.id ?? ''))
     setKind(editing?.kind ?? 'expense'); setAmount(editing ? String(editing.amount) : ''); setCatId(editing?.category.id ?? '')
     setTitle(editing?.title ?? ''); setDate(editing?.date ?? defaultDate ?? todayISO())
     const t = setTimeout(() => amountRef.current?.focus({ preventScroll: true }), 350)
     return () => clearTimeout(t)
-  }, [open, editing, defaultDate])
+  }, [open, editing, defaultDate]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const shown = useMemo(() => (cats.data ?? []).filter((c) => c.kind === kind), [cats.data, kind])
   const n = Number(amount)
@@ -60,15 +70,34 @@ export function AddSheet({ open, onClose, editing, defaultDate }: Props) {
     onError: (e: Error) => toast({ tone: 'bad', text: e.message }),
   })
 
+  const applyVoice = (d: VoiceDraft) => {
+    const c = cats.data?.find((x) => x.key === d.categoryKey)
+    setKind(d.kind); setAmount(String(d.amount)); setCatId(c?.id ?? ''); setTitle(d.title)
+    if (d.accountId) setAccountId(d.accountId)
+    setVoice(false)
+  }
   const submit = () => { setTried(true); if (!missing) save.mutate() }
   const switchKind = (k: Kind) => { setKind(k); setCatId('') }
 
   return (
     <Sheet open={open} onClose={onClose} title={editing ? 'แก้ไขรายการ' : 'เพิ่มรายการ'}>
+      {confirmDel && editing ? (
+        <div className="sheet-body confirm" role="alertdialog" aria-label="ยืนยันลบรายการ">
+          <h2 className="title" style={{ margin: 0 }}>ลบรายการนี้ใช่ไหม?</h2>
+          <p className="muted" style={{ margin: 0, lineHeight: 1.55 }}>“{editing.title || editing.category.name}” {editing.kind === 'income' ? 'รายรับ' : 'รายจ่าย'} ฿{editing.amount.toLocaleString('en-US', { minimumFractionDigits: 2 })} · ยอดคงเหลือจะคำนวณใหม่</p>
+          <div className="ask-btns">
+            <button type="button" className="mk-btn soft" autoFocus onClick={() => setConfirmDel(false)}>ยกเลิก</button>
+            <button type="button" className="mk-btn danger" onClick={() => del.mutate()} disabled={del.isPending}>{del.isPending ? 'กำลังลบ…' : 'ลบ'}</button>
+          </div>
+        </div>
+      ) : voice ? <VoiceEntry categories={cats.data ?? []} accounts={accounts} onApply={applyVoice} onCancel={() => setVoice(false)} /> : (
       <form className="sheet-body add" onSubmit={(e) => { e.preventDefault(); submit() }}>
         <h2 className="title" style={{ margin: 0 }}>{editing ? 'แก้ไขรายการ' : 'เพิ่มรายการ'}</h2>
 
-        <Seg label="ประเภท" value={kind} onChange={switchKind} options={[['expense', 'รายจ่าย'], ['income', 'รายรับ']]} />
+        <div className="add-top">
+          <Seg label="ประเภท" value={kind} onChange={switchKind} options={[['expense', 'รายจ่าย'], ['income', 'รายรับ']]} />
+          {!editing && <button type="button" className="mk-iconbtn mic" onClick={() => setVoice(true)} aria-label="พูดเพื่อจด"><Ico n="mic" size={22} /></button>}
+        </div>
 
         <label className="mk-amount" onClick={() => amountRef.current?.focus()}>
           <span>฿</span>
@@ -83,6 +112,8 @@ export function AddSheet({ open, onClose, editing, defaultDate }: Props) {
             <input ref={dateRef} type="date" className="date-over" value={date} aria-label="วันที่" onChange={(e) => e.target.value && setDate(e.target.value)} />
           </label>
         </div>
+
+        <AccountPicker accounts={accounts} value={accountId} onChange={setAccountId} kind={kind} onManage={() => setManage(true)} />
 
         <Field label="หมวดหมู่" error={tried && !catId && n > 0 ? 'เลือกหมวดหมู่ก่อนนะ' : undefined}>
           <div className="mk-cats">
@@ -104,9 +135,11 @@ export function AddSheet({ open, onClose, editing, defaultDate }: Props) {
         <div className="add-foot">
           <p className="mk-help" aria-live="polite">{tried && missing ? <span className="err-text">{missing}</span> : missing ? missing : ' '}</p>
           <button className="mk-btn wide" type="submit" disabled={!!missing || save.isPending}>{save.isPending ? 'กำลังบันทึก…' : 'บันทึกเลย'}</button>
-          {editing && <button className="mk-btn ghost wide" type="button" onClick={() => del.mutate()} disabled={del.isPending} style={{ marginTop: 8, color: 'var(--coral)' }}>{del.isPending ? 'กำลังลบ…' : 'ลบรายการนี้'}</button>}
+          {editing && <button className="mk-btn ghost wide" type="button" onClick={() => setConfirmDel(true)} style={{ marginTop: 8, color: 'var(--coral)' }}>ลบรายการนี้</button>}
         </div>
       </form>
+      )}
+      <AccountsSheet open={manage} onClose={() => setManage(false)} />
     </Sheet>
   )
 }

@@ -2,10 +2,12 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { motion } from 'motion/react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { AccountsSheet } from '../components/AccountsSheet'
 import { SalaryPlanner } from '../components/SalaryPlanner'
 import { Sheet } from '../components/Sheet'
 import { useToast } from '../components/Toast'
 import { Ico } from '../components/Ui'
+import { useAccounts } from '../lib/accounts'
 import { isDemo, useAuth } from '../lib/auth'
 import { monthOf, todayISO } from '../lib/format'
 import type { ProfilePatch } from '../lib/types'
@@ -19,6 +21,8 @@ export default function MePage() {
   const nav = useNavigate()
   const me = useQuery({ queryKey: ['me'], queryFn: api.me })
   const cats = useQuery({ queryKey: ['cats'], queryFn: api.categories, staleTime: Infinity })
+  const { accounts } = useAccounts()
+  const [accOpen, setAccOpen] = useState(false)
   const [edit, setEdit] = useState<Edit>(null)
   const [val, setVal] = useState('')
   const patch = useMutation({
@@ -60,6 +64,7 @@ export default function MePage() {
 
       <div className="me-groups">
         <div className="mk-menu">
+          <Row icon="wallet" bg="var(--yellow-tint)" label="บัญชีของฉัน" value={`${accounts.length} บัญชี`} onClick={() => setAccOpen(true)} />
           <Row icon="tag" bg="var(--pink-tint)" label="หมวดหมู่" value={`${cats.data?.length ?? 12} หมวด`} onClick={() => toast({ tone: 'info', text: 'หมวดหมู่เริ่มต้น 12 หมวด แก้ไขเองได้เร็วๆ นี้' })} />
           <div className="mk-row"><span className="ico" style={{ background: 'var(--sky-tint)' }}><Ico n="bell" size={20} /></span>เตือนให้จดทุกวัน
             <button className={'mk-switch' + (p?.dailyReminder ? ' on' : '')} role="switch" aria-checked={!!p?.dailyReminder} aria-label="เตือนให้จดทุกวัน"
@@ -73,6 +78,7 @@ export default function MePage() {
         </div>
       </div>
 
+      <AccountsSheet open={accOpen} onClose={() => setAccOpen(false)} />
       <Sheet open={edit === 'name'} onClose={() => setEdit(null)} title="แก้ไขชื่อ">
         <form className="sheet-body" onSubmit={(e) => { e.preventDefault(); val.trim() && patch.mutate({ displayName: val.trim() }) }}>
           <h2 className="title" style={{ margin: 0 }}>ข้อมูลส่วนตัว</h2>
