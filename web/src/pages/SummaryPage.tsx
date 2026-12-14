@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { CAT_COLOR, Donut } from '../components/Charts'
 import { MonthCalendar } from '../components/MonthCalendar'
+import { MonthCompare } from '../components/MonthCompare'
 import { MonthPicker } from '../components/MonthPicker'
 import { useShell } from '../components/Shell'
 import { CatIcon, Illustration, Ico, Money, Ring, Skeleton } from '../components/Ui'
@@ -70,6 +71,8 @@ export default function SummaryPage() {
           </div>
 
           <MonthCalendar s={s} />
+
+          <MonthCompare month={month} />
 
           <section className="mk-card2 mk-card donut-card" aria-label="รายจ่ายแยกหมวด">
             <div className="mk-sec-h"><h2>แยกตามหมวด</h2><span className="muted">{s.byCategory.length} หมวด</span></div>

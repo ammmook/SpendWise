@@ -1,0 +1,147 @@
+import { useQuery } from '@tanstack/react-query'
+import { motion } from 'motion/react'
+import { useMemo, useState } from 'react'
+import { useAccounts } from '../lib/accounts'
+import { useAuth } from '../lib/auth'
+import { baht, dayShort, todayISO } from '../lib/format'
+import { MAX_RULES, nextDue, useRecurring, type RecurringRule, type RuleDraft } from '../lib/recurring'
+import type { Kind } from '../lib/types'
+import { AccountPicker } from './AccountPicker'
+import { PassbookArt } from './PassbookArt'
+import { Sheet } from './Sheet'
+import { CatIcon, Field, Ico, Seg } from './Ui'
+
+const BLANK: RuleDraft = { kind: 'expense', amount: 0, title: '', categoryId: '', accountId: '', day: Math.min(Number(todayISO().slice(8)), 28), active: true }
+
+function RuleForm({ initial, onSave, onDelete, onBack }: { initial: RecurringRule | null; onSave: (d: RuleDraft) => void; onDelete?: () => void; onBack: () => void }) {
+  const { api } = useAuth()
+  const { accounts } = useAccounts()
+  const cats = useQuery({ queryKey: ['cats'], queryFn: api.categories, staleTime: Infinity })
+  const [kind, setKind] = useState<Kind>(initial?.kind ?? 'expense')
+  const [amount, setAmount] = useState(initial ? String(initial.amount) : '')
+  const [catId, setCatId] = useState(initial?.categoryId ?? '')
+  const [title, setTitle] = useState(initial?.title ?? '')
+  const [accountId, setAccountId] = useState(initial?.accountId ?? '')
+  const [day, setDay] = useState(initial?.day ?? BLANK.day)
+  const [active, setActive] = useState(initial?.active ?? true)
+  const [tried, setTried] = useState(false)
+  const [ask, setAsk] = useState(false)
+  const shown = useMemo(() => (cats.data ?? []).filter((c) => c.kind === kind), [cats.data, kind])
+  const n = Number(amount)
+  const missing = !(n > 0) ? 'ใส่จำนวนเงินก่อนนะ' : !catId ? 'เลือกหมวดหมู่ก่อนนะ' : ''
+  const next = nextDue(day, todayISO())
+
+  if (ask) return (
+    <div className="sheet-body confirm" role="alertdialog" aria-label="ยืนยันลบรายการประจำ">
+      <h2 className="title" style={{ margin: 0 }}>ลบรายการประจำนี้ใช่ไหม?</h2>
+      <p className="muted" style={{ margin: 0, lineHeight: 1.55 }}>“{initial?.title || '(ไม่มีชื่อ)'}” จะไม่ถูกเพิ่มเข้ามาอีก ส่วนรายการที่เคยบันทึกไปแล้วยังอยู่ครบ</p>
+      <div className="ask-btns">
+        <button type="button" className="mk-btn soft" autoFocus onClick={() => setAsk(false)}>ยกเลิก</button>
+        <button type="button" className="mk-btn danger" onClick={onDelete}>ลบ</button>
+      </div>
+    </div>
+  )
+  return (
+    <form className="sheet-body add" onSubmit={(e) => { e.preventDefault(); setTried(true); if (!missing) onSave({ kind, amount: Math.round(n * 100) / 100, title: title.trim(), categoryId: catId, accountId, day, active }) }}>
+      <div className="voice-head">
+        <button type="button" className="mk-iconbtn" onClick={onBack} aria-label="กลับ"><Ico n="left" size={20} /></button>
+        <h2 className="title" style={{ margin: 0 }}>{initial ? 'แก้รายการประจำ' : 'เพิ่มรายการประจำ'}</h2>
+      </div>
+      <Seg label="ประเภท" value={kind} onChange={(k) => { setKind(k); setCatId('') }} options={[['expense', 'รายจ่าย'], ['income', 'รายรับ']]} />
+      <label className="mk-amount" onClick={(e) => e.currentTarget.querySelector('input')?.focus()}>
+        <span>฿</span>
+        <input inputMode="decimal" placeholder="0" value={amount} aria-label="จำนวนเงิน" style={{ color: n > 0 ? 'var(--ink)' : 'var(--lilac)' }}
+          onChange={(e) => /^\d{0,9}(\.\d{0,2})?$/.test(e.target.value) && setAmount(e.target.value)} />
+      </label>
+
+      <Field label="ทุกวันที่" help={day > 28 ? 'เดือนไหนไม่มีวันที่นี้ จะใช้วันสุดท้ายของเดือนแทน' : undefined}>
+        <div className="rc-days" role="radiogroup" aria-label="วันที่ของเดือน">
+          {Array.from({ length: 31 }, (_, i) => i + 1).map((d) => (
+            <button type="button" key={d} role="radio" aria-checked={day === d} className={'rc-day' + (day === d ? ' on' : '')} onClick={() => setDay(d)}>{d}</button>
+          ))}
+        </div>
+      </Field>
+
+      <AccountPicker accounts={accounts} value={accountId} onChange={(id) => setAccountId((cur) => (cur === id ? '' : id))} kind={kind} />
+
+      <Field label="หมวดหมู่" error={tried && !catId && n > 0 ? 'เลือกหมวดหมู่ก่อนนะ' : undefined}>
+        <div className="mk-cats">
+          {shown.map((c) => (
+            <button type="button" key={c.id} className={'mk-cat' + (catId === c.id ? ' on' : '')} aria-pressed={catId === c.id} onClick={() => setCatId(c.id)}>
+              <span><CatIcon k={c.key} size={48} /></span>{c.name}
+            </button>
+          ))}
+        </div>
+      </Field>
+
+      <Field label="ชื่อรายการ">
+        <div className="mk-input"><Ico n="pen" size={20} /><input value={title} maxLength={80} placeholder={kind === 'expense' ? 'เช่น ค่าเช่าห้อง' : 'เช่น เงินเดือน'} onChange={(e) => setTitle(e.target.value)} /></div>
+      </Field>
+
+      <p className="rc-next" aria-live="polite">{active ? <>ครั้งถัดไป <b>{next === todayISO() ? 'วันนี้' : dayShort(next)}</b></> : 'พักไว้อยู่ ยังไม่เพิ่มรายการให้'}</p>
+      <div className="add-foot">
+        <p className="mk-help" aria-live="polite">{tried && missing ? <span className="err-text">{missing}</span> : ' '}</p>
+        <button className="mk-btn wide" type="submit">บันทึกเลย</button>
+        {initial && <button className="mk-btn soft wide" type="button" style={{ marginTop: 8 }} onClick={() => setActive((a) => !a)}>{active ? 'พักรายการนี้ไว้ก่อน' : 'เปิดใช้อีกครั้ง'}</button>}
+        {onDelete && <button className="mk-btn ghost wide" type="button" onClick={() => setAsk(true)} style={{ marginTop: 8, color: 'var(--coral)' }}>ลบรายการประจำนี้</button>}
+      </div>
+    </form>
+  )
+}
+
+/** List and edit recurring entries. */
+export function RecurringSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const { api } = useAuth()
+  const cats = useQuery({ queryKey: ['cats'], queryFn: api.categories, staleTime: Infinity })
+  const { accounts } = useAccounts()
+  const { rules, add, update, remove } = useRecurring()
+  const [mode, setMode] = useState<'list' | 'new' | string>('list') // string = rule id being edited
+  const editing = rules.find((r) => r.id === mode) ?? null
+  const close = () => { setMode('list'); onClose() }
+  const catOf = (id: string) => cats.data?.find((c) => c.id === id)
+  const today = todayISO()
+
+  if (open && (mode === 'new' || editing)) return (
+    <Sheet open={open} onClose={close} title={editing ? 'แก้รายการประจำ' : 'เพิ่มรายการประจำ'}>
+      <RuleForm key={editing?.id ?? 'new'} initial={editing} onBack={() => setMode('list')}
+        onSave={(d) => { if (editing) update(editing.id, d); else add(d); setMode('list') }}
+        onDelete={editing ? () => { remove(editing.id); setMode('list') } : undefined} />
+    </Sheet>
+  )
+  return (
+    <Sheet open={open} onClose={close} title="รายการประจำ">
+      <div className="sheet-body">
+        <div>
+          <h2 className="title" style={{ margin: 0 }}>รายการประจำ</h2>
+          <p className="muted" style={{ margin: '2px 0 0' }}>ค่าเช่า สมาชิกรายเดือน ผ่อนบัตร ตั้งครั้งเดียว ไม่ต้องจดซ้ำทุกเดือน</p>
+        </div>
+        {rules.length === 0 && (
+          <motion.div className="acc-empty" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
+            <PassbookArt empty size={160} />
+            <b>ยังไม่มีรายการประจำ</b>
+            <p>เพิ่มรายการที่เกิดขึ้นซ้ำทุกเดือน เช่น ค่าเช่าห้อง หรือเงินเดือน</p>
+          </motion.div>
+        )}
+        <ul className="rc-list">
+          {rules.map((r, i) => {
+            const c = catOf(r.categoryId)
+            const acc = accounts.find((a) => a.id === r.accountId)
+            return (
+              <motion.li key={r.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.03 }}>
+                <button type="button" className={'rc-item' + (r.active ? '' : ' paused')} onClick={() => setMode(r.id)} aria-label={`แก้ ${r.title || c?.name || 'รายการประจำ'}`}>
+                  <CatIcon k={c?.key ?? 'other'} size={44} />
+                  <span className="t">
+                    <b>{r.title || c?.name || 'รายการประจำ'}</b>
+                    <small>ทุกวันที่ {r.day}{acc ? ` · ${acc.name}` : ''} · {r.active ? `ครั้งถัดไป ${dayShort(nextDue(r.day, today))}` : 'พักอยู่'}</small>
+                  </span>
+                  <span className={'v ' + r.kind}>{r.kind === 'income' ? '+' : '−'}{baht(r.amount)}</span>
+                </button>
+              </motion.li>
+            )
+          })}
+        </ul>
+        <button type="button" className="mk-btn wide" disabled={rules.length >= MAX_RULES} onClick={() => setMode('new')}><Ico n="plus" size={20} />{rules.length ? 'เพิ่มรายการประจำ' : 'เพิ่มรายการแรก'}</button>
+      </div>
+    </Sheet>
+  )
+}

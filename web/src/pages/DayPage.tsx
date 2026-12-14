@@ -3,12 +3,15 @@ import { AnimatePresence, motion } from 'motion/react'
 import mascot from '../assets/mascot-coins.svg'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Illustration, Ico, Money, Ring, Skeleton } from '../components/Ui'
+import { TransferRow } from '../components/TransferRow'
 import { TxRow } from '../components/TxRow'
 import { useShell } from '../components/Shell'
 import { WeekStrip } from '../components/WeekStrip'
 import { useToast } from '../components/Toast'
 import { useAuth } from '../lib/auth'
+import { useAccounts } from '../lib/accounts'
 import { dayShort, monthLabel, todayISO } from '../lib/format'
+import { useLedger } from '../lib/ledger'
 import type { Tx } from '../lib/types'
 
 export default function DayPage() {
@@ -23,6 +26,10 @@ export default function DayPage() {
   const q = useQuery({ queryKey: ['day', date], queryFn: () => api.day(date), placeholderData: (d) => d })
   const me = useQuery({ queryKey: ['me'], queryFn: api.me })
   const d = q.data
+  const { accounts } = useAccounts()
+  const { transfers } = useLedger()
+  const nameOf = (id: string) => accounts.find((a) => a.id === id)?.name
+  const dayTransfers = transfers.filter((t) => t.date === date && nameOf(t.from) && nameOf(t.to))
   const sum = useQuery({ queryKey: ['summary', today.slice(0, 7)], queryFn: () => api.summary(today.slice(0, 7)), staleTime: 20_000 })
   const pct = sum.data && !sum.data.empty ? Math.min(sum.data.spentPercent, 100) : null
   const go = (to: string) => nav(`/day/${to}`)
@@ -65,17 +72,18 @@ export default function DayPage() {
         <section className="day-right" aria-label={`รายการวันที่ ${dayShort(date)}`}>
           <div className="mk-day"><span>{dayShort(date)}</span><span>{d ? `ใช้ ฿${d.spent.toFixed(2)}` : ''}</span></div>
           {!d && <div className="list-sk"><Skeleton h={64} /><Skeleton h={64} /><Skeleton h={64} /></div>}
-          {d && d.items.length === 0 && (
+          {d && d.items.length === 0 && dayTransfers.length === 0 && (
             <motion.div className="empty-day" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
               <Illustration /><b>วันนี้ยังไม่มีรายการ</b><p>แตะปุ่มด้านล่างเพื่อจดรายการแรกของวันได้เลย</p>
               <button className="mk-btn sm" onClick={() => openAdd({ date })}><Ico n="plus" size={18} />จดรายการ</button>
             </motion.div>
           )}
-          {!!d?.items.length && (
+          {!!d && (d.items.length > 0 || dayTransfers.length > 0) && (
             <div className="mk-list">
               <AnimatePresence initial={false}>
                 {d.items.map((t, i) => <TxRow key={t.id} tx={t} index={i} onOpen={editTx} onDelete={(x) => del.mutate(x)} />)}
               </AnimatePresence>
+              {dayTransfers.map((t) => <TransferRow key={t.id} t={t} from={nameOf(t.from)!} to={nameOf(t.to)!} />)}
             </div>
           )}
         </section>
