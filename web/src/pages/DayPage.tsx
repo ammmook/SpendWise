@@ -33,12 +33,13 @@ export default function DayPage() {
   const sum = useQuery({ queryKey: ['summary', today.slice(0, 7)], queryFn: () => api.summary(today.slice(0, 7)), staleTime: 20_000 })
   const pct = sum.data && !sum.data.empty ? Math.min(sum.data.spentPercent, 100) : null
   const go = (to: string) => nav(`/day/${to}`)
+  const restore = (t: Tx) => { toast.track(api.createTx({ categoryId: t.category.id, kind: t.kind, amount: t.amount, title: t.title, date: t.date, accountId: t.account?.id }), { loading: 'กำลังเอาคืน…', done: 'เอาคืนรายการแล้ว' }).then(() => qc.invalidateQueries(), () => {}) }
   const del = useMutation({
-    mutationFn: (t: Tx) => api.deleteTx(t.id),
-    onSuccess: (_r, t) => {
-      qc.invalidateQueries()
-      toast({ tone: 'info', text: `ลบ “${t.title || t.category.name}” แล้ว`, action: { label: 'เอาคืน', run: () => api.createTx({ categoryId: t.category.id, kind: t.kind, amount: t.amount, title: t.title, date: t.date, accountId: t.account?.id }).then(() => qc.invalidateQueries()) } })
-    },
+    mutationFn: (t: Tx) => toast.track(api.deleteTx(t.id), {
+      loading: 'กำลังลบ…',
+      done: { tone: 'info', text: `ลบ “${t.title || t.category.name}” แล้ว`, action: { label: 'เอาคืน', run: () => { restore(t) } } },
+    }),
+    onSuccess: () => { qc.invalidateQueries() },
   })
 
   return (

@@ -58,9 +58,8 @@ export function SalaryPlanner() {
   const n = Number(val)
   const change = (v: string) => /^\d{0,9}(\.\d{0,2})?$/.test(v) && setVal(v)
   const save = useMutation({
-    mutationFn: (salary: number) => api.updateMe({ salary }),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ['me'] }); setOpen(false); toast({ tone: 'ok', text: 'บันทึกเงินเดือนแล้ว' }) },
-    onError: (e: Error) => toast({ tone: 'bad', text: e.message }),
+    mutationFn: (salary: number) => toast.track(api.updateMe({ salary }), { loading: 'กำลังบันทึกเงินเดือน…', done: 'บันทึกเงินเดือนแล้ว' }),
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['me'] }); setOpen(false) },
   })
   if (me.isPending) return <section className="mk-card2 sp-card" aria-busy="true"><Skeleton h={72} r={24} /></section>
   const p = planSalary(saved)

@@ -133,6 +133,10 @@ a { color: inherit; text-decoration: none; }
 .toast-host .mk-toast.bad { background: var(--coral-tint); border-color: transparent; }
 .toast-host .mk-toast.info { background: var(--sky-tint); border-color: transparent; }
 .tick-i { color: #fff; }
+.toast-host .mk-toast.loading { background: var(--surface); }
+.mk-toast .tick.spin { background: none; border: 3px solid var(--line-strong); border-top-color: var(--ink); animation: mk-spin .8s linear infinite; }
+@keyframes mk-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .mk-toast .tick.spin { animation-duration: 2.4s; } }
 
 /* profile */
 .me-groups { display: flex; flex-direction: column; gap: 16px; }

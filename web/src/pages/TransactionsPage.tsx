@@ -24,9 +24,13 @@ export default function TransactionsPage() {
   const [debounced, setDebounced] = useState('')
   const cats = useQuery({ queryKey: ['cats'], queryFn: api.categories, staleTime: Infinity })
   const q = useQuery({ queryKey: ['tx', month, kind, cat, debounced], queryFn: () => api.transactions({ month, kind, category: cat, q: debounced }), placeholderData: (d) => d })
+  const restore = (t: Tx) => { toast.track(api.createTx({ categoryId: t.category.id, kind: t.kind, amount: t.amount, title: t.title, date: t.date, accountId: t.account?.id }), { loading: 'กำลังเอาคืน…', done: 'เอาคืนรายการแล้ว' }).then(() => qc.invalidateQueries(), () => {}) }
   const del = useMutation({
-    mutationFn: (t: Tx) => api.deleteTx(t.id),
-    onSuccess: (_r, t) => { qc.invalidateQueries(); toast({ tone: 'info', text: `ลบ “${t.title || t.category.name}” แล้ว`, action: { label: 'เอาคืน', run: () => api.createTx({ categoryId: t.category.id, kind: t.kind, amount: t.amount, title: t.title, date: t.date, accountId: t.account?.id }).then(() => qc.invalidateQueries()) } }) },
+    mutationFn: (t: Tx) => toast.track(api.deleteTx(t.id), {
+      loading: 'กำลังลบ…',
+      done: { tone: 'info', text: `ลบ “${t.title || t.category.name}” แล้ว`, action: { label: 'เอาคืน', run: () => { restore(t) } } },
+    }),
+    onSuccess: () => { qc.invalidateQueries() },
   })
   const onText = (v: string) => { setText(v); clearTimeout((onText as unknown as { t?: number }).t); (onText as unknown as { t?: number }).t = window.setTimeout(() => setDebounced(v), 220) }
 

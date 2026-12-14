@@ -1,5 +1,6 @@
 // Accounts (เงินสด / ธนาคาร / e-wallet …) — stored per user through the API (server DB, or the demo store offline).
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useToast } from '../components/Toast'
 import { useAuth } from './auth'
 import type { AccountFull, Tone } from './types'
 
@@ -13,18 +14,19 @@ export const ACCOUNTS_KEY = ['accounts'] as const
 export function useAccounts() {
   const { api } = useAuth()
   const qc = useQueryClient()
+  const toast = useToast()
   const q = useQuery({ queryKey: ACCOUNTS_KEY, queryFn: api.accounts, staleTime: 30_000 })
   const accounts = q.data ?? EMPTY
   const set = (fn: (l: AccountFull[]) => AccountFull[]) => qc.setQueryData<AccountFull[]>(ACCOUNTS_KEY, (l) => fn(l ?? EMPTY))
   const refresh = () => qc.invalidateQueries({ queryKey: ACCOUNTS_KEY })
 
   const create = useMutation({
-    mutationFn: (name?: string) => api.createAccount({ name: name?.trim() || `บัญชี ${accounts.length + 1}`, tone: TONES[accounts.length % TONES.length] }),
+    mutationFn: (name?: string) => toast.track(api.createAccount({ name: name?.trim() || `บัญชี ${accounts.length + 1}`, tone: TONES[accounts.length % TONES.length] }), { loading: 'กำลังเพิ่มบัญชี…', done: 'เพิ่มบัญชีแล้ว' }),
     onSuccess: (a) => set((l) => [...l, a]),
     onSettled: refresh,
   })
   const patch = useMutation({
-    mutationFn: ({ id, ...p }: { id: string; name?: string; tone?: Tone; openingBalance?: number }) => api.updateAccount(id, p),
+    mutationFn: ({ id, ...p }: { id: string; name?: string; tone?: Tone; openingBalance?: number }) => toast.track(api.updateAccount(id, p), { loading: 'กำลังบันทึกบัญชี…', done: 'บันทึกบัญชีแล้ว' }),
     onMutate: ({ id, ...p }) => { // optimistic: the list reacts instantly, the server catches up
       const prev = qc.getQueryData<AccountFull[]>(ACCOUNTS_KEY)
       set((l) => l.map((a) => (a.id === id ? { ...a, ...p } : a)))
@@ -34,7 +36,7 @@ export function useAccounts() {
     onSettled: () => qc.invalidateQueries(), // transactions show the account name too
   })
   const del = useMutation({
-    mutationFn: (id: string) => api.deleteAccount(id),
+    mutationFn: (id: string) => toast.track(api.deleteAccount(id), { loading: 'กำลังลบบัญชี…', done: 'ลบบัญชีแล้ว' }),
     onMutate: (id) => { const prev = qc.getQueryData<AccountFull[]>(ACCOUNTS_KEY); set((l) => l.filter((a) => a.id !== id)); return { prev } },
     onError: (_e, _v, ctx) => ctx?.prev && qc.setQueryData(ACCOUNTS_KEY, ctx.prev),
     onSettled: () => qc.invalidateQueries(),

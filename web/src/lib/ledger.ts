@@ -2,6 +2,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMemo } from 'react'
 import { useAccounts } from './accounts'
+import { useToast } from '../components/Toast'
 import { useAuth } from './auth'
 import type { Transfer } from './types'
 
@@ -13,11 +14,12 @@ const r2 = (n: number) => Math.round(n * 100) / 100
 export function useLedger() {
   const { api } = useAuth()
   const qc = useQueryClient()
+  const toast = useToast()
   const q = useQuery({ queryKey: TRANSFERS_KEY, queryFn: api.transfers, staleTime: 15_000 })
   const refresh = () => { qc.invalidateQueries({ queryKey: TRANSFERS_KEY }); qc.invalidateQueries({ queryKey: ['accounts'] }) } // balances move too
-  const add = useMutation({ mutationFn: (t: Omit<Transfer, 'id'>) => api.createTransfer(t), onSettled: refresh })
+  const add = useMutation({ mutationFn: (t: Omit<Transfer, 'id'>) => toast.track(api.createTransfer(t), { loading: 'กำลังโอนเงิน…', done: 'โอนเงินแล้ว' }), onSettled: refresh })
   const del = useMutation({
-    mutationFn: (id: string) => api.deleteTransfer(id),
+    mutationFn: (id: string) => toast.track(api.deleteTransfer(id), { loading: 'กำลังลบการโอน…', done: 'ลบการโอนแล้ว' }),
     onMutate: (id) => { const prev = qc.getQueryData<Transfer[]>(TRANSFERS_KEY); qc.setQueryData<Transfer[]>(TRANSFERS_KEY, (l) => (l ?? EMPTY).filter((t) => t.id !== id)); return { prev } },
     onError: (_e, _v, ctx) => ctx?.prev && qc.setQueryData(TRANSFERS_KEY, ctx.prev),
     onSettled: refresh,

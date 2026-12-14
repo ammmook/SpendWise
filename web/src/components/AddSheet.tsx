@@ -50,24 +50,20 @@ export function AddSheet({ open, onClose, editing, defaultDate }: Props) {
   const save = useMutation({
     mutationFn: () => {
       const input = { categoryId: catId, kind, amount: Math.round(n * 100) / 100, title: title.trim(), date, accountId }
-      return editing ? api.updateTx(editing.id, input) : api.createTx(input)
-    },
-    onSuccess: (t) => {
-      qc.invalidateQueries()
-      navigator.vibrate?.(12)
-      onClose()
-      toast({
-        tone: 'ok', text: `${editing ? 'แก้ไขแล้ว' : 'บันทึกแล้ว'} ฿${t.amount.toLocaleString('en-US', { minimumFractionDigits: 2 })} · ${t.category.name}`,
-        action: editing ? undefined : { label: 'ยกเลิก', run: () => api.deleteTx(t.id).then(() => qc.invalidateQueries()) },
+      return toast.track(editing ? api.updateTx(editing.id, input) : api.createTx(input), {
+        loading: editing ? 'กำลังแก้ไข…' : 'กำลังบันทึก…',
+        done: (t) => ({
+          tone: 'ok', text: `${editing ? 'แก้ไขแล้ว' : 'บันทึกแล้ว'} ฿${t.amount.toLocaleString('en-US', { minimumFractionDigits: 2 })} · ${t.category.name}`,
+          action: editing ? undefined : { label: 'ยกเลิก', run: () => { toast.track(api.deleteTx(t.id), { loading: 'กำลังยกเลิก…', done: 'ยกเลิกรายการแล้ว' }).then(() => qc.invalidateQueries(), () => {}) } },
+        }),
       })
     },
-    onError: (e: Error) => toast({ tone: 'bad', text: e.message }),
+    onSuccess: () => { qc.invalidateQueries(); navigator.vibrate?.(12); onClose() },
   })
 
   const del = useMutation({
-    mutationFn: () => api.deleteTx(editing!.id),
-    onSuccess: () => { qc.invalidateQueries(); onClose(); toast({ tone: 'ok', text: 'ลบรายการแล้ว' }) },
-    onError: (e: Error) => toast({ tone: 'bad', text: e.message }),
+    mutationFn: () => toast.track(api.deleteTx(editing!.id), { loading: 'กำลังลบ…', done: 'ลบรายการแล้ว' }),
+    onSuccess: () => { qc.invalidateQueries(); onClose() },
   })
 
   const applyVoice = (d: VoiceDraft) => {

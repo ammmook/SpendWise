@@ -30,23 +30,19 @@ export default function MePage() {
   const [edit, setEdit] = useState<Edit>(null)
   const [val, setVal] = useState('')
   const patch = useMutation({
-    mutationFn: (p: ProfilePatch) => api.updateMe(p),
+    mutationFn: (p: ProfilePatch) => toast.track(api.updateMe(p), { loading: 'กำลังบันทึก…', done: 'บันทึกแล้ว' }),
     onSuccess: () => { qc.invalidateQueries(); setEdit(null) },
-    onError: (e: Error) => toast({ tone: 'bad', text: e.message }),
   })
   const exp = useMutation({
-    mutationFn: () => api.exportMonth(monthOf(todayISO())),
+    mutationFn: () => toast.track(api.exportMonth(monthOf(todayISO())), { loading: 'กำลังส่งออก…', done: ({ filename }) => `ส่งออก ${filename} แล้ว` }),
     onSuccess: ({ blob, filename }) => {
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; a.click(); URL.revokeObjectURL(a.href)
-      toast({ tone: 'ok', text: `ส่งออก ${filename} แล้ว` })
     },
-    onError: (e: Error) => toast({ tone: 'bad', text: e.message }),
   })
   const [curPw, setCurPw] = useState('')
   const pw = useMutation({
-    mutationFn: () => changePassword(curPw, val),
-    onSuccess: () => { setEdit(null); setCurPw(''); toast({ tone: 'ok', text: 'เปลี่ยนรหัสผ่านแล้ว' }) },
-    onError: (e: Error) => toast({ tone: 'bad', text: e.message }),
+    mutationFn: () => toast.track(changePassword(curPw, val), { loading: 'กำลังเปลี่ยนรหัสผ่าน…', done: 'เปลี่ยนรหัสผ่านแล้ว' }),
+    onSuccess: () => { setEdit(null); setCurPw('') },
   })
   const p = me.data
   const open = (e: Edit, v = '') => { setVal(v); setEdit(e) }
