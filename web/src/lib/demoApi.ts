@@ -37,7 +37,7 @@ function seedStore(): Store {
   const txs: Tx[] = SEED.map(([date, key, amount, title, tax], i) => ({
     id: `t${String(i + 1).padStart(6, '0')}`, kind: cat(key).kind, amount, title, taxWithheld: tax ?? 0, date, category: cat(key), account: null,
   }))
-  return { txs, seq: txs.length, accounts: DEFAULT_ACCOUNTS.map((a) => ({ ...a })), profile: { id: 'demo', displayName: 'มุกกี้', email: 'mukky@example.com', monthlyBudget: null, salary: null, dailyReminder: false } }
+  return { txs, seq: txs.length, accounts: DEFAULT_ACCOUNTS.map((a) => ({ ...a })), profile: { id: 'demo', displayName: 'มุกกี้', email: 'mukky@example.com', monthlyBudget: null, salary: null } }
 }
 const load = (): Store => {
   try {

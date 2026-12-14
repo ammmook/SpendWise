@@ -66,9 +66,6 @@ export default function MePage() {
         <div className="mk-menu">
           <Row icon="wallet" bg="var(--yellow-tint)" label="บัญชีของฉัน" value={`${accounts.length} บัญชี`} onClick={() => setAccOpen(true)} />
           <Row icon="tag" bg="var(--pink-tint)" label="หมวดหมู่" value={`${cats.data?.length ?? 12} หมวด`} onClick={() => toast({ tone: 'info', text: 'หมวดหมู่เริ่มต้น 12 หมวด แก้ไขเองได้เร็วๆ นี้' })} />
-          <div className="mk-row"><span className="ico" style={{ background: 'var(--sky-tint)' }}><Ico n="bell" size={20} /></span>เตือนให้จดทุกวัน
-            <button className={'mk-switch' + (p?.dailyReminder ? ' on' : '')} role="switch" aria-checked={!!p?.dailyReminder} aria-label="เตือนให้จดทุกวัน"
-              onClick={() => { navigator.vibrate?.(8); patch.mutate({ dailyReminder: !p?.dailyReminder }) }} /></div>
           <Row icon="download" bg="var(--mint-tint)" label="ส่งออก Excel" value={exp.isPending ? 'กำลังสร้าง…' : isDemo ? 'CSV เดือนนี้' : 'เดือนนี้'} onClick={() => exp.mutate()} />
         </div>
         <div className="mk-menu">

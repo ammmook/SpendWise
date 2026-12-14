@@ -29,7 +29,7 @@ const today = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10), mont
 
 ok((await fetch(api + '/api/v1/me')).status === 401, 'no token -> 401')
 let r = await call('/me'); ok(r.status === 200, 'GET /me', JSON.stringify(r.body)); console.log('      me:', JSON.stringify(r.body))
-r = await call('/me', { method: 'PATCH', body: JSON.stringify({ displayName: 'มุก', monthlyBudget: 15000, dailyReminder: true }) })
+r = await call('/me', { method: 'PATCH', body: JSON.stringify({ displayName: 'มุก', monthlyBudget: 15000 }) })
 ok(r.status === 200 && r.body.displayName === 'มุก' && r.body.monthlyBudget === 15000, 'PATCH /me', JSON.stringify(r.body))
 r = await call('/me', { method: 'PATCH', body: JSON.stringify({ clearBudget: true }) })
 ok(r.status === 200 && r.body.monthlyBudget == null, 'PATCH /me clearBudget', JSON.stringify(r.body))
