@@ -34,6 +34,13 @@ export function makeRealApi(baseUrl: string, getToken: () => Promise<string | nu
     createAccount: (i) => json('/accounts', { method: 'POST', body: body(i) }),
     updateAccount: (id, p) => json(`/accounts/${id}`, { method: 'PATCH', body: body(p) }),
     deleteAccount: async (id) => { await call(`/accounts/${id}`, { method: 'DELETE' }) },
+    transfers: async () => (await json<{ items: never[] }>('/transfers')).items,
+    createTransfer: (i) => json('/transfers', { method: 'POST', body: body(i) }),
+    deleteTransfer: async (id) => { await call(`/transfers/${id}`, { method: 'DELETE' }) },
+    recurring: async () => (await json<{ items: never[] }>('/recurring')).items,
+    createRule: (d) => json('/recurring', { method: 'POST', body: body(d) }),
+    updateRule: (id, d) => json(`/recurring/${id}`, { method: 'PATCH', body: body(d) }),
+    deleteRule: async (id) => { await call(`/recurring/${id}`, { method: 'DELETE' }) },
     me: () => json('/me'),
     updateMe: (p) => json('/me', { method: 'PATCH', body: body(p.monthlyBudget === null ? { ...p, monthlyBudget: undefined, clearBudget: true } : p) }),
     exportMonth: async (month) => {

@@ -1,6 +1,6 @@
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { motion } from 'motion/react'
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { NavLink, useLocation, useOutlet, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
 import { baht, todayISO } from '../lib/format'
@@ -23,6 +23,9 @@ export function Shell() {
   const outlet = useOutlet()
   const { api } = useAuth()
   const [sp] = useSearchParams()
+  const qc = useQueryClient()
+  // opening the app lets the server turn due recurring rules into real entries (GET /me); then refresh what was already loaded
+  useEffect(() => { api.me().then(() => qc.invalidateQueries()).catch(() => {}) }, [api, qc])
   const [sheet, setSheet] = useState<{ open: boolean; editing: Tx | null; date?: string }>({ open: false, editing: null })
   const month = sp.get('m') ?? todayISO().slice(0, 7)
   const sum = useQuery({ queryKey: ['summary', todayISO().slice(0, 7)], queryFn: () => api.summary(todayISO().slice(0, 7)) })

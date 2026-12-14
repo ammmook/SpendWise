@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { nextDue } from './recurring'
+import { nextDue } from './recurringDates'
 
 describe('nextDue', () => {
   it('is later this month when the day has not come yet', () => expect(nextDue(20, '2026-12-14')).toBe('2026-12-20'))

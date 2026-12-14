@@ -2,6 +2,17 @@ export type Kind = 'expense' | 'income'
 export interface Category { id: string; key: string; name: string; kind: Kind }
 export type Tone = 'yellow' | 'mint' | 'pink' | 'sky' | 'violet' | 'orange'
 export interface Account { id: string; name: string; tone: Tone }
+/** An account as /accounts returns it: with its opening balance and live balance. */
+export interface AccountFull extends Account { openingBalance: number; balance: number }
+export interface Transfer { id: string; from: string; to: string; amount: number; date: string; note: string }
+export interface RecurringRule {
+  id: string; kind: Kind; amount: number; title: string
+  categoryId: string; accountId: string // '' = no account
+  day: number // day of month, 1-31 (a short month uses its last day)
+  active: boolean
+  nextDue: string // YYYY-MM-DD
+}
+export type RuleDraft = Omit<RecurringRule, 'id' | 'nextDue'>
 export interface Tx {
   id: string; kind: Kind; amount: number; title: string
   date: string // YYYY-MM-DD
@@ -38,10 +49,17 @@ export interface Api {
   createTx(i: TxInput): Promise<Tx>
   updateTx(id: string, i: TxInput): Promise<Tx>
   deleteTx(id: string): Promise<void>
-  accounts(): Promise<Account[]>
-  createAccount(i: { name: string; tone?: Tone }): Promise<Account>
-  updateAccount(id: string, p: { name?: string; tone?: Tone }): Promise<Account>
+  accounts(): Promise<AccountFull[]>
+  createAccount(i: { name: string; tone?: Tone; openingBalance?: number }): Promise<AccountFull>
+  updateAccount(id: string, p: { name?: string; tone?: Tone; openingBalance?: number }): Promise<AccountFull>
   deleteAccount(id: string): Promise<void>
+  transfers(): Promise<Transfer[]>
+  createTransfer(i: Omit<Transfer, 'id'>): Promise<Transfer>
+  deleteTransfer(id: string): Promise<void>
+  recurring(): Promise<RecurringRule[]>
+  createRule(d: RuleDraft): Promise<RecurringRule>
+  updateRule(id: string, d: RuleDraft): Promise<RecurringRule>
+  deleteRule(id: string): Promise<void>
   me(): Promise<Profile>
   updateMe(p: ProfilePatch): Promise<Profile>
   exportMonth(month: string): Promise<{ blob: Blob; filename: string }>

@@ -24,14 +24,47 @@ func validTone(t string) bool {
 }
 
 type Account struct {
-	ID   string
-	Name string
-	Tone string
+	ID             string
+	Name           string
+	Tone           string
+	OpeningBalance Money
+	Balance        Money // opening + income - expense + transfers in - transfers out (only set by the account queries)
 }
 
 type AccountInput struct {
-	Name string
-	Tone string
+	Name           string
+	Tone           string
+	OpeningBalance Money
+}
+
+func validOpening(m Money) bool { return m >= -MaxMoney && m <= MaxMoney }
+
+// accSelect adds the live balance; transactions without an account count for no account.
+const accSelect = `
+  select a.id::text, a.name, a.tone, (a.opening_balance*100)::bigint,
+    ((a.opening_balance
+      + coalesce((select sum(case when t.kind='income' then t.amount else -t.amount end) from transactions t where t.account_id=a.id), 0)
+      + coalesce((select sum(x.amount) from transfers x where x.to_account=a.id), 0)
+      - coalesce((select sum(x.amount) from transfers x where x.from_account=a.id), 0)) * 100)::bigint
+  from accounts a`
+
+func scanAccount(r pgx.Row) (Account, error) {
+	var a Account
+	var open, bal int64
+	err := r.Scan(&a.ID, &a.Name, &a.Tone, &open, &bal)
+	a.OpeningBalance, a.Balance = Money(open), Money(bal)
+	return a, err
+}
+
+func (s *Store) getAccount(ctx context.Context, userID, id string) (*Account, error) {
+	a, err := scanAccount(s.pool.QueryRow(ctx, accSelect+` where a.user_id=$1 and a.id::text=$2`, userID, id))
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil, ErrNotFound
+	}
+	if err != nil {
+		return nil, err
+	}
+	return &a, nil
 }
 
 func (in AccountInput) normalized() AccountInput {
@@ -41,7 +74,7 @@ func (in AccountInput) normalized() AccountInput {
 
 func (in AccountInput) Validate() error {
 	n := utf8.RuneCountInString(in.Name)
-	if n < 1 || n > 24 || !validTone(in.Tone) {
+	if n < 1 || n > 24 || !validTone(in.Tone) || !validOpening(in.OpeningBalance) {
 		return ErrInvalid
 	}
 	return nil
@@ -52,16 +85,15 @@ func (s *Store) ListAccounts(ctx context.Context, userID string) ([]Account, err
 	if err := s.seedAccounts(ctx, userID); err != nil {
 		return nil, err
 	}
-	rows, err := s.pool.Query(ctx,
-		`select id::text, name, tone from accounts where user_id=$1 order by sort_order, created_at, id`, userID)
+	rows, err := s.pool.Query(ctx, accSelect+` where a.user_id=$1 order by a.sort_order, a.created_at, a.id`, userID)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
 	out := []Account{}
 	for rows.Next() {
-		var a Account
-		if err := rows.Scan(&a.ID, &a.Name, &a.Tone); err != nil {
+		a, err := scanAccount(rows)
+		if err != nil {
 			return nil, err
 		}
 		out = append(out, a)
@@ -95,28 +127,31 @@ func (s *Store) CreateAccount(ctx context.Context, userID string, in AccountInpu
 	if err := in.Validate(); err != nil {
 		return nil, err
 	}
-	var a Account
+	var id string
 	// the count check and insert are one statement; the profile row lock serialises concurrent creates
 	err := s.pool.QueryRow(ctx, `
 	  with p as (select id from profiles where id=$1 for update)
-	  insert into accounts (user_id, name, tone, sort_order)
-	  select p.id, $2, $3, coalesce((select max(sort_order) from accounts where user_id=$1), 0) + 1 from p
+	  insert into accounts (user_id, name, tone, sort_order, opening_balance)
+	  select p.id, $2, $3, coalesce((select max(sort_order) from accounts where user_id=$1), 0) + 1, $5::bigint/100.0 from p
 	  where (select count(*) from accounts where user_id=$1) < $4
-	  returning id::text, name, tone`, userID, in.Name, in.Tone, MaxAccounts).Scan(&a.ID, &a.Name, &a.Tone)
+	  returning id::text`, userID, in.Name, in.Tone, MaxAccounts, int64(in.OpeningBalance)).Scan(&id)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, ErrInvalid // limit reached (or profile missing)
 	}
 	if err != nil {
 		return nil, err
 	}
-	return &a, nil
+	return s.getAccount(ctx, userID, id)
 }
 
 // AccountPatch changes only the fields that are set.
-type AccountPatch struct{ Name, Tone *string }
+type AccountPatch struct {
+	Name, Tone     *string
+	OpeningBalance *Money
+}
 
 func (s *Store) UpdateAccount(ctx context.Context, userID, id string, in AccountPatch) (*Account, error) {
-	if in.Name == nil && in.Tone == nil {
+	if in.Name == nil && in.Tone == nil && in.OpeningBalance == nil {
 		return nil, ErrInvalid
 	}
 	if in.Name != nil {
@@ -129,18 +164,25 @@ func (s *Store) UpdateAccount(ctx context.Context, userID, id string, in Account
 	if in.Tone != nil && !validTone(*in.Tone) {
 		return nil, ErrInvalid
 	}
-	var a Account
-	err := s.pool.QueryRow(ctx, `
-	  update accounts set name=coalesce($3,name), tone=coalesce($4,tone)
-	  where user_id=$1 and id::text=$2 returning id::text, name, tone`,
-		userID, id, in.Name, in.Tone).Scan(&a.ID, &a.Name, &a.Tone)
-	if errors.Is(err, pgx.ErrNoRows) {
-		return nil, ErrNotFound
+	if in.OpeningBalance != nil && !validOpening(*in.OpeningBalance) {
+		return nil, ErrInvalid
 	}
+	var open *int64
+	if in.OpeningBalance != nil {
+		v := int64(*in.OpeningBalance)
+		open = &v
+	}
+	tag, err := s.pool.Exec(ctx, `
+	  update accounts set name=coalesce($3,name), tone=coalesce($4,tone),
+	         opening_balance=case when $5::bigint is not null then $5::bigint/100.0 else opening_balance end
+	  where user_id=$1 and id::text=$2`, userID, id, in.Name, in.Tone, open)
 	if err != nil {
 		return nil, err
 	}
-	return &a, nil
+	if tag.RowsAffected() == 0 {
+		return nil, ErrNotFound
+	}
+	return s.getAccount(ctx, userID, id)
 }
 
 func (s *Store) DeleteAccount(ctx context.Context, userID, id string) error {

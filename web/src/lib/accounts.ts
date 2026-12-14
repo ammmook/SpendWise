@@ -1,13 +1,13 @@
 // Accounts (เงินสด / ธนาคาร / e-wallet …) — stored per user through the API (server DB, or the demo store offline).
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from './auth'
-import type { Account, Tone } from './types'
+import type { AccountFull, Tone } from './types'
 
-export type { Account, Tone }
+export type { Account, AccountFull, Tone } from './types'
 export const TONES = ['yellow', 'mint', 'pink', 'sky', 'violet', 'orange'] as const satisfies readonly Tone[]
 export const MAX_ACCOUNTS = 10
 
-const EMPTY: Account[] = []
+const EMPTY: AccountFull[] = []
 export const ACCOUNTS_KEY = ['accounts'] as const
 
 export function useAccounts() {
@@ -15,7 +15,7 @@ export function useAccounts() {
   const qc = useQueryClient()
   const q = useQuery({ queryKey: ACCOUNTS_KEY, queryFn: api.accounts, staleTime: 30_000 })
   const accounts = q.data ?? EMPTY
-  const set = (fn: (l: Account[]) => Account[]) => qc.setQueryData<Account[]>(ACCOUNTS_KEY, (l) => fn(l ?? EMPTY))
+  const set = (fn: (l: AccountFull[]) => AccountFull[]) => qc.setQueryData<AccountFull[]>(ACCOUNTS_KEY, (l) => fn(l ?? EMPTY))
   const refresh = () => qc.invalidateQueries({ queryKey: ACCOUNTS_KEY })
 
   const create = useMutation({
@@ -24,9 +24,9 @@ export function useAccounts() {
     onSettled: refresh,
   })
   const patch = useMutation({
-    mutationFn: ({ id, ...p }: { id: string; name?: string; tone?: Tone }) => api.updateAccount(id, p),
+    mutationFn: ({ id, ...p }: { id: string; name?: string; tone?: Tone; openingBalance?: number }) => api.updateAccount(id, p),
     onMutate: ({ id, ...p }) => { // optimistic: the list reacts instantly, the server catches up
-      const prev = qc.getQueryData<Account[]>(ACCOUNTS_KEY)
+      const prev = qc.getQueryData<AccountFull[]>(ACCOUNTS_KEY)
       set((l) => l.map((a) => (a.id === id ? { ...a, ...p } : a)))
       return { prev }
     },
@@ -35,7 +35,7 @@ export function useAccounts() {
   })
   const del = useMutation({
     mutationFn: (id: string) => api.deleteAccount(id),
-    onMutate: (id) => { const prev = qc.getQueryData<Account[]>(ACCOUNTS_KEY); set((l) => l.filter((a) => a.id !== id)); return { prev } },
+    onMutate: (id) => { const prev = qc.getQueryData<AccountFull[]>(ACCOUNTS_KEY); set((l) => l.filter((a) => a.id !== id)); return { prev } },
     onError: (_e, _v, ctx) => ctx?.prev && qc.setQueryData(ACCOUNTS_KEY, ctx.prev),
     onSettled: () => qc.invalidateQueries(),
   })
@@ -47,7 +47,7 @@ export function useAccounts() {
     rename: (id: string, name: string) => patch.mutate({ id, name }),
     recolor: (id: string, tone: Tone) => patch.mutate({ id, tone }),
     /** one request for a name and/or colour change */
-    update: (id: string, p: { name?: string; tone?: Tone }) => patch.mutate({ id, ...p }),
+    update: (id: string, p: { name?: string; tone?: Tone; openingBalance?: number }) => patch.mutate({ id, ...p }),
     remove: (id: string) => del.mutate(id),
   }
 }

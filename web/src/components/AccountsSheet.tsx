@@ -94,8 +94,8 @@ export function AccountsSheet({ open, onClose }: { open: boolean; onClose: () =>
           <AnimatePresence initial={false}>
             {accounts.map((a) => (
               <motion.li key={a.id} className="acc-item" layout="position" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95 }}>
-                <AccRow key={a.name + a.tone + (ledger.opening[a.id] ?? 0)} a={a} opening={ledger.opening[a.id] ?? 0} balance={loading ? undefined : balances[a.id]}
-                  onSave={({ opening, ...p }) => { if (opening !== undefined) ledger.setOpening(a.id, opening); if (p.name || p.tone) update(a.id, p) }} onDelete={() => setAsk(a.id)} />
+                <AccRow key={a.name + a.tone + a.openingBalance} a={a} opening={a.openingBalance} balance={loading ? undefined : balances[a.id]}
+                  onSave={({ opening, ...p }) => update(a.id, { ...p, ...(opening !== undefined ? { openingBalance: opening } : {}) })} onDelete={() => setAsk(a.id)} />
               </motion.li>
             ))}
           </AnimatePresence>

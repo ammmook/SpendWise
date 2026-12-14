@@ -16,6 +16,9 @@ var (
 // Money is stored as satang (1/100 baht) to avoid float drift.
 type Money int64
 
+// MaxMoney matches the numeric(12,2) columns (in satang).
+const MaxMoney Money = 999_999_999_999
+
 func (m Money) Baht() float64 { return float64(m) / 100 }
 
 const (

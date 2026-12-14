@@ -16,6 +16,11 @@ func (c *Controller) Me(g *gin.Context) {
 		fail(g, err)
 		return
 	}
+	// turn due recurring rules into real entries (no cron: this runs when the app is opened)
+	if _, err := c.Store.GenerateRecurring(g, uid, c.today()); err != nil {
+		fail(g, err)
+		return
+	}
 	p, err := c.Store.GetProfile(g, uid)
 	if err != nil {
 		fail(g, err)

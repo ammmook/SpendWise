@@ -26,10 +26,42 @@ type Account struct {
 
 func AccountOf(a models.Account) Account { return Account{ID: a.ID, Name: a.Name, Tone: a.Tone} }
 
-func Accounts(as []models.Account) []Account {
-	out := make([]Account, 0, len(as))
+// AccountFull is an account as the /accounts endpoints return it, with its money.
+type AccountFull struct {
+	Account
+	OpeningBalance float64 `json:"openingBalance"`
+	Balance        float64 `json:"balance"`
+}
+
+func AccountFullOf(a models.Account) AccountFull {
+	return AccountFull{Account: AccountOf(a), OpeningBalance: a.OpeningBalance.Baht(), Balance: a.Balance.Baht()}
+}
+
+func Accounts(as []models.Account) []AccountFull {
+	out := make([]AccountFull, 0, len(as))
 	for _, a := range as {
-		out = append(out, AccountOf(a))
+		out = append(out, AccountFullOf(a))
+	}
+	return out
+}
+
+type Transfer struct {
+	ID     string  `json:"id"`
+	From   string  `json:"from"`
+	To     string  `json:"to"`
+	Amount float64 `json:"amount"`
+	Note   string  `json:"note"`
+	Date   string  `json:"date"`
+}
+
+func TransferOf(t models.Transfer) Transfer {
+	return Transfer{ID: t.ID, From: t.From, To: t.To, Amount: t.Amount.Baht(), Note: t.Note, Date: FormatDate(t.Date)}
+}
+
+func Transfers(ts []models.Transfer) []Transfer {
+	out := make([]Transfer, 0, len(ts))
+	for _, t := range ts {
+		out = append(out, TransferOf(t))
 	}
 	return out
 }
@@ -189,4 +221,29 @@ func DayOf(d models.DayView) Day {
 type ErrorBody struct {
 	Error   string `json:"error"`
 	Message string `json:"message"`
+}
+
+type Rule struct {
+	ID         string  `json:"id"`
+	Kind       string  `json:"kind"`
+	Amount     float64 `json:"amount"`
+	Title      string  `json:"title"`
+	CategoryID string  `json:"categoryId"`
+	AccountID  string  `json:"accountId"` // "" = no account
+	Day        int     `json:"day"`
+	NextDue    string  `json:"nextDue"`
+	Active     bool    `json:"active"`
+}
+
+func RuleOf(r models.RecurringRule) Rule {
+	return Rule{ID: r.ID, Kind: r.Kind, Amount: r.Amount.Baht(), Title: r.Title, CategoryID: r.CategoryID,
+		AccountID: r.AccountID, Day: r.Day, NextDue: FormatDate(r.NextDue), Active: r.Active}
+}
+
+func Rules(rs []models.RecurringRule) []Rule {
+	out := make([]Rule, 0, len(rs))
+	for _, r := range rs {
+		out = append(out, RuleOf(r))
+	}
+	return out
 }

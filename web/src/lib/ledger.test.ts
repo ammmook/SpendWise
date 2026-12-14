@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest'
-import { computeBalances, type Transfer } from './ledger'
-import type { Tx } from './types'
+import { computeBalances } from './balances'
+import type { Transfer, Tx } from './types'
 
 const tx = (kind: 'income' | 'expense', amount: number, account: string | null): Tx => ({
   id: Math.random().toString(), kind, amount, title: '', date: '2026-12-01', category: { id: 'c', key: 'food', name: 'อาหาร', kind },
