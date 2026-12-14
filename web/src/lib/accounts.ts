@@ -46,6 +46,8 @@ export function useAccounts() {
     add: (name?: string) => { if (accounts.length < MAX_ACCOUNTS) create.mutate(name) },
     rename: (id: string, name: string) => patch.mutate({ id, name }),
     recolor: (id: string, tone: Tone) => patch.mutate({ id, tone }),
+    /** one request for a name and/or colour change */
+    update: (id: string, p: { name?: string; tone?: Tone }) => patch.mutate({ id, ...p }),
     remove: (id: string) => del.mutate(id),
   }
 }

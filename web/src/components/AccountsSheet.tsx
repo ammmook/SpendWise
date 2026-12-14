@@ -1,20 +1,36 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useState } from 'react'
-import { MAX_ACCOUNTS, TONES, useAccounts } from '../lib/accounts'
+import { MAX_ACCOUNTS, TONES, useAccounts, type Account, type Tone } from '../lib/accounts'
 import { PassbookArt, PassbookIcon } from './PassbookArt'
 import { Sheet } from './Sheet'
 import { Ico } from './Ui'
 
-/** Edits locally, saves once when you leave the field (not one request per keystroke). */
-function NameInput({ name, onCommit }: { name: string; onCommit: (v: string) => void }) {
-  const [v, setV] = useState(name)
-  const save = () => { const t = v.trim(); if (t) onCommit(t); else setV(name) }
-  return <input value={v} maxLength={24} aria-label="ชื่อบัญชี" onChange={(e) => setV(e.target.value)} onBlur={save} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />
+/** One account. Name/colour are edited as a draft: the trash button turns into a green tick until the change is saved. */
+function AccRow({ a, onSave, onDelete }: { a: Account; onSave: (p: { name?: string; tone?: Tone }) => void; onDelete: () => void }) {
+  const [name, setName] = useState(a.name)
+  const [tone, setTone] = useState<Tone>(a.tone)
+  const trimmed = name.trim()
+  const dirty = (trimmed !== a.name && trimmed !== '') || tone !== a.tone
+  const save = () => {
+    if (!dirty) return
+    onSave({ ...(trimmed && trimmed !== a.name ? { name: trimmed } : {}), ...(tone !== a.tone ? { tone } : {}) })
+  }
+  return (
+    <>
+      <button type="button" className="acc-dot" aria-label={`เปลี่ยนสีบัญชี ${a.name}`}
+        onClick={() => setTone(TONES[(TONES.indexOf(tone) + 1) % TONES.length])}><PassbookIcon tone={tone} size={34} /></button>
+      <input value={name} maxLength={24} aria-label="ชื่อบัญชี" onChange={(e) => setName(e.target.value)}
+        onBlur={() => !trimmed && setName(a.name)} onKeyDown={(e) => e.key === 'Enter' && save()} />
+      {dirty
+        ? <button type="button" className="mk-iconbtn acc-save" aria-label={`บันทึกบัญชี ${a.name}`} onClick={save}><Ico n="check" size={20} /></button>
+        : <button type="button" className="mk-iconbtn" aria-label={`ลบบัญชี ${a.name}`} onClick={onDelete}><Ico n="trash" size={18} /></button>}
+    </>
+  )
 }
 
 /** Manage accounts: how many, rename, colour, delete. */
 export function AccountsSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { accounts, add, rename, recolor, remove } = useAccounts()
+  const { accounts, add, update, remove } = useAccounts()
   const [ask, setAsk] = useState<string | null>(null)
   const full = accounts.length >= MAX_ACCOUNTS
   const target = accounts.find((a) => a.id === ask)
@@ -48,16 +64,13 @@ export function AccountsSheet({ open, onClose }: { open: boolean; onClose: () =>
           <AnimatePresence initial={false}>
             {accounts.map((a) => (
               <motion.li key={a.id} className="acc-item" layout="position" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95 }}>
-                <button type="button" className="acc-dot" aria-label={`เปลี่ยนสีบัญชี ${a.name}`} 
-                  onClick={() => recolor(a.id, TONES[(TONES.indexOf(a.tone) + 1) % TONES.length])}><PassbookIcon tone={a.tone} size={34} /></button>
-                <NameInput key={a.name} name={a.name} onCommit={(v) => v !== a.name && rename(a.id, v)} />
-                <button type="button" className="mk-iconbtn" aria-label={`ลบบัญชี ${a.name}`} onClick={() => setAsk(a.id)}><Ico n="trash" size={18} /></button>
+                <AccRow key={a.name + a.tone} a={a} onSave={(p) => update(a.id, p)} onDelete={() => setAsk(a.id)} />
               </motion.li>
             ))}
           </AnimatePresence>
         </ul>
         <button type="button" className="mk-btn wide" disabled={full} onClick={() => add()}><Ico n="plus" size={20} />{full ? `ครบ ${MAX_ACCOUNTS} บัญชีแล้ว` : accounts.length ? 'เพิ่มบัญชี' : 'เพิ่มบัญชีแรก'}</button>
-        {accounts.length > 0 && <p className="mk-help" style={{ textAlign: 'center', margin: 0 }}>แตะสมุดเพื่อเปลี่ยนสี · แก้ชื่อได้ทันที</p>}
+        {accounts.length > 0 && <p className="mk-help" style={{ textAlign: 'center', margin: 0 }}>แตะสมุดเพื่อเปลี่ยนสี · แก้ชื่อแล้วกดติ๊กถูกเพื่อบันทึก</p>}
       </div>
     </Sheet>
   )
