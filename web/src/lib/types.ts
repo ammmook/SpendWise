@@ -1,11 +1,14 @@
 export type Kind = 'expense' | 'income'
 export interface Category { id: string; key: string; name: string; kind: Kind }
+export type Tone = 'yellow' | 'mint' | 'pink' | 'sky' | 'violet' | 'orange'
+export interface Account { id: string; name: string; tone: Tone }
 export interface Tx {
   id: string; kind: Kind; amount: number; title: string; taxWithheld: number
   date: string // YYYY-MM-DD
   category: Category
+  account: Account | null
 }
-export interface TxInput { categoryId: string; kind: Kind; amount: number; title: string; date: string; taxWithheld?: number }
+export interface TxInput { categoryId: string; kind: Kind; amount: number; title: string; date: string; taxWithheld?: number; accountId?: string }
 export interface Profile {
   id: string; displayName: string; email: string
   monthlyBudget: number | null; salary: number | null; dailyReminder: boolean
@@ -35,6 +38,10 @@ export interface Api {
   createTx(i: TxInput): Promise<Tx>
   updateTx(id: string, i: TxInput): Promise<Tx>
   deleteTx(id: string): Promise<void>
+  accounts(): Promise<Account[]>
+  createAccount(i: { name: string; tone?: Tone }): Promise<Account>
+  updateAccount(id: string, p: { name?: string; tone?: Tone }): Promise<Account>
+  deleteAccount(id: string): Promise<void>
   me(): Promise<Profile>
   updateMe(p: ProfilePatch): Promise<Profile>
   exportMonth(month: string): Promise<{ blob: Blob; filename: string }>

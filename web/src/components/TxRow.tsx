@@ -32,7 +32,7 @@ export function TxRow({ tx, onOpen, onDelete, index = 0 }: { tx: Tx; onOpen: (t:
         whileTap={{ scale: 0.985 }} role="button" tabIndex={0} onClick={() => x.get() === 0 && onOpen(tx)}
         onKeyDown={(e) => e.key === 'Enter' && onOpen(tx)} aria-label={`${tx.title || tx.category.name} ${signed(tx.amount, tx.kind)}`}>
         <CatIcon k={tx.category.key} title={tx.category.name} />
-        <div><div className="mk-tx-n">{tx.title || tx.category.name}</div><div className="mk-tx-c">{tx.category.name}</div></div>
+        <div><div className="mk-tx-n">{tx.title || tx.category.name}</div><div className="mk-tx-c">{tx.category.name}{tx.account && <> · {tx.account.name}</>}</div></div>
         <div className={'mk-tx-a ' + (tx.kind === 'income' ? 'in' : 'out')}>{signed(tx.amount, tx.kind)}</div>
       </motion.div>
       </>)}

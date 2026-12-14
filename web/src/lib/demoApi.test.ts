@@ -64,4 +64,51 @@ describe('demoUsers', () => {
   it('always knows the built-in demo account', () => {
     expect(demoUsers.check('mukky@example.com', 'mukky1234')).toBe(true)
   })
+
+  describe('accounts', () => {
+    const base = { categoryId: food.id, kind: 'expense' as const, amount: 10, title: '', date: '2026-12-10' }
+
+    it('starts with the two default accounts', async () => {
+      expect((await demoApi.accounts()).map((a) => a.name)).toEqual(['เงินสด', 'บัญชีธนาคาร'])
+    })
+
+    it('does not mutate a list it already returned', async () => {
+      const before = await demoApi.accounts()
+      await demoApi.createAccount({ name: 'ใหม่' })
+      expect(before).toHaveLength(2)
+      expect(await demoApi.accounts()).toHaveLength(3)
+    })
+
+    it('attaches an account to a transaction and shows renames', async () => {
+      const [cash] = await demoApi.accounts()
+      const t = await demoApi.createTx({ ...base, accountId: cash.id })
+      expect(t.account?.name).toBe('เงินสด')
+      await demoApi.updateAccount(cash.id, { name: 'กระเป๋าตัง' })
+      const list = await demoApi.transactions({ month: '2026-12', q: '' })
+      expect(list.find((x) => x.id === t.id)?.account?.name).toBe('กระเป๋าตัง')
+    })
+
+    it('leaves the account empty when none is sent', async () => {
+      expect((await demoApi.createTx(base)).account).toBeNull()
+    })
+
+    it('rejects an unknown account id', async () => {
+      await expect(demoApi.createTx({ ...base, accountId: 'nope' })).rejects.toThrow('ไม่ถูกต้อง')
+    })
+
+    it('keeps the history when an account is deleted', async () => {
+      const [cash] = await demoApi.accounts()
+      const t = await demoApi.createTx({ ...base, accountId: cash.id })
+      await demoApi.deleteAccount(cash.id)
+      const list = await demoApi.transactions({ month: '2026-12', q: '' })
+      expect(list.find((x) => x.id === t.id)?.account).toBeNull()
+      expect(await demoApi.accounts()).toHaveLength(1)
+    })
+
+    it('limits to 10 accounts and rejects blank names', async () => {
+      for (let i = (await demoApi.accounts()).length; i < 10; i++) await demoApi.createAccount({ name: `a${i}` })
+      await expect(demoApi.createAccount({ name: 'one more' })).rejects.toThrow()
+      await expect(demoApi.updateAccount((await demoApi.accounts())[0].id, { name: '  ' })).rejects.toThrow()
+    })
+  })
 })

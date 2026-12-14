@@ -1,51 +1,51 @@
-// Accounts (เงินสด / ธนาคาร / e-wallet …) — UI-only placeholder store.
-// TODO(backend): replace the localStorage store with api.accounts() / createAccount / renameAccount / deleteAccount,
-// and send `accountId` with TxInput. Components only depend on useAccounts(), so the swap stays inside this file.
-import { useSyncExternalStore } from 'react'
+// Accounts (เงินสด / ธนาคาร / e-wallet …) — stored per user through the API (server DB, or the demo store offline).
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useAuth } from './auth'
+import type { Account, Tone } from './types'
 
-export interface Account { id: string; name: string; tone: Tone }
-export const TONES = ['yellow', 'mint', 'pink', 'sky', 'violet', 'orange'] as const
-export type Tone = (typeof TONES)[number]
+export type { Account, Tone }
+export const TONES = ['yellow', 'mint', 'pink', 'sky', 'violet', 'orange'] as const satisfies readonly Tone[]
 export const MAX_ACCOUNTS = 10
 
-const KEY = 'mukky.accounts.v1'
-const DEFAULTS: Account[] = [
-  { id: 'acc-cash', name: 'เงินสด', tone: 'yellow' },
-  { id: 'acc-bank', name: 'บัญชีธนาคาร', tone: 'mint' },
-]
-
-let cache: Account[] | null = null
-const subs = new Set<() => void>()
-
-function read(): Account[] {
-  if (cache) return cache
-  try {
-    const raw = JSON.parse(localStorage.getItem(KEY) ?? 'null')
-    if (Array.isArray(raw)) { cache = raw as Account[]; return cache }
-  } catch { /* fall through to defaults */ }
-  cache = DEFAULTS
-  return cache
-}
-function write(next: Account[]) {
-  cache = next
-  try { localStorage.setItem(KEY, JSON.stringify(next)) } catch { /* private mode */ }
-  subs.forEach((f) => f())
-}
-const subscribe = (f: () => void) => { subs.add(f); return () => { subs.delete(f) } }
+const EMPTY: Account[] = []
+export const ACCOUNTS_KEY = ['accounts'] as const
 
 export function useAccounts() {
-  const accounts = useSyncExternalStore(subscribe, read, () => DEFAULTS)
+  const { api } = useAuth()
+  const qc = useQueryClient()
+  const q = useQuery({ queryKey: ACCOUNTS_KEY, queryFn: api.accounts, staleTime: 30_000 })
+  const accounts = q.data ?? EMPTY
+  const set = (fn: (l: Account[]) => Account[]) => qc.setQueryData<Account[]>(ACCOUNTS_KEY, (l) => fn(l ?? EMPTY))
+  const refresh = () => qc.invalidateQueries({ queryKey: ACCOUNTS_KEY })
+
+  const create = useMutation({
+    mutationFn: (name?: string) => api.createAccount({ name: name?.trim() || `บัญชี ${accounts.length + 1}`, tone: TONES[accounts.length % TONES.length] }),
+    onSuccess: (a) => set((l) => [...l, a]),
+    onSettled: refresh,
+  })
+  const patch = useMutation({
+    mutationFn: ({ id, ...p }: { id: string; name?: string; tone?: Tone }) => api.updateAccount(id, p),
+    onMutate: ({ id, ...p }) => { // optimistic: the list reacts instantly, the server catches up
+      const prev = qc.getQueryData<Account[]>(ACCOUNTS_KEY)
+      set((l) => l.map((a) => (a.id === id ? { ...a, ...p } : a)))
+      return { prev }
+    },
+    onError: (_e, _v, ctx) => ctx?.prev && qc.setQueryData(ACCOUNTS_KEY, ctx.prev),
+    onSettled: () => qc.invalidateQueries(), // transactions show the account name too
+  })
+  const del = useMutation({
+    mutationFn: (id: string) => api.deleteAccount(id),
+    onMutate: (id) => { const prev = qc.getQueryData<Account[]>(ACCOUNTS_KEY); set((l) => l.filter((a) => a.id !== id)); return { prev } },
+    onError: (_e, _v, ctx) => ctx?.prev && qc.setQueryData(ACCOUNTS_KEY, ctx.prev),
+    onSettled: () => qc.invalidateQueries(),
+  })
+
   return {
     accounts,
-    add(name?: string) {
-      const list = read()
-      if (list.length >= MAX_ACCOUNTS) return null
-      const a: Account = { id: `acc-${Date.now().toString(36)}`, name: name?.trim() || `บัญชี ${list.length + 1}`, tone: TONES[list.length % TONES.length] }
-      write([...list, a])
-      return a
-    },
-    rename(id: string, name: string) { write(read().map((a) => (a.id === id ? { ...a, name } : a))) },
-    recolor(id: string, tone: Tone) { write(read().map((a) => (a.id === id ? { ...a, tone } : a))) },
-    remove(id: string) { write(read().filter((a) => a.id !== id)) },
+    loading: q.isPending,
+    add: (name?: string) => { if (accounts.length < MAX_ACCOUNTS) create.mutate(name) },
+    rename: (id: string, name: string) => patch.mutate({ id, name }),
+    recolor: (id: string, tone: Tone) => patch.mutate({ id, tone }),
+    remove: (id: string) => del.mutate(id),
   }
 }

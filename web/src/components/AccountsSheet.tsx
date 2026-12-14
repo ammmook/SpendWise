@@ -5,6 +5,13 @@ import { PassbookArt, PassbookIcon } from './PassbookArt'
 import { Sheet } from './Sheet'
 import { Ico } from './Ui'
 
+/** Edits locally, saves once when you leave the field (not one request per keystroke). */
+function NameInput({ name, onCommit }: { name: string; onCommit: (v: string) => void }) {
+  const [v, setV] = useState(name)
+  const save = () => { const t = v.trim(); if (t) onCommit(t); else setV(name) }
+  return <input value={v} maxLength={24} aria-label="ชื่อบัญชี" onChange={(e) => setV(e.target.value)} onBlur={save} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />
+}
+
 /** Manage accounts: how many, rename, colour, delete. */
 export function AccountsSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { accounts, add, rename, recolor, remove } = useAccounts()
@@ -43,8 +50,7 @@ export function AccountsSheet({ open, onClose }: { open: boolean; onClose: () =>
               <motion.li key={a.id} className="acc-item" layout="position" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95 }}>
                 <button type="button" className="acc-dot" aria-label={`เปลี่ยนสีบัญชี ${a.name}`} 
                   onClick={() => recolor(a.id, TONES[(TONES.indexOf(a.tone) + 1) % TONES.length])}><PassbookIcon tone={a.tone} size={34} /></button>
-                <input value={a.name} maxLength={24} aria-label="ชื่อบัญชี" onChange={(e) => rename(a.id, e.target.value)}
-                  onBlur={(e) => !e.target.value.trim() && rename(a.id, 'บัญชีไม่มีชื่อ')} />
+                <NameInput key={a.name} name={a.name} onCommit={(v) => v !== a.name && rename(a.id, v)} />
                 <button type="button" className="mk-iconbtn" aria-label={`ลบบัญชี ${a.name}`} onClick={() => setAsk(a.id)}><Ico n="trash" size={18} /></button>
               </motion.li>
             ))}

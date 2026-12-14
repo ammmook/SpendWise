@@ -27,7 +27,7 @@ export function AddSheet({ open, onClose, editing, defaultDate }: Props) {
   const [date, setDate] = useState(todayISO())
   const [tried, setTried] = useState(false)
   const { accounts } = useAccounts()
-  const [accountId, setAccountId] = useState('')  // UI only for now: not sent to the API yet
+  const [accountId, setAccountId] = useState('') // '' = no account (optional)
   const [voice, setVoice] = useState(false)
   const [manage, setManage] = useState(false)
   const [confirmDel, setConfirmDel] = useState(false)
@@ -36,7 +36,7 @@ export function AddSheet({ open, onClose, editing, defaultDate }: Props) {
 
   useEffect(() => { // reset whenever the sheet opens
     if (!open) return
-    setTried(false); setVoice(false); setConfirmDel(false); setAccountId((id) => (accounts.some((a) => a.id === id) ? id : accounts[0]?.id ?? ''))
+    setTried(false); setVoice(false); setConfirmDel(false); setAccountId(editing?.account?.id ?? '')
     setKind(editing?.kind ?? 'expense'); setAmount(editing ? String(editing.amount) : ''); setCatId(editing?.category.id ?? '')
     setTitle(editing?.title ?? ''); setDate(editing?.date ?? defaultDate ?? todayISO())
     const t = setTimeout(() => amountRef.current?.focus({ preventScroll: true }), 350)
@@ -49,7 +49,7 @@ export function AddSheet({ open, onClose, editing, defaultDate }: Props) {
 
   const save = useMutation({
     mutationFn: () => {
-      const input = { categoryId: catId, kind, amount: Math.round(n * 100) / 100, title: title.trim(), date }
+      const input = { categoryId: catId, kind, amount: Math.round(n * 100) / 100, title: title.trim(), date, accountId }
       return editing ? api.updateTx(editing.id, input) : api.createTx(input)
     },
     onSuccess: (t) => {
@@ -113,7 +113,7 @@ export function AddSheet({ open, onClose, editing, defaultDate }: Props) {
           </label>
         </div>
 
-        <AccountPicker accounts={accounts} value={accountId} onChange={setAccountId} kind={kind} onManage={() => setManage(true)} />
+        <AccountPicker accounts={accounts} value={accountId} onChange={(id) => setAccountId((cur) => (cur === id ? '' : id))} kind={kind} onManage={() => setManage(true)} />
 
         <Field label="หมวดหมู่" error={tried && !catId && n > 0 ? 'เลือกหมวดหมู่ก่อนนะ' : undefined}>
           <div className="mk-cats">

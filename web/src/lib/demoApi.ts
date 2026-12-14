@@ -2,7 +2,7 @@
 import { CATEGORY_ART } from './categoryArt'
 import { todayISO } from './format'
 import { computeDay, computeSummary } from './summary'
-import type { Api, Category, Profile, Tx } from './types'
+import type { Account, Api, Category, Profile, Tone, Tx } from './types'
 
 const KEY = 'mukky.demo.v1'
 const ORDER = ['food', 'travel', 'shopping', 'family', 'trip', 'debt', 'saving', 'subscription', 'other', 'salary', 'side', 'owed']
@@ -11,7 +11,13 @@ export const CATEGORIES: Category[] = ORDER.map((key) => ({
 }))
 const cat = (key: string) => CATEGORIES.find((c) => c.key === key)!
 
-interface Store { txs: Tx[]; seq: number; profile: Omit<Profile, 'stats'> }
+const MAX_ACCOUNTS = 10
+const TONES: Tone[] = ['yellow', 'mint', 'pink', 'sky', 'violet', 'orange']
+const DEFAULT_ACCOUNTS: Account[] = [
+  { id: 'acc-cash', name: 'เงินสด', tone: 'yellow' },
+  { id: 'acc-bank', name: 'บัญชีธนาคาร', tone: 'mint' },
+]
+interface Store { txs: Tx[]; seq: number; accounts: Account[]; profile: Omit<Profile, 'stats'> }
 
 type Seed = [string, string, number, string, number?] // date, categoryKey, amount, title, tax
 const SEED: Seed[] = [
@@ -29,25 +35,33 @@ const SEED: Seed[] = [
 
 function seedStore(): Store {
   const txs: Tx[] = SEED.map(([date, key, amount, title, tax], i) => ({
-    id: `t${String(i + 1).padStart(6, '0')}`, kind: cat(key).kind, amount, title, taxWithheld: tax ?? 0, date, category: cat(key),
+    id: `t${String(i + 1).padStart(6, '0')}`, kind: cat(key).kind, amount, title, taxWithheld: tax ?? 0, date, category: cat(key), account: null,
   }))
-  return { txs, seq: txs.length, profile: { id: 'demo', displayName: 'มุกกี้', email: 'mukky@example.com', monthlyBudget: null, salary: null, dailyReminder: false } }
+  return { txs, seq: txs.length, accounts: DEFAULT_ACCOUNTS.map((a) => ({ ...a })), profile: { id: 'demo', displayName: 'มุกกี้', email: 'mukky@example.com', monthlyBudget: null, salary: null, dailyReminder: false } }
 }
 const load = (): Store => {
-  try { const s = localStorage.getItem(KEY); if (s) return JSON.parse(s) } catch { /* corrupt → reseed */ }
+  try {
+    const raw = localStorage.getItem(KEY)
+    if (raw) { const s = JSON.parse(raw) as Store; return { ...s, accounts: s.accounts ?? DEFAULT_ACCOUNTS.map((a) => ({ ...a })) } } // older saves had no accounts
+  } catch { /* corrupt → reseed */ }
   const s = seedStore(); localStorage.setItem(KEY, JSON.stringify(s)); return s
 }
 const save = (s: Store) => localStorage.setItem(KEY, JSON.stringify(s))
 const wait = <T,>(v: T) => new Promise<T>((r) => setTimeout(() => r(v), 120)) // feel like a network hop
 const fail = (message: string): never => { throw new Error(message) }
+/** '' / undefined → no account; an unknown id is rejected like the server does. */
+const accountOf = (s: Store, id?: string): Account | null => (id ? s.accounts.find((a) => a.id === id) ?? fail('ข้อมูลไม่ครบหรือไม่ถูกต้อง') : null)
+/** Transactions keep the account id; name/tone are looked up so renames show everywhere. */
+const view = (s: Store, t: Tx): Tx => ({ ...t, account: (t.account && s.accounts.find((a) => a.id === t.account!.id)) || null })
 
 export const demoApi: Api = {
   categories: () => wait(CATEGORIES),
-  day: (date) => wait(computeDay(date, todayISO(), load().txs)),
+  day: (date) => { const s = load(); return wait(computeDay(date, todayISO(), s.txs.map((t) => view(s, t)))) },
   summary: (month) => { const s = load(); return wait(computeSummary(month, s.txs, todayISO(), s.profile.monthlyBudget)) },
   transactions: ({ month, kind, category, q }) => {
     const needle = (q ?? '').trim().toLowerCase()
-    const out = load().txs
+    const st = load()
+    const out = st.txs.map((t) => view(st, t))
       .filter((t) => t.date.startsWith(month) && (!kind || t.kind === kind) && (!category || t.category.id === category) &&
         (!needle || t.title.toLowerCase().includes(needle) || t.category.name.toLowerCase().includes(needle)))
       .sort((a, b) => (a.date === b.date ? (a.id < b.id ? 1 : -1) : a.date < b.date ? 1 : -1))
@@ -56,17 +70,37 @@ export const demoApi: Api = {
   createTx: async (i) => {
     const s = load(); const c = CATEGORIES.find((x) => x.id === i.categoryId)
     if (!c || c.kind !== i.kind || !(i.amount > 0)) fail('ข้อมูลไม่ครบหรือไม่ถูกต้อง')
-    const t: Tx = { id: `t${String(++s.seq).padStart(6, '0')}`, kind: i.kind, amount: i.amount, title: i.title.trim(), taxWithheld: i.taxWithheld ?? 0, date: i.date, category: c! }
-    s.txs.push(t); save(s); return wait(t)
+    const t: Tx = { id: `t${String(++s.seq).padStart(6, '0')}`, kind: i.kind, amount: i.amount, title: i.title.trim(), taxWithheld: i.taxWithheld ?? 0, date: i.date, category: c!, account: accountOf(s, i.accountId) }
+    s.txs.push(t); save(s); return wait(view(s, t))
   },
   updateTx: async (id, i) => {
     const s = load(); const idx = s.txs.findIndex((t) => t.id === id); const c = CATEGORIES.find((x) => x.id === i.categoryId)
     if (idx < 0) fail('ไม่พบรายการนี้')
     if (!c || c.kind !== i.kind || !(i.amount > 0)) fail('ข้อมูลไม่ครบหรือไม่ถูกต้อง')
-    s.txs[idx] = { ...s.txs[idx], kind: i.kind, amount: i.amount, title: i.title.trim(), date: i.date, category: c!, taxWithheld: i.taxWithheld ?? s.txs[idx].taxWithheld }
-    save(s); return wait(s.txs[idx])
+    s.txs[idx] = { ...s.txs[idx], kind: i.kind, amount: i.amount, title: i.title.trim(), date: i.date, category: c!, taxWithheld: i.taxWithheld ?? s.txs[idx].taxWithheld, account: accountOf(s, i.accountId) }
+    save(s); return wait(view(s, s.txs[idx]))
   },
   deleteTx: (id) => { const s = load(); s.txs = s.txs.filter((t) => t.id !== id); save(s); return wait(undefined) },
+  accounts: () => wait(load().accounts),
+  createAccount: async (i) => {
+    const s = load(); const name = i.name.trim()
+    if (!name || name.length > 24 || s.accounts.length >= MAX_ACCOUNTS) fail('ข้อมูลไม่ครบหรือไม่ถูกต้อง')
+    const a: Account = { id: `acc-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, name, tone: i.tone ?? TONES[s.accounts.length % TONES.length] }
+    s.accounts.push(a); save(s); return wait(a)
+  },
+  updateAccount: async (id, p) => {
+    const s = load(); const idx = s.accounts.findIndex((a) => a.id === id)
+    if (idx < 0) fail('ไม่พบรายการนี้')
+    const name = p.name === undefined ? s.accounts[idx].name : p.name.trim()
+    if (!name || name.length > 24) fail('ข้อมูลไม่ครบหรือไม่ถูกต้อง')
+    s.accounts[idx] = { ...s.accounts[idx], name, tone: p.tone ?? s.accounts[idx].tone }
+    save(s); return wait(s.accounts[idx])
+  },
+  deleteAccount: async (id) => {
+    const s = load(); s.accounts = s.accounts.filter((a) => a.id !== id)
+    s.txs = s.txs.map((t) => (t.account?.id === id ? { ...t, account: null } : t)) // history stays, like ON DELETE SET NULL
+    save(s); return wait(undefined)
+  },
   me: () => {
     const s = load(); const month = todayISO().slice(0, 7)
     const mine = s.txs.filter((t) => t.date.startsWith(month))

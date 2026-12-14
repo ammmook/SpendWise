@@ -18,6 +18,22 @@ type Category struct {
 	Kind string `json:"kind"`
 }
 
+type Account struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+	Tone string `json:"tone"`
+}
+
+func AccountOf(a models.Account) Account { return Account{ID: a.ID, Name: a.Name, Tone: a.Tone} }
+
+func Accounts(as []models.Account) []Account {
+	out := make([]Account, 0, len(as))
+	for _, a := range as {
+		out = append(out, AccountOf(a))
+	}
+	return out
+}
+
 type Transaction struct {
 	ID          string   `json:"id"`
 	Kind        string   `json:"kind"`
@@ -26,6 +42,7 @@ type Transaction struct {
 	TaxWithheld float64  `json:"taxWithheld"`
 	Date        string   `json:"date"`
 	Category    Category `json:"category"`
+	Account     *Account `json:"account"`
 }
 
 type Profile struct {
@@ -52,7 +69,13 @@ func Categories(cs []models.Category) []Category {
 }
 
 func TransactionOf(t models.Transaction) Transaction {
+	var acc *Account
+	if t.Account != nil {
+		a := AccountOf(*t.Account)
+		acc = &a
+	}
 	return Transaction{
+		Account: acc,
 		ID: t.ID, Kind: t.Kind, Amount: t.Amount.Baht(), Title: t.Title, TaxWithheld: t.TaxWithheld.Baht(),
 		Date:     FormatDate(t.Date),
 		Category: Category{ID: t.CategoryID, Key: t.CategoryKey, Name: t.Category, Kind: t.Kind},
