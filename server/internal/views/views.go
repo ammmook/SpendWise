@@ -39,7 +39,6 @@ type Transaction struct {
 	Kind        string   `json:"kind"`
 	Amount      float64  `json:"amount"`
 	Title       string   `json:"title"`
-	TaxWithheld float64  `json:"taxWithheld"`
 	Date        string   `json:"date"`
 	Category    Category `json:"category"`
 	Account     *Account `json:"account"`
@@ -75,7 +74,7 @@ func TransactionOf(t models.Transaction) Transaction {
 	}
 	return Transaction{
 		Account: acc,
-		ID: t.ID, Kind: t.Kind, Amount: t.Amount.Baht(), Title: t.Title, TaxWithheld: t.TaxWithheld.Baht(),
+		ID: t.ID, Kind: t.Kind, Amount: t.Amount.Baht(), Title: t.Title,
 		Date:     FormatDate(t.Date),
 		Category: Category{ID: t.CategoryID, Key: t.CategoryKey, Name: t.Category, Kind: t.Kind},
 	}
@@ -122,7 +121,6 @@ type MonthSummary struct {
 	Expense      float64         `json:"expense"`
 	Balance      float64         `json:"balance"`
 	Savings      float64         `json:"savings"`
-	TaxWithheld  float64         `json:"taxWithheld"`
 	SpentPercent float64         `json:"spentPercent"`
 	AvgPerDay    float64         `json:"avgPerDay"`
 	DaysElapsed  int             `json:"daysElapsed"`
@@ -136,7 +134,7 @@ func MonthSummaryOf(s models.MonthSummary) MonthSummary {
 		Month:  time.Date(s.Year, time.Month(s.Month), 1, 0, 0, 0, 0, time.UTC).Format("2006-01"),
 		Empty:  s.TransactionCnt == 0,
 		Income: s.Income.Baht(), Expense: s.Expense.Baht(), Balance: s.Balance.Baht(),
-		Savings: s.Savings.Baht(), TaxWithheld: s.TaxWithheld.Baht(),
+		Savings: s.Savings.Baht(),
 		SpentPercent: s.SpentPercent, AvgPerDay: s.AvgPerDay.Baht(), DaysElapsed: s.DaysElapsed,
 		ByCategory: []CategoryTotal{}, Daily: []DayTotal{},
 	}

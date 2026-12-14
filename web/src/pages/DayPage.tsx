@@ -30,7 +30,7 @@ export default function DayPage() {
     mutationFn: (t: Tx) => api.deleteTx(t.id),
     onSuccess: (_r, t) => {
       qc.invalidateQueries()
-      toast({ tone: 'info', text: `ลบ “${t.title || t.category.name}” แล้ว`, action: { label: 'เอาคืน', run: () => api.createTx({ categoryId: t.category.id, kind: t.kind, amount: t.amount, title: t.title, date: t.date, taxWithheld: t.taxWithheld }).then(() => qc.invalidateQueries()) } })
+      toast({ tone: 'info', text: `ลบ “${t.title || t.category.name}” แล้ว`, action: { label: 'เอาคืน', run: () => api.createTx({ categoryId: t.category.id, kind: t.kind, amount: t.amount, title: t.title, date: t.date, accountId: t.account?.id }).then(() => qc.invalidateQueries()) } })
     },
   })
 

@@ -19,9 +19,9 @@ const DEFAULT_ACCOUNTS: Account[] = [
 ]
 interface Store { txs: Tx[]; seq: number; accounts: Account[]; profile: Omit<Profile, 'stats'> }
 
-type Seed = [string, string, number, string, number?] // date, categoryKey, amount, title, tax
+type Seed = [string, string, number, string] // date, categoryKey, amount, title
 const SEED: Seed[] = [
-  ['2026-12-01', 'salary', 16900, 'เงินเดือน', 150], ['2026-12-04', 'owed', 715.39, 'พี่ใหม่คืนเงิน'],
+  ['2026-12-01', 'salary', 16900, 'เงินเดือน'], ['2026-12-04', 'owed', 715.39, 'พี่ใหม่คืนเงิน'],
   ['2026-12-07', 'side', 75, 'ค่าข่าวจากพี'], ['2026-12-09', 'side', 30, 'พี่เมย์เลี้ยงน้ำ'],
   ['2026-12-01', 'shopping', 790.32, 'ของใช้เข้าบ้าน'], ['2026-12-02', 'debt', 8000, 'ผ่อนบัตรเครดิต'],
   ['2026-12-02', 'food', 50, 'ก๋วยเตี๋ยว'], ['2026-12-03', 'saving', 2615, 'ออมเข้าบัญชี'],
@@ -34,8 +34,8 @@ const SEED: Seed[] = [
 ]
 
 function seedStore(): Store {
-  const txs: Tx[] = SEED.map(([date, key, amount, title, tax], i) => ({
-    id: `t${String(i + 1).padStart(6, '0')}`, kind: cat(key).kind, amount, title, taxWithheld: tax ?? 0, date, category: cat(key), account: null,
+  const txs: Tx[] = SEED.map(([date, key, amount, title], i) => ({
+    id: `t${String(i + 1).padStart(6, '0')}`, kind: cat(key).kind, amount, title, date, category: cat(key), account: null,
   }))
   return { txs, seq: txs.length, accounts: DEFAULT_ACCOUNTS.map((a) => ({ ...a })), profile: { id: 'demo', displayName: 'มุกกี้', email: 'mukky@example.com', monthlyBudget: null, salary: null } }
 }
@@ -70,14 +70,14 @@ export const demoApi: Api = {
   createTx: async (i) => {
     const s = load(); const c = CATEGORIES.find((x) => x.id === i.categoryId)
     if (!c || c.kind !== i.kind || !(i.amount > 0)) fail('ข้อมูลไม่ครบหรือไม่ถูกต้อง')
-    const t: Tx = { id: `t${String(++s.seq).padStart(6, '0')}`, kind: i.kind, amount: i.amount, title: i.title.trim(), taxWithheld: i.taxWithheld ?? 0, date: i.date, category: c!, account: accountOf(s, i.accountId) }
+    const t: Tx = { id: `t${String(++s.seq).padStart(6, '0')}`, kind: i.kind, amount: i.amount, title: i.title.trim(), date: i.date, category: c!, account: accountOf(s, i.accountId) }
     s.txs.push(t); save(s); return wait(view(s, t))
   },
   updateTx: async (id, i) => {
     const s = load(); const idx = s.txs.findIndex((t) => t.id === id); const c = CATEGORIES.find((x) => x.id === i.categoryId)
     if (idx < 0) fail('ไม่พบรายการนี้')
     if (!c || c.kind !== i.kind || !(i.amount > 0)) fail('ข้อมูลไม่ครบหรือไม่ถูกต้อง')
-    s.txs[idx] = { ...s.txs[idx], kind: i.kind, amount: i.amount, title: i.title.trim(), date: i.date, category: c!, taxWithheld: i.taxWithheld ?? s.txs[idx].taxWithheld, account: accountOf(s, i.accountId) }
+    s.txs[idx] = { ...s.txs[idx], kind: i.kind, amount: i.amount, title: i.title.trim(), date: i.date, category: c!, account: accountOf(s, i.accountId) }
     save(s); return wait(view(s, s.txs[idx]))
   },
   deleteTx: (id) => { const s = load(); s.txs = s.txs.filter((t) => t.id !== id); save(s); return wait(undefined) },

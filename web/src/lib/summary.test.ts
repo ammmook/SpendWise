@@ -21,7 +21,6 @@ describe('demo seed reproduces the design numbers', async () => {
     expect(s.expense).toBe(14413.32)
     expect(s.balance).toBe(3307.07)
     expect(s.savings).toBe(2615)
-    expect(s.taxWithheld).toBe(150)
     expect(s.spentPercent).toBe(81.3)
     expect(s.byCategory).toHaveLength(9)
   })

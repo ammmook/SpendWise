@@ -26,7 +26,6 @@ type MonthSummary struct {
 	Expense        Money
 	Balance        Money
 	Savings        Money
-	TaxWithheld    Money
 	SpentPercent   float64 // expense / income * 100, 0 when no income
 	AvgPerDay      Money
 	Budget         *Money
@@ -66,7 +65,6 @@ func ComputeSummary(year int, month time.Month, txs []Transaction, today time.Ti
 		if d < 0 || d >= len(daily) {
 			continue
 		}
-		s.TaxWithheld += t.TaxWithheld
 		switch t.Kind {
 		case KindIncome:
 			s.Income += t.Amount

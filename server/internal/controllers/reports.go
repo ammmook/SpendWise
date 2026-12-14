@@ -66,16 +66,16 @@ func (c *Controller) Export(g *gin.Context) {
 	defer f.Close()
 	sheet := "รายการ"
 	_ = f.SetSheetName("Sheet1", sheet)
-	_ = f.SetSheetRow(sheet, "A1", &[]any{"วันที่", "ประเภท", "หมวดหมู่", "ชื่อรายการ", "จำนวนเงิน (บาท)", "ภาษีที่ถูกหัก"})
+	_ = f.SetSheetRow(sheet, "A1", &[]any{"วันที่", "ประเภท", "หมวดหมู่", "ชื่อรายการ", "จำนวนเงิน (บาท)"})
 	for i, t := range items {
 		kind := "รายจ่าย"
 		amt := -t.Amount.Baht()
 		if t.Kind == models.KindIncome {
 			kind, amt = "รายรับ", t.Amount.Baht()
 		}
-		_ = f.SetSheetRow(sheet, fmt.Sprintf("A%d", i+2), &[]any{t.Date.Format("2006-01-02"), kind, t.Category, t.Title, amt, t.TaxWithheld.Baht()})
+		_ = f.SetSheetRow(sheet, fmt.Sprintf("A%d", i+2), &[]any{t.Date.Format("2006-01-02"), kind, t.Category, t.Title, amt})
 	}
-	_ = f.SetColWidth(sheet, "A", "F", 18)
+	_ = f.SetColWidth(sheet, "A", "E", 18)
 	name := fmt.Sprintf("mukky-money-%04d-%02d.xlsx", y, int(m))
 	g.Header("Content-Disposition", `attachment; filename="`+name+`"`)
 	g.Header("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
