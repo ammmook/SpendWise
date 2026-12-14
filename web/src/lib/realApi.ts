@@ -1,4 +1,4 @@
-import type { Api } from './types'
+import type { AccountFull, Api } from './types'
 
 export class ApiError extends Error {
   constructor(public status: number, message: string) { super(message) }
@@ -18,6 +18,8 @@ export function makeRealApi(baseUrl: string, getToken: () => Promise<string | nu
     return res
   }
   const json = async <T,>(path: string, init?: RequestInit) => (await call(path, init)).json() as Promise<T>
+  // an older API build has no money fields on accounts: treat them as 0 rather than NaN
+  const money = <T extends { openingBalance?: number; balance?: number }>(a: T) => ({ ...a, openingBalance: a.openingBalance ?? 0, balance: a.balance ?? 0 })
   const body = (v: unknown) => JSON.stringify(v)
   const qs = (o: Record<string, string | undefined>) => {
     const p = new URLSearchParams(); Object.entries(o).forEach(([k, v]) => v && p.set(k, v)); const s = p.toString(); return s ? '?' + s : ''
@@ -30,9 +32,9 @@ export function makeRealApi(baseUrl: string, getToken: () => Promise<string | nu
     createTx: (i) => json('/transactions', { method: 'POST', body: body(i) }),
     updateTx: (id, i) => json(`/transactions/${id}`, { method: 'PATCH', body: body(i) }),
     deleteTx: async (id) => { await call(`/transactions/${id}`, { method: 'DELETE' }) },
-    accounts: async () => (await json<{ items: never[] }>('/accounts')).items,
-    createAccount: (i) => json('/accounts', { method: 'POST', body: body(i) }),
-    updateAccount: (id, p) => json(`/accounts/${id}`, { method: 'PATCH', body: body(p) }),
+    accounts: async () => (await json<{ items: never[] }>('/accounts')).items.map(money),
+    createAccount: async (i) => money(await json<AccountFull>('/accounts', { method: 'POST', body: body(i) })),
+    updateAccount: async (id, p) => money(await json<AccountFull>(`/accounts/${id}`, { method: 'PATCH', body: body(p) })),
     deleteAccount: async (id) => { await call(`/accounts/${id}`, { method: 'DELETE' }) },
     transfers: async () => (await json<{ items: never[] }>('/transfers')).items,
     createTransfer: (i) => json('/transfers', { method: 'POST', body: body(i) }),
