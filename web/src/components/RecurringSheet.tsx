@@ -7,7 +7,7 @@ import { baht, dayShort, todayISO } from '../lib/format'
 import { MAX_RULES, nextDue, useRecurring, type RecurringRule, type RuleDraft } from '../lib/recurring'
 import type { Kind } from '../lib/types'
 import { AccountPicker } from './AccountPicker'
-import { PassbookArt } from './PassbookArt'
+import { RecurringArt } from './RecurringArt'
 import { Sheet } from './Sheet'
 import { CatIcon, Field, Ico, Seg } from './Ui'
 
@@ -117,7 +117,7 @@ export function RecurringSheet({ open, onClose }: { open: boolean; onClose: () =
         </div>
         {rules.length === 0 && (
           <motion.div className="acc-empty" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
-            <PassbookArt empty size={160} />
+            <RecurringArt size={170} />
             <b>ยังไม่มีรายการประจำ</b>
             <p>เพิ่มรายการที่เกิดขึ้นซ้ำทุกเดือน เช่น ค่าเช่าห้อง หรือเงินเดือน</p>
           </motion.div>
