@@ -23,11 +23,11 @@ function Plan({ salary }: { salary: number }) {
       <p className="sp-lead">ตามสูตร 50-30-20 เงินเดือน <b>{baht(p.salary)}</b> คุณควรแบ่งดังนี้</p>
       <div className="sp-donut" role="img" aria-label={`จำเป็น ${baht(p.needs)} อยากได้ ${baht(p.wants)} ออม ${baht(p.savings)}`}>
         <svg width="160" height="160" viewBox="0 0 160 160" style={{ transform: 'rotate(-90deg)' }}>
-          <circle cx="80" cy="80" r={R} fill="none" stroke="var(--lilac-tint)" strokeWidth="22" />
+          <circle cx="80" cy="80" r={R} fill="none" stroke="var(--lilac-tint)" strokeWidth="18" />
           {PARTS.map((x, i) => {
             const len = (PLAN_SPLIT[x.k] / 100) * C, off = acc
             acc += len
-            return <motion.circle key={x.k} cx="80" cy="80" r={R} fill="none" stroke={x.col} strokeWidth="22" strokeLinecap="round" strokeDashoffset={-off}
+            return <motion.circle key={x.k} cx="80" cy="80" r={R} fill="none" stroke={x.col} strokeWidth="18" strokeDashoffset={-off}
               initial={{ strokeDasharray: `0 ${C}` }} animate={{ strokeDasharray: `${len - GAP} ${C}` }} transition={{ delay: 0.1 * i, duration: 0.7, ease: [0.22, 1, 0.36, 1] }} />
           })}
         </svg>
