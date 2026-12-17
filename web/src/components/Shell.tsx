@@ -6,6 +6,8 @@ import { useAuth } from '../lib/auth'
 import { baht, todayISO } from '../lib/format'
 import type { Tx } from '../lib/types'
 import { AddSheet } from './AddSheet'
+import { ChatSheet } from './ChatSheet'
+import { MukiAvatar } from './MukiAvatar'
 import { Ico, Money } from './Ui'
 
 const TABS = [
@@ -26,6 +28,7 @@ export function Shell() {
   const qc = useQueryClient()
   // opening the app lets the server turn due recurring rules into real entries (GET /me); then refresh what was already loaded
   useEffect(() => { api.me().then(() => qc.invalidateQueries()).catch(() => {}) }, [api, qc])
+  const [chatOpen, setChatOpen] = useState(false)
   const [sheet, setSheet] = useState<{ open: boolean; editing: Tx | null; date?: string }>({ open: false, editing: null })
   const month = sp.get('m') ?? todayISO().slice(0, 7)
   const sum = useQuery({ queryKey: ['summary', todayISO().slice(0, 7)], queryFn: () => api.summary(todayISO().slice(0, 7)) })
@@ -50,6 +53,7 @@ export function Shell() {
         <div className="side-logo"><span className="logo-dot" />Mukky Money</div>
         <button className="mk-btn wide" onClick={() => ctx.openAdd()}><Ico n="plus" size={20} />เพิ่มรายการ</button>
         <nav className="side-nav">{nav('dnav')}</nav>
+        {api.chat && <button type="button" className="mk-btn sec wide" onClick={() => setChatOpen(true)}><MukiAvatar size={28} />คุยกับมุกิมันนี่</button>}
         <div className="side-bal">
           <small>คงเหลือเดือนนี้</small>
           <b>{sum.data ? <Money value={sum.data.balance} /> : baht(0)}</b>
@@ -64,12 +68,15 @@ export function Shell() {
         </motion.div>
       </main>
 
+      {api.chat && <button type="button" className="chat-fab" onClick={() => setChatOpen(true)} aria-label="คุยกับมุกิมันนี่"><MukiAvatar size={42} className="muki-float" /></button>}
+
       <nav className="mk-nav bottom" aria-label="เมนูหลัก">
         {nav('mk-nav-it').slice(0, 2)}
         <motion.button className="mk-fab" onClick={() => ctx.openAdd()} aria-label="เพิ่มรายการ" whileTap={{ scale: 0.88, rotate: 90 }} whileHover={{ scale: 1.05 }}><Ico n="plus" size={28} /></motion.button>
         {nav('mk-nav-it').slice(2)}
       </nav>
 
+      <ChatSheet open={chatOpen} onClose={() => setChatOpen(false)} />
       <AddSheet open={sheet.open} onClose={close} editing={sheet.editing} defaultDate={sheet.date} />
     </div>
   )

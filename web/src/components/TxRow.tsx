@@ -4,7 +4,7 @@ import { baht, signed } from '../lib/format'
 import type { Tx } from '../lib/types'
 import { CatIcon, Ico } from './Ui'
 
-const REVEAL = 88
+const REVEAL = 92
 
 /** Row you can tap to edit, or swipe left to reveal delete. */
 export function TxRow({ tx, onOpen, onDelete, index = 0 }: { tx: Tx; onOpen: (t: Tx) => void; onDelete: (t: Tx) => void; index?: number }) {

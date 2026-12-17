@@ -41,6 +41,8 @@ export interface DayView {
 export interface TxQuery { month: string; kind?: Kind | ''; category?: string; q?: string }
 export interface ProfilePatch { displayName?: string; monthlyBudget?: number | null; salary?: number }
 
+export interface ChatMessage { role: 'user' | 'assistant'; content: string }
+
 export interface Api {
   categories(): Promise<Category[]>
   day(date: string): Promise<DayView>
@@ -63,4 +65,6 @@ export interface Api {
   me(): Promise<Profile>
   updateMe(p: ProfilePatch): Promise<Profile>
   exportMonth(month: string): Promise<{ blob: Blob; filename: string }>
+  /** AI money chat; streams the reply through onChunk. Absent in demo mode (no backend to hold the AI key). Nothing is stored. */
+  chat?(messages: ChatMessage[], context: string, onChunk: (text: string) => void, signal?: AbortSignal): Promise<void>
 }

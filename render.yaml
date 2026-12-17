@@ -19,3 +19,9 @@ services:
         sync: false
       - key: ALLOWED_ORIGINS
         sync: false   # e.g. https://mukky.pages.dev (comma-separated for more than one)
+      - key: AI_PROVIDER
+        value: gemini
+      - key: GEMINI_API_KEY
+        sync: false   # free key from Google AI Studio
+      - key: AI_MODEL
+        value: gemini-flash-lite-latest

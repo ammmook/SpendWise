@@ -9,6 +9,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 
+	"mukky/server/internal/ai"
 	"mukky/server/internal/models"
 	"mukky/server/internal/views"
 )
@@ -16,6 +17,7 @@ import (
 type Controller struct {
 	Store *models.Store
 	Now   func() time.Time
+	AI    ai.Provider // nil = chat disabled (503)
 }
 
 func New(s *models.Store) *Controller { return &Controller{Store: s, Now: time.Now} }

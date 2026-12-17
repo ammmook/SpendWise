@@ -3,6 +3,7 @@ package routes
 
 import (
 	"net/http"
+	"time"
 
 	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
@@ -52,5 +53,7 @@ func Setup(cfg config.Config, ctl *controllers.Controller) (*gin.Engine, error) 
 	api.GET("/days/:date", ctl.Day)
 	api.GET("/summary", ctl.Summary)
 	api.GET("/export", ctl.Export)
+	// AI chat: stateless; 20 messages per user per minute keeps the free AI quota from running out
+	api.POST("/chat", middleware.RateLimit(20, time.Minute, time.Now), ctl.Chat)
 	return r, nil
 }

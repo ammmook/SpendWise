@@ -22,3 +22,20 @@ func TestLoadFile(t *testing.T) {
 		}
 	}
 }
+
+func TestLoadAISettings(t *testing.T) {
+	t.Setenv("AI_PROVIDER", "")
+	t.Setenv("AI_MODEL", "")
+	t.Setenv("GEMINI_API_KEY", "")
+	c := Load()
+	if c.AIProvider != "" || c.GeminiAPIKey != "" || c.AIModel != DefaultAIModel {
+		t.Fatalf("defaults: %+v", c)
+	}
+	t.Setenv("AI_PROVIDER", "gemini")
+	t.Setenv("AI_MODEL", "m")
+	t.Setenv("GEMINI_API_KEY", "k")
+	c = Load()
+	if c.AIProvider != "gemini" || c.AIModel != "m" || c.GeminiAPIKey != "k" {
+		t.Fatalf("from env: %+v", c)
+	}
+}

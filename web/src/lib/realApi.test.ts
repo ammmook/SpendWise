@@ -109,4 +109,28 @@ describe('makeRealApi', () => {
 
     await expect(api.deleteTx('x')).resolves.toBeUndefined()
   })
+  describe('chat', () => {
+    const stream = (chunks: string[]) => new Response(new ReadableStream({
+      start(c) { const e = new TextEncoder(); chunks.forEach((t) => c.enqueue(e.encode(t))); c.close() },
+    }), { status: 200 })
+
+    it('POSTs messages + context and passes each streamed chunk to onChunk', async () => {
+      const fetchFn = vi.fn(async (_u: string, _i?: RequestInit) => stream(['สวัส', 'ดี']))
+      vi.stubGlobal('fetch', fetchFn)
+      const api = makeRealApi('http://api.test', async () => 'tok')
+      const got: string[] = []
+      await api.chat!([{ role: 'user', content: 'hi' }], 'CTX', (t) => got.push(t))
+      const [url, init] = fetchFn.mock.calls[0]
+      expect(url).toBe('http://api.test/api/v1/chat')
+      expect(init?.method).toBe('POST')
+      expect(JSON.parse(init?.body as string)).toEqual({ messages: [{ role: 'user', content: 'hi' }], context: 'CTX' })
+      expect(got.join('')).toBe('สวัสดี')
+    })
+
+    it('throws an ApiError carrying the server message (e.g. 429 quota)', async () => {
+      mockFetch(429, { message: 'ใช้เต็มโควตาแล้ว' })
+      const api = makeRealApi('', async () => 't')
+      await expect(api.chat!([], '', () => {})).rejects.toMatchObject({ status: 429, message: 'ใช้เต็มโควตาแล้ว' })
+    })
+  })
 })

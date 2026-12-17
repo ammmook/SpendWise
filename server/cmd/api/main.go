@@ -5,6 +5,7 @@ import (
 	"flag"
 	"log"
 
+	"mukky/server/internal/ai"
 	"mukky/server/internal/config"
 	"mukky/server/internal/controllers"
 	"mukky/server/internal/database"
@@ -32,7 +33,21 @@ func main() {
 		return
 	}
 
-	r, err := routes.Setup(cfg, controllers.New(models.NewStore(pool)))
+	ctl := controllers.New(models.NewStore(pool))
+	switch {
+	case cfg.AIProvider == "echo" && cfg.IsDev():
+		ctl.AI = ai.Echo{}
+	case cfg.AIProvider == "gemini" && cfg.GeminiAPIKey != "":
+		ctl.AI = ai.NewGemini(cfg.GeminiAPIKey, cfg.AIModel)
+		log.Printf("chat: Gemini (%s)", cfg.AIModel)
+	case cfg.AIProvider == "":
+		log.Println("chat: AI_PROVIDER not set, /chat answers 503")
+	case cfg.AIProvider == "gemini":
+		log.Println("chat: GEMINI_API_KEY is empty, /chat answers 503")
+	default:
+		log.Printf("chat: AI provider %q is not available, /chat answers 503", cfg.AIProvider)
+	}
+	r, err := routes.Setup(cfg, ctl)
 	if err != nil {
 		log.Fatalf("routes: %v", err)
 	}

@@ -14,7 +14,12 @@ type Config struct {
 	SupabaseJWTSecret string // HS256 projects
 	SupabaseJWKSURL   string // asymmetric-key projects (preferred when set)
 	AllowedOrigins    []string
+	AIProvider        string // gemini | echo (dev only) | empty = chat disabled
+	GeminiAPIKey      string
+	AIModel           string
 }
+
+const DefaultAIModel = "gemini-flash-lite-latest"
 
 func Load() Config {
 	// Real environment variables win; then .env.local, then .env.
@@ -28,6 +33,9 @@ func Load() Config {
 		SupabaseJWTSecret: os.Getenv("SUPABASE_JWT_SECRET"),
 		SupabaseJWKSURL:   os.Getenv("SUPABASE_JWKS_URL"),
 		AllowedOrigins:    strings.Split(origins, ","),
+		AIProvider:        strings.ToLower(strings.TrimSpace(os.Getenv("AI_PROVIDER"))),
+		GeminiAPIKey:      os.Getenv("GEMINI_API_KEY"),
+		AIModel:           get("AI_MODEL", DefaultAIModel),
 	}
 }
 

@@ -43,6 +43,18 @@ export function makeRealApi(baseUrl: string, getToken: () => Promise<string | nu
     createRule: (d) => json('/recurring', { method: 'POST', body: body(d) }),
     updateRule: (id, d) => json(`/recurring/${id}`, { method: 'PATCH', body: body(d) }),
     deleteRule: async (id) => { await call(`/recurring/${id}`, { method: 'DELETE' }) },
+    chat: async (messages, context, onChunk, signal) => {
+      const res = await call('/chat', { method: 'POST', body: body({ messages, context }), signal })
+      if (!res.body) throw new ApiError(502, 'AI ไม่ตอบกลับ ลองใหม่อีกครั้งนะ')
+      const reader = res.body.getReader()
+      const dec = new TextDecoder()
+      for (;;) {
+        const { done, value } = await reader.read()
+        if (done) break
+        const text = dec.decode(value, { stream: true })
+        if (text) onChunk(text)
+      }
+    },
     me: () => json('/me'),
     updateMe: (p) => json('/me', { method: 'PATCH', body: body(p.monthlyBudget === null ? { ...p, monthlyBudget: undefined, clearBudget: true } : p) }),
     exportMonth: async (month) => {

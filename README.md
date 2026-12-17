@@ -20,9 +20,24 @@ cd web && npm i && npm run dev
 
 ## API (`/api/v1`, Bearer = Supabase JWT)
 `GET /me` `PATCH /me` · `GET /categories` · `GET|POST /transactions` `PATCH|DELETE /transactions/:id` ·
-`GET /days/:date` · `GET /summary?month=YYYY-MM` · `GET /export?month=YYYY-MM` (xlsx)
+`GET /days/:date` · `GET /summary?month=YYYY-MM` · `GET /export?month=YYYY-MM` (xlsx) ·
+`POST /chat` (แชท AI, สตรีมข้อความ — ดูหัวข้อด้านล่าง)
 
 ตอน `APP_ENV=development` ใช้ `Authorization: Bearer dev-<uuid>` ได้เพื่อทดสอบโดยไม่ต้องมี Supabase (ปิดอัตโนมัติใน production)
 
 ## ทดสอบ
 `cd server && go test ./...` · `cd web && npm test`
+
+## แชท AI วางแผนเงิน
+ปุ่มแชท "มุกิมันนี่" (มุมจอบนมือถือ / ใน sidebar บนเดสก์ท็อป) คุยกับ Gemini (ฟรี) เรื่อง "ถ้าเดือนหน้า…" โดย AI เห็นสรุปรายรับรายจ่าย 3 เดือน เงินออม แผน 50/30/20 ยอดบัญชี และรายการประจำของผู้ใช้คนนั้น
+
+- **ไม่เก็บแชท:** ประวัติอยู่ใน state ของหน้าเว็บเท่านั้น ปิดแล้วหาย; `POST /chat` ไม่แตะ database และไม่ log เนื้อหา
+- **ตั้งค่า:** สมัคร key ฟรีที่ Google AI Studio แล้วใส่ใน `server/.env` (บน Render ใส่ใน dashboard)
+  ```
+  AI_PROVIDER=gemini
+  GEMINI_API_KEY=...
+  AI_MODEL=gemini-flash-lite-latest   # เปลี่ยนได้ถ้าโมเดลนี้ใช้กับ key ของคุณไม่ได้
+  ```
+  ตอน dev ใช้ `AI_PROVIDER=echo` ทดลองได้โดยไม่ต้องมี key (AI ตอบทวนคำถาม)
+- **ความเป็นส่วนตัว:** สรุปข้อมูลการเงินถูกส่งไป Google ทุกข้อความ และ free tier ของ Google อาจใช้ข้อมูลปรับปรุงโมเดล
+- **ข้อจำกัด:** ใช้ไม่ได้ในโหมดเดโม (ไม่มี backend เก็บ key); จำกัด 20 ข้อความ/นาที/คน; โควตาฟรีหมด → แจ้ง "ลองใหม่ภายหลัง"
