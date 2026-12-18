@@ -39,6 +39,9 @@ func TestRateLimit(t *testing.T) {
 	if w.Code != http.StatusTooManyRequests || w.Header().Get("Retry-After") == "" {
 		t.Fatalf("4th request: got %d (Retry-After=%q), want 429 with Retry-After", w.Code, w.Header().Get("Retry-After"))
 	}
+	if ra := w.Header().Get("Retry-After"); ra != "61" { // 4th hit came at the same instant as the 1st: a full minute plus rounding
+		t.Fatalf("Retry-After = %q, want 61", ra)
+	}
 	if hit(r, "b").Code != 200 {
 		t.Fatal("another user must have their own allowance")
 	}

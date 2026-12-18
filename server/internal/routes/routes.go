@@ -31,7 +31,9 @@ func Setup(cfg config.Config, ctl *controllers.Controller) (*gin.Engine, error) 
 	if err != nil {
 		return nil, err
 	}
-	api := r.Group("/api/v1", auth)
+	// no request body may be bigger than 64 KB (the largest real one, a chat request, is about 25 KB)
+	capBody := func(c *gin.Context) { c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, 64<<10) }
+	api := r.Group("/api/v1", auth, capBody)
 	api.GET("/me", ctl.Me)
 	api.PATCH("/me", ctl.UpdateMe)
 	api.GET("/categories", ctl.Categories)
@@ -53,7 +55,7 @@ func Setup(cfg config.Config, ctl *controllers.Controller) (*gin.Engine, error) 
 	api.GET("/days/:date", ctl.Day)
 	api.GET("/summary", ctl.Summary)
 	api.GET("/export", ctl.Export)
-	// AI chat: stateless; 20 messages per user per minute keeps the free AI quota from running out
-	api.POST("/chat", middleware.RateLimit(20, time.Minute, time.Now), ctl.Chat)
+	// AI chat: stateless. The free AI quota is shared by everyone, so one user gets 20 messages a minute and 100 a day.
+	api.POST("/chat", middleware.RateLimit(20, time.Minute, time.Now), middleware.RateLimit(100, 24*time.Hour, time.Now), ctl.Chat)
 	return r, nil
 }

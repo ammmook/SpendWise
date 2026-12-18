@@ -98,7 +98,7 @@ func (g *Gemini) Stream(ctx context.Context, system string, msgs []Message, emit
 
 	sc := bufio.NewScanner(res.Body)
 	sc.Buffer(make([]byte, 0, 64<<10), 1<<20)
-	sent, blocked := false, false
+	sent, blocked, cutOff := false, false, false
 	for sc.Scan() {
 		data, ok := strings.CutPrefix(sc.Text(), "data:")
 		if !ok {
@@ -106,7 +106,8 @@ func (g *Gemini) Stream(ctx context.Context, system string, msgs []Message, emit
 		}
 		var ev struct {
 			Candidates []struct {
-				Content gContent `json:"content"`
+				Content      gContent `json:"content"`
+				FinishReason string   `json:"finishReason"`
 			} `json:"candidates"`
 			PromptFeedback struct {
 				BlockReason string `json:"blockReason"`
@@ -119,6 +120,9 @@ func (g *Gemini) Stream(ctx context.Context, system string, msgs []Message, emit
 			blocked = true
 		}
 		for _, c := range ev.Candidates {
+			if c.FinishReason == "MAX_TOKENS" {
+				cutOff = true
+			}
 			for _, p := range c.Content.Parts {
 				if p.Text == "" {
 					continue
@@ -135,6 +139,9 @@ func (g *Gemini) Stream(ctx context.Context, system string, msgs []Message, emit
 			return ctx.Err()
 		}
 		return errors.New("gemini: stream interrupted")
+	}
+	if sent && cutOff { // the model hit maxOutputTokens: say so instead of leaving a sentence hanging
+		return emit(TruncatedNote)
 	}
 	if !sent {
 		if blocked {

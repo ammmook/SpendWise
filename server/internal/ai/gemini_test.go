@@ -87,6 +87,17 @@ func TestGeminiSkipsKeepAliveAndBrokenLinesAndEmptyParts(t *testing.T) {
 	}
 }
 
+func TestGeminiTellsTheUserWhenTheReplyIsCutOff(t *testing.T) {
+	last := `{"candidates":[{"content":{"parts":[{"text":"b"}]},"finishReason":"MAX_TOKENS"}]}`
+	got, err := collect(serve(t, 200, sse(part("a"), last), nil), []Message{{"user", "q"}})
+	if err != nil || got != "ab"+TruncatedNote {
+		t.Fatalf("got %q, %v", got, err)
+	}
+	if got, _ := collect(serve(t, 200, sse(part("a")), nil), []Message{{"user", "q"}}); got != "a" {
+		t.Fatalf("normal reply must not get the note, got %q", got)
+	}
+}
+
 func TestGeminiQuotaAndOtherErrors(t *testing.T) {
 	_, err := collect(serve(t, 429, `{"error":{"message":"quota for secret conversation"}}`, nil), []Message{{"user", "a"}})
 	if !errors.Is(err, ErrQuota) {

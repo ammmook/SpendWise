@@ -53,3 +53,19 @@ func TestChatRouteStreamsAndIsRateLimited(t *testing.T) {
 		t.Fatalf("21st request: got %d, want 429", w.Code)
 	}
 }
+
+func TestBodyOver64KBIsRejected(t *testing.T) {
+	r, err := Setup(config.Config{Env: "development", AllowedOrigins: []string{"http://localhost:5173"}}, &controllers.Controller{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	big := `{"title":"` + strings.Repeat("x", 70<<10) + `"}`
+	req := httptest.NewRequest(http.MethodPost, "/api/v1/transactions", strings.NewReader(big))
+	req.Header.Set("Authorization", "Bearer dev-7c9e6679-7425-40de-944b-e07fc1f90ae7")
+	req.Header.Set("Content-Type", "application/json")
+	w := httptest.NewRecorder()
+	r.ServeHTTP(w, req)
+	if w.Code != http.StatusBadRequest {
+		t.Fatalf("70 KB body = %d, want 400", w.Code)
+	}
+}

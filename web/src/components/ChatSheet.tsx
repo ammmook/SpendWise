@@ -4,6 +4,7 @@ import { ACCOUNTS_KEY } from '../lib/accounts'
 import { useAuth } from '../lib/auth'
 import { buildChatContext } from '../lib/chatContext'
 import { addMonths, todayISO } from '../lib/format'
+import { inlineMd } from '../lib/inlineMd'
 import { RULES_KEY } from '../lib/recurring'
 import { useChat } from '../lib/useChat'
 import { Sheet } from './Sheet'
@@ -82,7 +83,7 @@ function ChatBody({ chat }: { chat: NonNullable<ReturnType<typeof useAuth>['api'
           <div key={i} className={'chat-row ' + m.role}>
             {m.role === 'assistant' && <MukiAvatar size={34} mood={m.content ? 'happy' : 'think'} className={m.content ? '' : 'muki-float'} />}
             <div className={'chat-msg ' + m.role}>
-              {m.content || <span className="chat-typing" role="status" aria-label="มุกิมันนี่กำลังพิมพ์"><i /><i /><i /></span>}
+              {m.content ? (m.role === 'assistant' ? inlineMd(m.content) : m.content) : <span className="chat-typing" role="status" aria-label="มุกิมันนี่กำลังพิมพ์"><i /><i /><i /></span>}
             </div>
           </div>
         ))}

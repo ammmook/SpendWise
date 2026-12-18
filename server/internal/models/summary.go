@@ -2,6 +2,7 @@ package models
 
 import (
 	"context"
+	"errors"
 	"sort"
 	"time"
 )
@@ -108,8 +109,11 @@ func (s *Store) MonthSummary(ctx context.Context, userID string, year int, month
 	}
 	p, err := s.GetProfile(ctx, userID)
 	var budget *Money
-	if err == nil {
+	switch {
+	case err == nil:
 		budget = p.MonthlyBudget
+	case !errors.Is(err, ErrNotFound): // no profile row yet is fine (no budget); a database error is not
+		return MonthSummary{}, err
 	}
 	return ComputeSummary(year, month, txs, today, budget), nil
 }

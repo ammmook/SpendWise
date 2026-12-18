@@ -3,7 +3,7 @@ import { act, renderHook, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { ApiError } from './realApi'
 import type { Api } from './types'
-import { CHAT_WINDOW, useChat } from './useChat'
+import { CHAT_MAX_CHARS, CHAT_WINDOW, useChat } from './useChat'
 
 type Chat = NonNullable<Api['chat']>
 const replying = (...chunks: string[]): Chat => vi.fn(async (_m, _c, onChunk) => { chunks.forEach(onChunk) })
@@ -35,6 +35,17 @@ describe('useChat', () => {
     expect(sent.length).toBeGreaterThanOrEqual(CHAT_WINDOW - 1)
     expect(sent.at(-1)).toEqual({ role: 'user', content: 'q7' })
     expect(sent[0].role).toBe('user') // never starts mid-turn on an assistant message
+  })
+
+  it('drops the oldest turns so the total stays under the server limit', async () => {
+    const long = 'ก'.repeat(2500)
+    const chat = replying(long)
+    const { result } = renderHook(() => useChat(chat, ''))
+    for (let i = 0; i < 6; i++) await act(() => result.current.send('q' + i))
+    const sent = (chat as ReturnType<typeof vi.fn>).mock.calls.at(-1)![0] as { content: string }[]
+    expect(sent.reduce((n, m) => n + [...m.content].length, 0)).toBeLessThanOrEqual(CHAT_MAX_CHARS)
+    expect(sent.at(-1)).toEqual({ role: 'user', content: 'q5' })
+    expect(sent[0]).toMatchObject({ role: 'user' })
   })
 
   it('on failure keeps the user message, drops the empty reply and exposes the server message', async () => {

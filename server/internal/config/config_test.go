@@ -39,3 +39,19 @@ func TestLoadAISettings(t *testing.T) {
 		t.Fatalf("from env: %+v", c)
 	}
 }
+
+func TestEnvDefaultsToProduction(t *testing.T) {
+	t.Setenv("APP_ENV", "")
+	os.Unsetenv("APP_ENV")
+	if c := Load(); c.IsDev() {
+		t.Fatal("APP_ENV unset must not enable the dev login bypass")
+	}
+}
+
+func TestAllowedOriginsAreTrimmed(t *testing.T) {
+	t.Setenv("ALLOWED_ORIGINS", "https://a.app, https://b.app ")
+	got := Load().AllowedOrigins
+	if len(got) != 2 || got[0] != "https://a.app" || got[1] != "https://b.app" {
+		t.Fatalf("origins = %q", got)
+	}
+}

@@ -33,6 +33,11 @@ func main() {
 		return
 	}
 
+	// migrations are safe to re-run, so a deploy never meets an old schema
+	if err := database.Migrate(ctx, pool); err != nil {
+		log.Fatal(err)
+	}
+
 	ctl := controllers.New(models.NewStore(pool))
 	switch {
 	case cfg.AIProvider == "echo" && cfg.IsDev():

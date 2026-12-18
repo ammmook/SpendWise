@@ -42,9 +42,6 @@ func (s *Store) GetProfile(ctx context.Context, id string) (*Profile, error) {
 	return p, err
 }
 
-// MaxSalary matches the numeric(12,2) column (in satang).
-const MaxSalary Money = 999_999_999_999
-
 type ProfilePatch struct {
 	DisplayName   *string
 	MonthlyBudget *Money // use ClearBudget to unset
@@ -59,7 +56,7 @@ func (s *Store) UpdateProfile(ctx context.Context, id string, in ProfilePatch) (
 	if in.MonthlyBudget != nil && *in.MonthlyBudget < 0 {
 		return nil, ErrInvalid
 	}
-	if in.Salary != nil && (*in.Salary <= 0 || *in.Salary > MaxSalary) {
+	if in.Salary != nil && (*in.Salary <= 0 || *in.Salary > MaxMoney) {
 		return nil, ErrInvalid
 	}
 	var budget, salary *int64

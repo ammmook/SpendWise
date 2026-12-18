@@ -3,6 +3,8 @@ import type { Api, ChatMessage } from './types'
 
 /** How many recent messages go to the AI: keeps free-tier usage small. */
 export const CHAT_WINDOW = 10
+/** Stays under the server's 8000-character total (chatMaxTotal). */
+export const CHAT_MAX_CHARS = 7000
 export type ChatStatus = 'idle' | 'loading' | 'streaming' | 'error'
 
 /**
@@ -27,6 +29,10 @@ export function useChat(chat: NonNullable<Api['chat']>, context: string) {
     commit([...asked, { role: 'assistant', content: '' }])
     // window starts on a user turn so the AI never sees a reply with no question
     let sent = asked.slice(-CHAT_WINDOW)
+    while (sent.length > 1 && sent[0].role !== 'user') sent = sent.slice(1)
+    // the server rejects more than 8000 characters in total, so drop the oldest turns first
+    const size = (m: ChatMessage[]) => m.reduce((n, x) => n + [...x.content].length, 0)
+    while (sent.length > 1 && size(sent) > CHAT_MAX_CHARS) sent = sent.slice(1)
     while (sent.length > 1 && sent[0].role !== 'user') sent = sent.slice(1)
     try {
       await chat(sent, ctx.current, (text) => {

@@ -8,7 +8,7 @@ import (
 )
 
 type Config struct {
-	Env               string // development | production
+	Env               string // development | production (default: the safe one, so the dev login bypass needs APP_ENV=development)
 	Port              string
 	DatabaseURL       string
 	SupabaseJWTSecret string // HS256 projects
@@ -25,14 +25,17 @@ func Load() Config {
 	// Real environment variables win; then .env.local, then .env.
 	loadFile(".env.local")
 	loadFile(".env")
-	origins := get("ALLOWED_ORIGINS", "http://localhost:5173")
+	origins := strings.Split(get("ALLOWED_ORIGINS", "http://localhost:5173"), ",")
+	for i := range origins {
+		origins[i] = strings.TrimSpace(origins[i]) // "https://a.app, https://b.app" must match both
+	}
 	return Config{
-		Env:               get("APP_ENV", "development"),
+		Env:               get("APP_ENV", "production"),
 		Port:              get("PORT", "8080"),
 		DatabaseURL:       os.Getenv("DATABASE_URL"),
 		SupabaseJWTSecret: os.Getenv("SUPABASE_JWT_SECRET"),
 		SupabaseJWKSURL:   os.Getenv("SUPABASE_JWKS_URL"),
-		AllowedOrigins:    strings.Split(origins, ","),
+		AllowedOrigins:    origins,
 		AIProvider:        strings.ToLower(strings.TrimSpace(os.Getenv("AI_PROVIDER"))),
 		GeminiAPIKey:      os.Getenv("GEMINI_API_KEY"),
 		AIModel:           get("AI_MODEL", DefaultAIModel),
