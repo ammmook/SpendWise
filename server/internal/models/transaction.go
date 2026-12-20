@@ -53,8 +53,8 @@ const txSelect = `
   select t.id::text, t.category_id::text, c.key, c.name, t.kind,
          (t.amount*100)::bigint, t.title, t.occurred_on, t.created_at,
          a.id::text, a.name, a.tone
-  from transactions t join categories c on c.id = t.category_id
-  left join accounts a on a.id = t.account_id`
+  from money_transactions t join money_categories c on c.id = t.category_id
+  left join money_accounts a on a.id = t.account_id`
 
 func scanTx(r pgx.Row) (Transaction, error) {
 	var t Transaction
@@ -116,9 +116,9 @@ func (s *Store) CreateTransaction(ctx context.Context, userID string, in Transac
 	}
 	var id string
 	err = s.pool.QueryRow(ctx, `
-	  insert into transactions (user_id, category_id, kind, amount, title, occurred_on, account_id)
+	  insert into money_transactions (user_id, category_id, kind, amount, title, occurred_on, account_id)
 	  select $1, c.id, $3, $4::bigint/100.0, $5, $6, $7::uuid
-	  from categories c where c.id::text=$2 and c.kind=$3 and (c.user_id is null or c.user_id=$1)
+	  from money_categories c where c.id::text=$2 and c.kind=$3 and (c.user_id is null or c.user_id=$1)
 	  returning id::text`,
 		userID, in.CategoryID, in.Kind, int64(in.Amount), strings.TrimSpace(in.Title), in.Date, acc).Scan(&id)
 	if errors.Is(err, pgx.ErrNoRows) {
@@ -139,9 +139,9 @@ func (s *Store) UpdateTransaction(ctx context.Context, userID, id string, in Tra
 		return nil, err
 	}
 	tag, err := s.pool.Exec(ctx, `
-	  update transactions t set category_id=c.id, kind=$4, amount=$5::bigint/100.0, title=$6,
+	  update money_transactions t set category_id=c.id, kind=$4, amount=$5::bigint/100.0, title=$6,
 	         occurred_on=$7, account_id=$8::uuid
-	  from categories c
+	  from money_categories c
 	  where t.user_id=$1 and t.id::text=$2 and c.id::text=$3 and c.kind=$4 and (c.user_id is null or c.user_id=$1)`,
 		userID, id, in.CategoryID, in.Kind, int64(in.Amount), strings.TrimSpace(in.Title), in.Date, acc)
 	if err != nil {
@@ -154,7 +154,7 @@ func (s *Store) UpdateTransaction(ctx context.Context, userID, id string, in Tra
 }
 
 func (s *Store) DeleteTransaction(ctx context.Context, userID, id string) error {
-	tag, err := s.pool.Exec(ctx, `delete from transactions where user_id=$1 and id::text=$2`, userID, id)
+	tag, err := s.pool.Exec(ctx, `delete from money_transactions where user_id=$1 and id::text=$2`, userID, id)
 	if err != nil {
 		return err
 	}
@@ -170,7 +170,7 @@ func (s *Store) accountRef(ctx context.Context, userID, id string) (*string, err
 		return nil, nil
 	}
 	var found string
-	err := s.pool.QueryRow(ctx, `select id::text from accounts where user_id=$1 and id::text=$2`, userID, id).Scan(&found)
+	err := s.pool.QueryRow(ctx, `select id::text from money_accounts where user_id=$1 and id::text=$2`, userID, id).Scan(&found)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, ErrInvalid
 	}

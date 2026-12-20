@@ -40,7 +40,7 @@ func (in TransferInput) Validate() error {
 	return nil
 }
 
-const transferSelect = `select id::text, from_account::text, to_account::text, (amount*100)::bigint, note, occurred_on from transfers`
+const transferSelect = `select id::text, from_account::text, to_account::text, (amount*100)::bigint, note, occurred_on from money_transfers`
 
 func scanTransfer(r pgx.Row) (Transfer, error) {
 	var t Transfer
@@ -76,9 +76,9 @@ func (s *Store) CreateTransfer(ctx context.Context, userID string, in TransferIn
 		return nil, err
 	}
 	t, err := scanTransfer(s.pool.QueryRow(ctx, `
-	  insert into transfers (user_id, from_account, to_account, amount, note, occurred_on)
+	  insert into money_transfers (user_id, from_account, to_account, amount, note, occurred_on)
 	  select $1, f.id, d.id, $4::bigint/100.0, $5, $6
-	  from accounts f, accounts d
+	  from money_accounts f, money_accounts d
 	  where f.user_id=$1 and f.id::text=$2 and d.user_id=$1 and d.id::text=$3
 	  returning id::text, from_account::text, to_account::text, (amount*100)::bigint, note, occurred_on`,
 		userID, in.From, in.To, int64(in.Amount), strings.TrimSpace(in.Note), in.Date))
@@ -92,7 +92,7 @@ func (s *Store) CreateTransfer(ctx context.Context, userID string, in TransferIn
 }
 
 func (s *Store) DeleteTransfer(ctx context.Context, userID, id string) error {
-	tag, err := s.pool.Exec(ctx, `delete from transfers where user_id=$1 and id::text=$2`, userID, id)
+	tag, err := s.pool.Exec(ctx, `delete from money_transfers where user_id=$1 and id::text=$2`, userID, id)
 	if err != nil {
 		return err
 	}

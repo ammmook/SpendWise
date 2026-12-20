@@ -13,7 +13,7 @@ type Category struct {
 // ListCategories returns shared defaults plus the user's own categories.
 func (s *Store) ListCategories(ctx context.Context, userID string) ([]Category, error) {
 	rows, err := s.pool.Query(ctx, `
-	  select id::text, key, name, kind, sort_order from categories
+	  select id::text, key, name, kind, sort_order from money_categories
 	  where user_id is null or user_id=$1 order by kind, sort_order, name`, userID)
 	if err != nil {
 		return nil, err

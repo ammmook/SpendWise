@@ -43,10 +43,10 @@ func validOpening(m Money) bool { return m >= -MaxMoney && m <= MaxMoney }
 const accSelect = `
   select a.id::text, a.name, a.tone, (a.opening_balance*100)::bigint,
     ((a.opening_balance
-      + coalesce((select sum(case when t.kind='income' then t.amount else -t.amount end) from transactions t where t.account_id=a.id), 0)
-      + coalesce((select sum(x.amount) from transfers x where x.to_account=a.id), 0)
-      - coalesce((select sum(x.amount) from transfers x where x.from_account=a.id), 0)) * 100)::bigint
-  from accounts a`
+      + coalesce((select sum(case when t.kind='income' then t.amount else -t.amount end) from money_transactions t where t.account_id=a.id), 0)
+      + coalesce((select sum(x.amount) from money_transfers x where x.to_account=a.id), 0)
+      - coalesce((select sum(x.amount) from money_transfers x where x.from_account=a.id), 0)) * 100)::bigint
+  from money_accounts a`
 
 func scanAccount(r pgx.Row) (Account, error) {
 	var a Account
@@ -108,13 +108,13 @@ func (s *Store) seedAccounts(ctx context.Context, userID string) error {
 	}
 	defer tx.Rollback(ctx) //nolint:errcheck
 	// the flag flips exactly once, so concurrent first calls cannot seed twice
-	tag, err := tx.Exec(ctx, `update profiles set accounts_seeded=true where id=$1 and not accounts_seeded`, userID)
+	tag, err := tx.Exec(ctx, `update money_profiles set accounts_seeded=true where id=$1 and not accounts_seeded`, userID)
 	if err != nil {
 		return err
 	}
 	if tag.RowsAffected() == 1 {
 		if _, err := tx.Exec(ctx, `
-		  insert into accounts (user_id, name, tone, sort_order)
+		  insert into money_accounts (user_id, name, tone, sort_order)
 		  values ($1,'เงินสด','yellow',1), ($1,'บัญชีธนาคาร','mint',2)`, userID); err != nil {
 			return err
 		}
@@ -130,10 +130,10 @@ func (s *Store) CreateAccount(ctx context.Context, userID string, in AccountInpu
 	var id string
 	// the count check and insert are one statement; the profile row lock serialises concurrent creates
 	err := s.pool.QueryRow(ctx, `
-	  with p as (select id from profiles where id=$1 for update)
-	  insert into accounts (user_id, name, tone, sort_order, opening_balance)
-	  select p.id, $2, $3, coalesce((select max(sort_order) from accounts where user_id=$1), 0) + 1, $5::bigint/100.0 from p
-	  where (select count(*) from accounts where user_id=$1) < $4
+	  with p as (select id from money_profiles where id=$1 for update)
+	  insert into money_accounts (user_id, name, tone, sort_order, opening_balance)
+	  select p.id, $2, $3, coalesce((select max(sort_order) from money_accounts where user_id=$1), 0) + 1, $5::bigint/100.0 from p
+	  where (select count(*) from money_accounts where user_id=$1) < $4
 	  returning id::text`, userID, in.Name, in.Tone, MaxAccounts, int64(in.OpeningBalance)).Scan(&id)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, ErrInvalid // limit reached (or profile missing)
@@ -173,7 +173,7 @@ func (s *Store) UpdateAccount(ctx context.Context, userID, id string, in Account
 		open = &v
 	}
 	tag, err := s.pool.Exec(ctx, `
-	  update accounts set name=coalesce($3,name), tone=coalesce($4,tone),
+	  update money_accounts set name=coalesce($3,name), tone=coalesce($4,tone),
 	         opening_balance=case when $5::bigint is not null then $5::bigint/100.0 else opening_balance end
 	  where user_id=$1 and id::text=$2`, userID, id, in.Name, in.Tone, open)
 	if err != nil {
@@ -186,7 +186,7 @@ func (s *Store) UpdateAccount(ctx context.Context, userID, id string, in Account
 }
 
 func (s *Store) DeleteAccount(ctx context.Context, userID, id string) error {
-	tag, err := s.pool.Exec(ctx, `delete from accounts where user_id=$1 and id::text=$2`, userID, id)
+	tag, err := s.pool.Exec(ctx, `delete from money_accounts where user_id=$1 and id::text=$2`, userID, id)
 	if err != nil {
 		return err
 	}

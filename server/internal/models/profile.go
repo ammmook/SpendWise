@@ -18,7 +18,7 @@ type Profile struct {
 // EnsureProfile creates the profile row on first sight (covers users created before the trigger).
 func (s *Store) EnsureProfile(ctx context.Context, id, email string) error {
 	_, err := s.pool.Exec(ctx,
-		`insert into profiles (id, display_name) values ($1, split_part($2,'@',1)) on conflict (id) do nothing`, id, email)
+		`insert into money_profiles (id, display_name) values ($1, split_part($2,'@',1)) on conflict (id) do nothing`, id, email)
 	return err
 }
 
@@ -26,7 +26,7 @@ func (s *Store) GetProfile(ctx context.Context, id string) (*Profile, error) {
 	p := &Profile{ID: id}
 	var budget, salary *int64
 	err := s.pool.QueryRow(ctx,
-		`select display_name, (monthly_budget*100)::bigint, (salary*100)::bigint from profiles where id=$1`, id).
+		`select display_name, (monthly_budget*100)::bigint, (salary*100)::bigint from money_profiles where id=$1`, id).
 		Scan(&p.DisplayName, &budget, &salary)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, ErrNotFound
@@ -69,7 +69,7 @@ func (s *Store) UpdateProfile(ctx context.Context, id string, in ProfilePatch) (
 		budget = &v
 	}
 	_, err := s.pool.Exec(ctx, `
-	  update profiles set
+	  update money_profiles set
 	    display_name   = coalesce($2, display_name),
 	    monthly_budget = case when $4 then null when $3::bigint is not null then $3::bigint/100.0 else monthly_budget end,
 	    salary         = case when $5::bigint is not null then $5::bigint/100.0 else salary end,

@@ -86,7 +86,7 @@ func DueDates(day int, next, today time.Time) (dates []time.Time, newNext time.T
 }
 
 const ruleSelect = `select id::text, kind, category_id::text, coalesce(account_id::text,''), (amount*100)::bigint,
-  title, day_of_month, next_due, active from recurring_rules`
+  title, day_of_month, next_due, active from money_recurring_rules`
 
 func scanRule(r pgx.Row) (RecurringRule, error) {
 	var x RecurringRule
@@ -135,12 +135,12 @@ func (s *Store) CreateRule(ctx context.Context, userID string, in RecurringInput
 	var id string
 	// the count check and insert are one statement; the profile row lock serialises concurrent creates
 	err = s.pool.QueryRow(ctx, `
-	  with p as (select id from profiles where id=$1 for update)
-	  insert into recurring_rules (user_id, kind, category_id, account_id, amount, title, day_of_month, next_due, active)
+	  with p as (select id from money_profiles where id=$1 for update)
+	  insert into money_recurring_rules (user_id, kind, category_id, account_id, amount, title, day_of_month, next_due, active)
 	  select p.id, $3, c.id, $4::uuid, $5::bigint/100.0, $6, $7, $8, $9
-	  from p, categories c
+	  from p, money_categories c
 	  where c.id::text=$2 and c.kind=$3 and (c.user_id is null or c.user_id=$1)
-	    and (select count(*) from recurring_rules where user_id=$1) < $10
+	    and (select count(*) from money_recurring_rules where user_id=$1) < $10
 	  returning id::text`,
 		userID, in.CategoryID, in.Kind, acc, int64(in.Amount), strings.TrimSpace(in.Title), in.Day,
 		NextDue(in.Day, today), in.Active, MaxRules).Scan(&id)
@@ -164,10 +164,10 @@ func (s *Store) UpdateRule(ctx context.Context, userID, id string, in RecurringI
 		return nil, err
 	}
 	tag, err := s.pool.Exec(ctx, `
-	  update recurring_rules r set kind=$4, category_id=c.id, account_id=$5::uuid, amount=$6::bigint/100.0,
+	  update money_recurring_rules r set kind=$4, category_id=c.id, account_id=$5::uuid, amount=$6::bigint/100.0,
 	         title=$7, day_of_month=$8, active=$9,
 	         next_due = case when r.day_of_month <> $8 or (not r.active and $9) then $10::date else r.next_due end
-	  from categories c
+	  from money_categories c
 	  where r.user_id=$1 and r.id::text=$2 and c.id::text=$3 and c.kind=$4 and (c.user_id is null or c.user_id=$1)`,
 		userID, id, in.CategoryID, in.Kind, acc, int64(in.Amount), strings.TrimSpace(in.Title), in.Day, in.Active,
 		NextDue(in.Day, today))
@@ -181,7 +181,7 @@ func (s *Store) UpdateRule(ctx context.Context, userID, id string, in RecurringI
 }
 
 func (s *Store) DeleteRule(ctx context.Context, userID, id string) error {
-	tag, err := s.pool.Exec(ctx, `delete from recurring_rules where user_id=$1 and id::text=$2`, userID, id)
+	tag, err := s.pool.Exec(ctx, `delete from money_recurring_rules where user_id=$1 and id::text=$2`, userID, id)
 	if err != nil {
 		return err
 	}
@@ -222,7 +222,7 @@ func (s *Store) GenerateRecurring(ctx context.Context, userID string, today time
 		dates, next := DueDates(r.Day, r.NextDue, today)
 		for _, d := range dates {
 			tag, err := tx.Exec(ctx, `
-			  insert into transactions (user_id, category_id, kind, amount, title, occurred_on, account_id)
+			  insert into money_transactions (user_id, category_id, kind, amount, title, occurred_on, account_id)
 			  values ($1,$2,$3,$4::bigint/100.0,$5,$6,nullif($7,'')::uuid)`,
 				userID, r.CategoryID, r.Kind, int64(r.Amount), r.Title, d, r.AccountID)
 			if err != nil {
@@ -230,7 +230,7 @@ func (s *Store) GenerateRecurring(ctx context.Context, userID string, today time
 			}
 			created += int(tag.RowsAffected())
 		}
-		if _, err := tx.Exec(ctx, `update recurring_rules set next_due=$2 where id::text=$1`, r.ID, next); err != nil {
+		if _, err := tx.Exec(ctx, `update money_recurring_rules set next_due=$2 where id::text=$1`, r.ID, next); err != nil {
 			return 0, err
 		}
 	}
