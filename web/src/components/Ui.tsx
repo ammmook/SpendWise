@@ -59,10 +59,10 @@ export function Skeleton({ h = 20, w = '100%', r = 12 }: { h?: number; w?: numbe
   return <div className="sk" style={{ height: h, width: w, borderRadius: r }} />
 }
 
-export function Field({ label, error, help, children }: { label: string; error?: string; help?: string; children: ReactNode }) {
+export function Field({ label, id, error, help, children }: { label: string; id?: string; error?: string; help?: string; children: ReactNode }) {
   return (
     <div className="mk-field">
-      <label>{label}</label>
+      <label htmlFor={id}>{label}</label>
       {children}
       {error ? <div className="mk-help err" role="alert">{error}</div> : help ? <div className="mk-help">{help}</div> : null}
     </div>
