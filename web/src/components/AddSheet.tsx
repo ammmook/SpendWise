@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { motion } from 'motion/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useAuth } from '../lib/auth'
-import { dayShort, todayISO } from '../lib/format'
+import { addDays, amountWidth, dayShort, todayISO } from '../lib/format'
 import type { Kind, Tx } from '../lib/types'
 import { useAccounts } from '../lib/accounts'
 import type { VoiceDraft } from '../lib/voice'
@@ -33,11 +33,10 @@ export function AddSheet({ open, onClose, editing, defaultDate }: Props) {
   const [manage, setManage] = useState(false)
   const [confirmDel, setConfirmDel] = useState(false)
   const amountRef = useRef<HTMLInputElement>(null)
-  const dateRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => { // reset whenever the sheet opens
     if (!open) return
-    setTried(false); setVoice(false); setConfirmDel(false); setAccountId(editing?.account?.id ?? '')
+    setTried(false); setVoice(false); setConfirmDel(false); setManage(false); setAccountId(editing?.account?.id ?? '')
     setKind(editing?.kind ?? 'expense'); setAmount(editing ? String(editing.amount) : ''); setCatId(editing?.category.id ?? '')
     setTitle(editing?.title ?? ''); setDate(editing?.date ?? defaultDate ?? todayISO())
     const t = setTimeout(() => amountRef.current?.focus({ preventScroll: true }), 350)
@@ -76,68 +75,86 @@ export function AddSheet({ open, onClose, editing, defaultDate }: Props) {
   const submit = () => { setTried(true); if (!missing) save.mutate() }
   const switchKind = (k: Kind) => { setKind(k); setCatId('') }
 
+  const inn = kind === 'income'
+  const today = todayISO(), yesterday = addDays(today, -1)
+  const dates = [[today, 'วันนี้'], [yesterday, 'เมื่อวาน'], ...(date === today || date === yesterday ? [] : [[date, dayShort(date)]])]
+
   return (
-    <Sheet open={open} onClose={onClose} title={editing ? 'แก้ไขรายการ' : 'เพิ่มรายการ'}>
-      {confirmDel && editing ? (
+    <>
+    <Sheet kind="full" open={open} onClose={onClose} title={editing ? 'แก้ไขรายการ' : 'เพิ่มรายการ'}>
+      <form className="addp" onSubmit={(e) => { e.preventDefault(); submit() }}>
+        <header>
+          <button type="button" className="mk-iconbtn" onClick={onClose} aria-label="ปิด"><Ico n="x" size={22} /></button>
+          <h2 className="title">{editing ? 'แก้ไขรายการ' : 'เพิ่มรายการ'}</h2>
+          {!editing && <button type="button" className="mk-btn dark sm" onClick={() => setVoice(true)} aria-label="พูดเพื่อจด"><Ico n="mic" size={20} />พูด</button>}
+        </header>
+
+        <div className="addg">
+          <section className={'stage ' + (inn ? 'in' : 'out')}>
+            <Seg label="ประเภท" value={kind} onChange={switchKind} options={[['expense', 'รายจ่าย'], ['income', 'รายรับ']]} />
+            <Mukky pose={!(n > 0) ? 'face-sleep' : inn ? 'face-joy' : n >= 1000 ? 'face-wow' : 'face-smile'} move pet size={260} beat={amount.length + (inn ? 1 : 0)} />
+            <label className={'mk-amount' + (amount.length > 9 ? ' xlong' : amount.length > 7 ? ' long' : '')}>
+              <span>{inn ? '+' : '-'}฿</span>
+              <input ref={amountRef} inputMode="decimal" autoComplete="off" placeholder="0" value={amount} aria-label="จำนวนเงิน" style={{ width: amountWidth(amount) }}
+                onChange={(e) => /^\d{0,9}(\.\d{0,2})?$/.test(e.target.value) && setAmount(e.target.value)} />
+            </label>
+            <div className="dates">
+              {dates.map(([d, label]) => <button type="button" key={d} className={'mk-chip' + (d === date ? ' on' : '')} aria-pressed={d === date} onClick={() => setDate(d)}>{label}</button>)}
+              <label className="mk-chip date-chip">
+                <Ico n="day" size={18} />เลือกวัน
+                {/* real input stretched over the chip: a native tap opens the picker on iOS/Android (showPicker() isn't reliable there) */}
+                <input type="date" className="date-over" value={date} aria-label="วันที่" onChange={(e) => e.target.value && setDate(e.target.value)} />
+              </label>
+            </div>
+          </section>
+
+          <div className="add-right">
+            <AccountPicker accounts={accounts} value={accountId} onChange={(id) => setAccountId((cur) => (cur === id ? '' : id))} kind={kind} onManage={() => setManage(true)} />
+
+            <Field label="หมวดหมู่" error={tried && !catId && n > 0 ? 'เลือกหมวดหมู่ก่อนนะ' : undefined}>
+              <div className="mk-cats">
+                {shown.map((c, i) => (
+                  <motion.button type="button" key={c.id} className={'mk-cat' + (catId === c.id ? ' on' : '')} onClick={() => { setCatId(c.id); navigator.vibrate?.(6) }}
+                    aria-pressed={catId === c.id} initial={{ opacity: 0, scale: 0.85 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: i * 0.025, type: 'spring', stiffness: 400, damping: 26 }}
+                    whileTap={{ scale: 0.92 }}>
+                    <motion.span animate={catId === c.id ? { scale: [1, 1.18, 1], rotate: [0, -6, 0] } : {}} transition={{ duration: 0.35 }}><CatIcon k={c.key} size={92} /></motion.span>
+                    {c.name}
+                  </motion.button>
+                ))}
+              </div>
+            </Field>
+
+            <Field label="ชื่อรายการ">
+              <div className="mk-input"><input value={title} maxLength={80} aria-label="ชื่อรายการ" placeholder={kind === 'expense' ? 'เช่น ข้าวมันไก่' : 'เช่น พี่เมย์เลี้ยงน้ำ'} onChange={(e) => setTitle(e.target.value)} /></div>
+            </Field>
+
+            <div className="add-acts">
+              <button className="mk-btn wide" type="submit" disabled={!!missing || save.isPending}>{save.isPending ? 'กำลังบันทึก…' : 'บันทึกเลย'}</button>
+              <p className="muted" aria-live="polite">{missing}</p>
+              {editing && <button className="mk-btn stop wide" type="button" onClick={() => setConfirmDel(true)}>ลบรายการนี้</button>}
+            </div>
+          </div>
+        </div>
+      </form>
+    </Sheet>
+
+    <Sheet open={open && confirmDel && !!editing} onClose={() => setConfirmDel(false)} title="ยืนยันลบรายการ">
+      {editing && (
         <div className="sheet-body confirm" role="alertdialog" aria-label="ยืนยันลบรายการ">
           <Mukky pose="face-worry" move size={132} />
           <h2 className="title" style={{ margin: 0 }}>ลบรายการนี้ใช่ไหม?</h2>
-          <p className="muted" style={{ margin: 0, lineHeight: 1.55 }}>“{editing.title || editing.category.name}” {editing.kind === 'income' ? 'รายรับ' : 'รายจ่าย'} ฿{editing.amount.toLocaleString('en-US', { minimumFractionDigits: 2 })} · ยอดคงเหลือจะคำนวณใหม่</p>
+          <p className="muted" style={{ margin: 0 }}>“{editing.title || editing.category.name}” {editing.kind === 'income' ? 'รายรับ' : 'รายจ่าย'} ฿{editing.amount.toLocaleString('en-US', { minimumFractionDigits: 2 })} · ยอดคงเหลือจะคำนวณใหม่</p>
           <div className="ask-btns">
             <button type="button" className="mk-btn soft" autoFocus onClick={() => setConfirmDel(false)}>ยกเลิก</button>
             <button type="button" className="mk-btn danger" onClick={() => del.mutate()} disabled={del.isPending}>{del.isPending ? 'กำลังลบ…' : 'ลบ'}</button>
           </div>
         </div>
-      ) : voice ? <VoiceEntry categories={cats.data ?? []} accounts={accounts} onApply={applyVoice} onCancel={() => setVoice(false)} /> : (
-      <form className="sheet-body add" onSubmit={(e) => { e.preventDefault(); submit() }}>
-        <h2 className="title" style={{ margin: 0 }}>{editing ? 'แก้ไขรายการ' : 'เพิ่มรายการ'}</h2>
-
-        <div className="add-top">
-          <Seg label="ประเภท" value={kind} onChange={switchKind} options={[['expense', 'รายจ่าย'], ['income', 'รายรับ']]} />
-          {!editing && <button type="button" className="mk-iconbtn mic" onClick={() => setVoice(true)} aria-label="พูดเพื่อจด"><Ico n="mic" size={22} /></button>}
-        </div>
-
-        <label className="mk-amount" onClick={() => amountRef.current?.focus()}>
-          <span>฿</span>
-          <input ref={amountRef} inputMode="decimal" placeholder="0" value={amount} aria-label="จำนวนเงิน" style={{ color: n > 0 ? 'var(--ink)' : 'var(--ink-2)' }}
-            onChange={(e) => /^\d{0,9}(\.\d{0,2})?$/.test(e.target.value) && setAmount(e.target.value)} />
-        </label>
-
-        <div className="add-meta">
-          <label className="mk-chip txt date-chip">
-            <Ico n="day" size={18} />{date === todayISO() ? 'วันนี้' : dayShort(date)}
-            {/* real input stretched over the chip: a native tap opens the picker on iOS/Android (showPicker() isn't reliable there) */}
-            <input ref={dateRef} type="date" className="date-over" value={date} aria-label="วันที่" onChange={(e) => e.target.value && setDate(e.target.value)} />
-          </label>
-        </div>
-
-        <AccountPicker accounts={accounts} value={accountId} onChange={(id) => setAccountId((cur) => (cur === id ? '' : id))} kind={kind} onManage={() => setManage(true)} />
-
-        <Field label="หมวดหมู่" error={tried && !catId && n > 0 ? 'เลือกหมวดหมู่ก่อนนะ' : undefined}>
-          <div className="mk-cats">
-            {shown.map((c, i) => (
-              <motion.button type="button" key={c.id} className={'mk-cat' + (catId === c.id ? ' on' : '')} onClick={() => { setCatId(c.id); navigator.vibrate?.(6) }}
-                aria-pressed={catId === c.id} initial={{ opacity: 0, scale: 0.85 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: i * 0.025, type: 'spring', stiffness: 400, damping: 26 }}
-                whileTap={{ scale: 0.92 }}>
-                <motion.span animate={catId === c.id ? { scale: [1, 1.18, 1], rotate: [0, -6, 0] } : {}} transition={{ duration: 0.35 }}><CatIcon k={c.key} size={76} /></motion.span>
-                {c.name}
-              </motion.button>
-            ))}
-          </div>
-        </Field>
-
-        <Field label="ชื่อรายการ">
-          <div className="mk-input"><Ico n="pen" size={20} /><input value={title} maxLength={80} placeholder={kind === 'expense' ? 'เช่น ข้าวมันไก่' : 'เช่น พี่เมย์เลี้ยงน้ำ'} onChange={(e) => setTitle(e.target.value)} /></div>
-        </Field>
-
-        <div className="add-foot">
-          <p className="mk-help" aria-live="polite">{tried && missing ? <span className="err-text">{missing}</span> : missing ? missing : ' '}</p>
-          <button className="mk-btn wide" type="submit" disabled={!!missing || save.isPending}>{save.isPending ? 'กำลังบันทึก…' : 'บันทึกเลย'}</button>
-          {editing && <button className="mk-btn ghost wide" type="button" onClick={() => setConfirmDel(true)} style={{ marginTop: 8, color: 'var(--out)' }}>ลบรายการนี้</button>}
-        </div>
-      </form>
       )}
-      <AccountsSheet open={manage} onClose={() => setManage(false)} />
     </Sheet>
+    <Sheet kind="wide" open={open && voice} onClose={() => setVoice(false)} title="พูดเพื่อจด">
+      <VoiceEntry categories={cats.data ?? []} accounts={accounts} onApply={applyVoice} onCancel={() => setVoice(false)} />
+    </Sheet>
+    <AccountsSheet open={open && manage} onClose={() => setManage(false)} />
+    </>
   )
 }

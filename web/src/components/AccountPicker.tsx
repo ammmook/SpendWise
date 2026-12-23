@@ -17,10 +17,10 @@ export function AccountPicker({ accounts, value, onChange, kind, onManage }: Pro
         {accounts.map((a) => (
           <motion.button type="button" key={a.id} role="radio" aria-checked={value === a.id} className={'acc-chip' + (value === a.id ? ' on' : '')}
             onClick={() => { onChange(a.id); navigator.vibrate?.(6) }} whileTap={{ scale: 0.94 }}>
-            <PassbookIcon tone={a.tone} size={24} />{a.name}
+            <PassbookIcon tone={a.tone} size={34} />{a.name}
           </motion.button>
         ))}
-        {onManage && <button type="button" className="acc-chip add" onClick={onManage} aria-label="จัดการบัญชี"><Ico n="pen" size={16} />จัดการ</button>}
+        {onManage && <button type="button" className="acc-chip add" onClick={onManage} aria-label="จัดการบัญชี">จัดการ</button>}
       </div>
       )}
     </Field>

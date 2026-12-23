@@ -30,3 +30,5 @@ export const weekdayShort = (iso: string) => WEEKDAYS[parseISO(iso).getUTCDay()]
 export const dayNum = (iso: string) => parseISO(iso).getUTCDate()
 export const daysInMonth = (month: string) => { const [y, m] = month.split('-').map(Number); return new Date(Date.UTC(y, m, 0)).getUTCDate() }
 export const MONTH_NAMES = MONTHS
+/** Width of a big amount input, so the number stays centred with its ฿ sign as it grows. */
+export const amountWidth = (v: string) => `${(Math.max(1, v.length) * 0.68 + 0.1).toFixed(2)}em`

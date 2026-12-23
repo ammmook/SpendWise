@@ -55,8 +55,9 @@ export function Shell() {
   ))
 
   return (
-    <div className="app">
-      <aside className="side" aria-label="เมนูหลัก">
+    <div className={'app' + (sheet.open ? ' adding' : '')}>
+      {/* the add page leaves this menu in view, so a link in it also closes that page */}
+      <aside className="side" aria-label="เมนูหลัก" onClick={(e) => { if ((e.target as Element).closest('a')) close() }}>
         <Link to="/day" className="side-logo" aria-label="Mukky Money หน้ารายวัน"><Mukky pose="face-smile" size={48} /><span>Mukky Money</span></Link>
         <button className="mk-btn wide side-add" onClick={() => ctx.openAdd()} aria-label="เพิ่มรายการ"><Ico n="plus" size={26} /><span>เพิ่มรายการ</span></button>
         <nav className="side-nav">{nav('dnav')}</nav>
@@ -64,7 +65,7 @@ export function Shell() {
         <Link to="/summary" className="side-bal">คงเหลือเดือนนี้<b>{sum.data ? <Money value={sum.data.balance} /> : baht(0)}</b></Link>
       </aside>
 
-      <main className="main">
+      <main className="main" inert={sheet.open}>
         <motion.div key={loc.pathname.split('/')[1]} className="route"
           initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}>
           <ShellContext.Provider value={ctx}>{outlet}</ShellContext.Provider>
