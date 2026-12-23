@@ -1,52 +1,33 @@
 import { motion } from 'motion/react'
-import { useState } from 'react'
 import { categoryArt } from '../lib/categoryArt'
-import { baht, dayNum } from '../lib/format'
+import { baht } from '../lib/format'
 import type { MonthSummary } from '../lib/types'
-import { Money } from './Ui'
+import { CatIcon } from './Ui'
 
-export function Donut({ s }: { s: MonthSummary }) {
-  const R = 80, C = 2 * Math.PI * R, GAP = 4
-  let acc = 0
-  return (
-    <div className="mk-donut-wrap" role="img" aria-label={`รายจ่ายรวม ${baht(s.expense)} แยก ${s.byCategory.length} หมวด`}>
-      <svg width="200" height="200" viewBox="0 0 200 200" style={{ transform: 'rotate(-90deg)' }}>
-        <circle cx="100" cy="100" r={R} fill="none" stroke="var(--shell)" strokeWidth="20" />
-        {s.byCategory.map((c, i) => {
-          const len = Math.max((c.total / (s.expense || 1)) * C - GAP, 1), off = acc
-          acc += (c.total / (s.expense || 1)) * C
-          return (
-            <motion.circle key={c.category.id} cx="100" cy="100" r={R} fill="none" stroke={categoryArt(c.category.key).bar} strokeWidth="20"
-              strokeDasharray={`${len} ${C}`} strokeDashoffset={-off}
-              initial={{ strokeDasharray: `0 ${C}`, opacity: 0 }} animate={{ strokeDasharray: `${len} ${C}`, opacity: 1 }}
-              transition={{ delay: 0.08 * i, duration: 0.7, ease: [0.22, 1, 0.36, 1] }} />
-          )
-        })}
-      </svg>
-      <div className="mk-donut-c"><small>รายจ่ายรวม</small><b><Money value={s.expense} /></b></div>
-    </div>
-  )
-}
+const grow = { duration: 0.7, ease: [0.22, 1, 0.36, 1] } as const
 
-export function DailyBars({ s }: { s: MonthSummary }) {
-  const days = s.daily.slice(0, Math.max(s.daysElapsed, 1))
-  const shown = days.slice(-7)
-  const max = Math.max(...shown.map((d) => d.expense), 1)
-  const topIdx = shown.reduce((m, d, i) => (d.expense > shown[m].expense ? i : m), 0)
-  const [active, setActive] = useState<number | null>(null)
+/** The month's spending as one coloured strip, then a row per category. The bars in the rows are measured against the biggest category. */
+export function CategoryMix({ s }: { s: MonthSummary }) {
+  const top = Math.max(...s.byCategory.map((c) => c.total), 1)
   return (
-    <div>
-      <div className="mk-bars" role="img" aria-label="รายจ่ายรายวัน 7 วันล่าสุด">
-        {shown.map((d, i) => (
-          <button key={d.date} className={'mk-bar' + (i === (active ?? topIdx) ? ' hi' : '')} onClick={() => setActive(i)}
-            aria-label={`วันที่ ${dayNum(d.date)} ใช้ ${baht(d.expense)}`}>
-            {i === (active ?? topIdx) && <b>{baht(d.expense)}</b>}
-            <motion.i initial={{ height: 6 }} animate={{ height: `${Math.max((d.expense / max) * 100, 5)}%` }}
-              transition={{ delay: 0.05 * i, type: 'spring', stiffness: 160, damping: 18 }} />
-          </button>
+    <>
+      <motion.div className="mix" role="img" aria-label={`รายจ่ายรวม ${baht(s.expense)} แยก ${s.byCategory.length} หมวด`}
+        initial={{ clipPath: 'inset(0 100% 0 0)' }} animate={{ clipPath: 'inset(0 0% 0 0)' }} transition={grow}>
+        {s.byCategory.map((c) => <i key={c.category.id} style={{ flexGrow: c.total, background: categoryArt(c.category.key).bar }} />)}
+      </motion.div>
+      <div>
+        {s.byCategory.map((c, i) => (
+          <div key={c.category.id} className="mk-leg-row">
+            <CatIcon k={c.category.key} size={52} tile />
+            <span className="mk-leg-n">{c.category.name}</span>
+            <span className="mk-leg-v">{baht(c.total)}</span>
+            <div className="mk-leg-bar" style={{ background: categoryArt(c.category.key).tint }}>
+              <motion.i style={{ background: categoryArt(c.category.key).bar }} initial={{ width: 0 }} animate={{ width: `${Math.max((c.total / top) * 100, 1.5)}%` }} transition={{ ...grow, delay: i * 0.04 }} />
+            </div>
+            <small>{c.percent}%</small>
+          </div>
         ))}
       </div>
-      <div className="mk-bar-x">{shown.map((d) => <span key={d.date}>{dayNum(d.date)}</span>)}</div>
-    </div>
+    </>
   )
 }

@@ -1,20 +1,19 @@
 import { useQuery } from '@tanstack/react-query'
 import { motion } from 'motion/react'
-import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { Donut } from '../components/Charts'
+import { CategoryMix } from '../components/Charts'
 import { MonthCalendar } from '../components/MonthCalendar'
 import { MonthCompare } from '../components/MonthCompare'
-import { MonthPicker } from '../components/MonthPicker'
+import { MonthStep } from '../components/MonthPicker'
+import { MukkyCheer } from '../components/MukkyCheer'
 import { useShell } from '../components/Shell'
-import { CatIcon, Illustration, Ico, Money, Ring, Skeleton } from '../components/Ui'
-import { categoryArt } from '../lib/categoryArt'
+import { Illustration, Money, Skeleton } from '../components/Ui'
 import { useAuth } from '../lib/auth'
-import { addMonths, baht, monthLabel, todayISO } from '../lib/format'
+import { addMonths, baht, todayISO } from '../lib/format'
 
 const STATS = [
-  { k: 'income', label: 'รายรับสุทธิ', cls: 'mint', icon: 'plus', sign: 'income' },
-  { k: 'expense', label: 'รายจ่าย', cls: 'pink', icon: 'list', sign: 'expense' },
+  { k: 'income', label: 'รายรับสุทธิ', cls: 'mint', sign: 'income' },
+  { k: 'expense', label: 'รายจ่าย', cls: 'pink', sign: 'expense' },
 ] as const
 
 export function useMonthParam() {
@@ -27,15 +26,15 @@ export default function SummaryPage() {
   const { api } = useAuth()
   const { openAdd } = useShell()
   const [month, setMonth] = useMonthParam()
-  const [picker, setPicker] = useState(false)
   const q = useQuery({ queryKey: ['summary', month], queryFn: () => api.summary(month), placeholderData: (d) => d })
   const s = q.data
+  const lines = s ? [...(s.balance > 0 ? [`เหลือตั้ง ${baht(s.balance)}!`] : []), 'จั๊กจี้นะ!', ...(s.savings > 0 ? [`ออมแล้ว ${baht(s.savings)} เย้!`] : [])] : []
 
   return (
     <div className="page">
       <header className="mk-head">
         <div><small className="muted">ภาพรวมการเงิน</small><h1 className="title" style={{ margin: 0 }}>สรุปเดือน</h1></div>
-        <button className="mk-month" onClick={() => setPicker(true)} aria-label={`เลือกเดือน ${monthLabel(month)}`}>{monthLabel(month)}<Ico n="down" size={18} /></button>
+        <MonthStep month={month} onPick={setMonth} />
       </header>
 
       {!s && <div className="stack"><Skeleton h={150} r={32} /><Skeleton h={90} r={24} /><Skeleton h={260} r={32} /></div>}
@@ -43,54 +42,49 @@ export default function SummaryPage() {
       {s?.empty && (
         <motion.div className="mk-state" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }}>
           <Illustration /><h2>เดือนนี้ยังว่างอยู่เลย</h2><p>ยังไม่มีรายการในเดือนนี้ เริ่มจดรายการแรกกันเลย</p>
-          <div className="acts"><button className="mk-btn wide" onClick={() => openAdd()}>เพิ่มรายการแรก</button>
-            <button className="mk-btn ghost wide" onClick={() => setMonth(addMonths(month, -1))}>ย้อนไปเดือนที่แล้ว</button></div>
+          <div className="acts"><button className="mk-btn dark" onClick={() => openAdd()}>เพิ่มรายการแรก</button>
+            <button className="mk-btn soft" onClick={() => setMonth(addMonths(month, -1))}>ย้อนไปเดือนที่แล้ว</button></div>
         </motion.div>
       )}
 
       {s && !s.empty && (
-        <div className="sum-grid">
-          <motion.section className="mk-hero2 row" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} aria-label="คงเหลือ">
-            <div className="t" style={{ flex: 1 }}>
+        <>
+          <div className="sum-top">
+            <motion.section className="mk-hero2 sum" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} aria-label="คงเหลือ">
+              <MukkyCheer on={month} pose="save" lines={lines} />
               <div className="mk-eyebrow">คงเหลือเดือนนี้</div>
-              <div className="mk-big"><Money value={s.balance} /></div>
-            </div>
-            <div className="mk-ring white t" role="progressbar" aria-valuenow={s.spentPercent} aria-valuemin={0} aria-valuemax={100} aria-label="สัดส่วนที่ใช้ไป">
-              <Ring pct={Math.min(s.spentPercent, 100)} size={88} r={37} sw={8} col="var(--ink)" track="rgba(51,9,31,.14)" />
-              <div>{s.spentPercent}%<small>ใช้แล้ว</small></div>
-            </div>
-          </motion.section>
-
-          <div className="mk-grid2 stats">
-            {STATS.map((x, i) => (
-              <motion.div key={x.k} className={'mk-stat ' + x.cls} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.06 * (i + 1) }}>
-                <div className="mk-stat-top"><Ico n={x.icon} size={18} />{x.label}</div>
-                <div className="mk-stat-num"><Money value={s[x.k]} signedKind={x.sign} /></div>
-              </motion.div>
-            ))}
-          </div>
-
-          <MonthCalendar s={s} />
-
-          <MonthCompare month={month} />
-
-          <section className="mk-card2 mk-card donut-card" aria-label="รายจ่ายแยกหมวด">
-            <div className="mk-sec-h"><h2>แยกตามหมวด</h2><span className="muted">{s.byCategory.length} หมวด</span></div>
-            <Donut s={s} />
-            <div className="mk-leg">
-              {s.byCategory.map((c, i) => (
-                <motion.div key={c.category.id} className="mk-leg-row" initial={{ opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.25 + i * 0.04 }}>
-                  <CatIcon k={c.category.key} size={52} tile />
-                  <div><div className="mk-leg-n">{c.category.name}</div>
-                    <div className="mk-leg-bar" style={{ background: categoryArt(c.category.key).tint }}><motion.i style={{ background: categoryArt(c.category.key).bar }} initial={{ width: 0 }} animate={{ width: `${c.percent}%` }} transition={{ delay: 0.3 + i * 0.04, duration: 0.7 }} /></div></div>
-                  <div className="mk-leg-v">{baht(c.total)}<small>{c.percent}%</small></div>
+              <div className={'mk-big' + (Math.abs(s.balance) >= 1e6 ? ' long' : '')}><Money value={s.balance} /></div>
+              <div className="hero-end">
+                <div className="hero-bar" role="progressbar" aria-valuenow={s.spentPercent} aria-valuemin={0} aria-valuemax={100} aria-label="สัดส่วนที่ใช้ไป">
+                  <motion.i initial={{ width: 0 }} animate={{ width: `${Math.min(s.spentPercent, 100)}%` }} transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }} />
+                </div>
+                <div className="f"><span>ใช้แล้ว {s.spentPercent}%</span><span>จากรายรับ {baht(s.income)}</span></div>
+              </div>
+            </motion.section>
+            <div className="stats">
+              {STATS.map((x, i) => (
+                <motion.div key={x.k} className={'mk-stat ' + x.cls} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.06 * (i + 1) }}>
+                  <div className="mk-stat-top">{x.label}</div>
+                  <div className="mk-stat-num"><Money value={s[x.k]} signedKind={x.sign} /></div>
                 </motion.div>
               ))}
             </div>
-          </section>
-        </div>
+          </div>
+
+          <div className="sum-two">
+            <div className="sum-left">
+              <MonthCalendar s={s} />
+              <MonthCompare month={month} />
+            </div>
+            {s.byCategory.length > 0 && (
+              <section className="sum-sec cats" aria-label="รายจ่ายแยกหมวด">
+                <div className="mk-sec-h"><h2>แยกตามหมวด</h2><span className="muted">{s.byCategory.length} หมวด</span></div>
+                <CategoryMix s={s} />
+              </section>
+            )}
+          </div>
+        </>
       )}
-      <MonthPicker open={picker} month={month} onPick={setMonth} onClose={() => setPicker(false)} />
     </div>
   )
 }
