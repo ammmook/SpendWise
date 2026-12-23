@@ -24,22 +24,16 @@ export function PassbookArt({ size = 160, empty = false }: { size?: number; empt
       {/* coin / question mark */}
       <circle cx="152" cy="48" r="17" fill="#ffd23f" stroke="#14231c" strokeWidth="3" />
       {empty
-        ? <text x="152" y="55" textAnchor="middle" fontSize="20" fontWeight="700" fill="#14231c" fontFamily="Prompt, sans-serif">?</text>
-        : <text x="152" y="55" textAnchor="middle" fontSize="19" fontWeight="700" fill="#14231c" fontFamily="Prompt, sans-serif">฿</text>}
+        ? <text x="152" y="55" textAnchor="middle" fontSize="20" fontWeight="700" fill="#14231c" fontFamily="Kodchasan, sans-serif">?</text>
+        : <text x="152" y="55" textAnchor="middle" fontSize="19" fontWeight="700" fill="#14231c" fontFamily="Kodchasan, sans-serif">฿</text>}
       <path d="M30 70l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#2ec4a0" stroke="#14231c" strokeWidth="2" strokeLinejoin="round" />
     </svg>
   )
 }
 
-/** Small passbook icon tinted by the account's colour (replaces the plain colour dot). */
+const books = import.meta.glob<string>('../assets/passbooks/*.webp', { eager: true, query: '?url', import: 'default' })
+
+/** 3D passbook in the account's colour. */
 export function PassbookIcon({ tone, size = 24 }: { tone: string; size?: number }) {
-  return (
-    <svg className="mk-ui pb-ico" viewBox="0 0 24 24" width={size} height={size} aria-hidden="true">
-      <rect x="4.5" y="2.5" width="16" height="19" rx="3" fill={`var(--${tone})`} stroke="#14231c" strokeWidth="1.8" />
-      <path d="M4.5 5.5a3 3 0 013-3h2v19h-2a3 3 0 01-3-3z" fill="#14231c" />
-      <rect x="12" y="6" width="6" height="3.2" rx="1" fill="#fff" stroke="#14231c" strokeWidth="1.2" />
-      <circle cx="13.2" cy="13.6" r=".9" fill="#14231c" /><circle cx="17" cy="13.6" r=".9" fill="#14231c" />
-      <path d="M13.2 16.4q2 1.8 3.8 0" fill="none" stroke="#14231c" strokeWidth="1.3" strokeLinecap="round" />
-    </svg>
-  )
+  return <img className="pb-ico" src={books[`../assets/passbooks/${tone}.webp`]} width={size} height={size} alt="" draggable={false} />
 }

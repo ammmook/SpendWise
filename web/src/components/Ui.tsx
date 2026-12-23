@@ -1,13 +1,13 @@
 import { animate, useMotionValue, useReducedMotion, useTransform, motion } from 'motion/react'
 import { useEffect, type ReactNode } from 'react'
-import emptyArt from '../assets/empty.svg'
-import { CATEGORY_ART } from '../lib/categoryArt'
+import { categoryArt } from '../lib/categoryArt'
 import { baht } from '../lib/format'
+import { Mukky } from './Mukky'
 
 const P: Record<string, string> = {
-  day: 'M7 3v3M17 3v3M4 9h16M5 5h14a1 1 0 011 1v13a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1zM8 14h.01M12 14h.01M16 14h.01',
+  day: 'M6 5h12a2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V7a2 2 0 012-2zM4 10h16M9 3v4M15 3v4',
   list: 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01',
-  chart: 'M4 20V10M10 20V4M16 20v-7M22 20H2',
+  chart: 'M12 3a9 9 0 109 9h-9zM15.5 3.6a9 9 0 014.9 4.9h-4.9z',
   user: 'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 3.6-6 8-6s8 2 8 6',
   plus: 'M12 5v14M5 12h14',
   down: 'M6 9l6 6 6-6', right: 'M9 6l6 6-6 6', left: 'M15 6l-6 6 6 6',
@@ -32,16 +32,14 @@ const P: Record<string, string> = {
 export function Ico({ n, size = 22, className }: { n: keyof typeof P | string; size?: number; className?: string }) {
   return (
     <svg className={'mk-ui ' + (className ?? '')} viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor"
-      strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={P[n]} /></svg>
+      strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={P[n]} /></svg>
   )
 }
 
-export function CatIcon({ k, size = 44, title }: { k: string; size?: number; title?: string }) {
-  const art = CATEGORY_ART[k] ?? CATEGORY_ART.other
-  return (
-    <svg className="mk-ic" viewBox="0 0 64 64" width={size} height={size} role="img" aria-label={title ?? art.name}
-      dangerouslySetInnerHTML={{ __html: art.inner }} />
-  )
+/** 3D category picture. `tile` puts it on the category's pale colour, as in list rows. */
+export function CatIcon({ k, size = 44, title, tile }: { k: string; size?: number; title?: string; tile?: boolean }) {
+  const art = categoryArt(k)
+  return <img className={'mk-ic' + (tile ? ' tile' : '')} src={art.src} width={size} height={size} alt={title ?? art.name} draggable={false} style={tile ? { background: art.tint } : undefined} />
 }
 
 /** Number that counts up/down to its new value. */
@@ -66,23 +64,25 @@ export function Field({ label, error, help, children }: { label: string; error?:
     <div className="mk-field">
       <label>{label}</label>
       {children}
-      {error ? <div className="mk-help err" role="alert"><Ico n="alert" size={16} />{error}</div> : help ? <div className="mk-help">{help}</div> : null}
+      {error ? <div className="mk-help err" role="alert">{error}</div> : help ? <div className="mk-help">{help}</div> : null}
     </div>
   )
 }
 
 export function Illustration() {
-  return <img className="mk-illus" src={emptyArt} width={200} height={200} alt="" />
+  return <Mukky pose="sleep" move size={280} className="mk-illus" />
 }
 
-/** Segmented control. The pill slides with a plain CSS transform (no layout projection), so it stays smooth on phones. */
+const MONEY_SIDE: Record<string, string> = { expense: ' out', income: ' in' }
+
+/** Segmented control: the chosen side is ink, except expense (red) and income (green). The pill slides with a plain CSS transform (no layout projection), so it stays smooth on phones. */
 export function Seg<T extends string>({ options, value, onChange, label }: { options: readonly (readonly [T, string])[]; value: T; onChange: (v: T) => void; label?: string }) {
   const i = Math.max(0, options.findIndex(([v]) => v === value))
   return (
     <div className="mk-seg" role="tablist" aria-label={label} style={{ ['--n' as string]: options.length, ['--i' as string]: i }}>
-      <span className="seg-pill" aria-hidden="true" />
+      <span className={'seg-pill' + (MONEY_SIDE[value] ?? '')} aria-hidden="true" />
       {options.map(([v, l]) => (
-        <button type="button" key={v} role="tab" aria-selected={v === value} className={v === value ? 'on' : ''} onClick={() => onChange(v)}>{l}</button>
+        <button type="button" key={v} role="tab" aria-selected={v === value} className={(v === value ? 'on' : '') + (MONEY_SIDE[v] ?? '')} onClick={() => onChange(v)}>{l}</button>
       ))}
     </div>
   )

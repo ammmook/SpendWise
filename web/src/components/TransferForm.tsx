@@ -45,7 +45,7 @@ export function TransferForm({ accounts, balances, onSave, onCancel }: {
       <Pick label="ไปบัญชี" accounts={accounts} value={to} onChange={pickTo} />
       <label className="mk-amount" onClick={(e) => e.currentTarget.querySelector('input')?.focus()}>
         <span>฿</span>
-        <input inputMode="decimal" placeholder="0" value={amount} aria-label="จำนวนเงินที่โอน" style={{ color: n > 0 ? 'var(--ink)' : 'var(--lilac)' }}
+        <input inputMode="decimal" placeholder="0" value={amount} aria-label="จำนวนเงินที่โอน" style={{ color: n > 0 ? 'var(--ink)' : 'var(--ink-2)' }}
           onChange={(e) => /^\d{0,9}(\.\d{0,2})?$/.test(e.target.value) && setAmount(e.target.value)} />
       </label>
       {short && <p className="mk-help err-text" role="status">บัญชีต้นทางมีแค่ {baht(Math.max(balances[from] ?? 0, 0))} โอนได้ แต่ยอดจะติดลบ</p>}

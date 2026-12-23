@@ -64,15 +64,15 @@ export default function MePage() {
 
       <div className="me-groups">
         <div className="mk-menu">
-          <Row icon="wallet" bg="var(--yellow-tint)" label="บัญชีของฉัน" value={`${accounts.length} บัญชี`} onClick={() => setAccOpen(true)} />
-          <Row icon="day" bg="var(--lilac-tint)" label="รายการประจำ" value={`${rules.length} รายการ`} onClick={() => setRcOpen(true)} />
-          <Row icon="tag" bg="var(--pink-tint)" label="หมวดหมู่" value={`${cats.data?.length ?? 12} หมวด`} onClick={() => toast({ tone: 'info', text: 'หมวดหมู่เริ่มต้น 12 หมวด แก้ไขเองได้เร็วๆ นี้' })} />
-          <Row icon="download" bg="var(--mint-tint)" label="ส่งออก Excel" value={exp.isPending ? 'กำลังสร้าง…' : isDemo ? 'CSV เดือนนี้' : 'เดือนนี้'} onClick={() => exp.mutate()} />
+          <Row icon="wallet" label="บัญชีของฉัน" value={`${accounts.length} บัญชี`} onClick={() => setAccOpen(true)} />
+          <Row icon="day" label="รายการประจำ" value={`${rules.length} รายการ`} onClick={() => setRcOpen(true)} />
+          <Row icon="tag" label="หมวดหมู่" value={`${cats.data?.length ?? 12} หมวด`} onClick={() => toast({ tone: 'info', text: 'หมวดหมู่เริ่มต้น 12 หมวด แก้ไขเองได้เร็วๆ นี้' })} />
+          <Row icon="download" label="ส่งออก Excel" value={exp.isPending ? 'กำลังสร้าง…' : isDemo ? 'CSV เดือนนี้' : 'เดือนนี้'} onClick={() => exp.mutate()} />
         </div>
         <div className="mk-menu">
-          <Row icon="user" bg="var(--violet-tint)" label="ข้อมูลส่วนตัว" onClick={() => open('name', p?.displayName)} />
-          <Row icon="lock" bg="var(--lilac-tint)" label="เปลี่ยนรหัสผ่าน" onClick={() => { setCurPw(''); open('password') }} />
-          <button className="mk-row out" onClick={() => open('logout')}><span className="ico" style={{ background: 'var(--coral-tint)' }}><Ico n="logout" size={20} /></span>ออกจากระบบ</button>
+          <Row icon="user" label="ข้อมูลส่วนตัว" onClick={() => open('name', p?.displayName)} />
+          <Row icon="lock" label="เปลี่ยนรหัสผ่าน" onClick={() => { setCurPw(''); open('password') }} />
+          <button className="mk-row out" onClick={() => open('logout')}><span className="ico"><Ico n="logout" size={20} /></span>ออกจากระบบ</button>
         </div>
       </div>
 
@@ -105,9 +105,9 @@ export default function MePage() {
   )
 }
 
-function Row({ icon, bg, label, value, onClick }: { icon: string; bg: string; label: string; value?: string; onClick: () => void }) {
+function Row({ icon, label, value, onClick }: { icon: string; label: string; value?: string; onClick: () => void }) {
   return (
-    <button className="mk-row" onClick={onClick}><span className="ico" style={{ background: bg }}><Ico n={icon} size={20} /></span>{label}
+    <button className="mk-row" onClick={onClick}><span className="ico"><Ico n={icon} size={20} /></span>{label}
       <span className="val">{value}<Ico n="right" size={18} /></span></button>
   )
 }

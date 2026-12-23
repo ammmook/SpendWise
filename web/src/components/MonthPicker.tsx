@@ -9,6 +9,7 @@ export function MonthPicker({ open, month, onPick, onClose }: { open: boolean; m
   return (
     <Sheet open={open} onClose={onClose} title="เลือกเดือน">
       <div className="sheet-body">
+        <h2 className="title">เลือกเดือน</h2>
         <div className="mp-year">
           <button className="mk-iconbtn" onClick={() => setYear(year - 1)} aria-label="ปีก่อนหน้า"><Ico n="left" /></button>
           <b>{year + 543}</b>

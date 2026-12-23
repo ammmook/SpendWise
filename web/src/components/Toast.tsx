@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from 'react'
-import { Ico } from './Ui'
+import { Mukky } from './Mukky'
 
 export interface ToastBody { text: string; tone: 'ok' | 'bad' | 'info' | 'loading'; action?: { label: string; run: () => void } }
 interface T extends ToastBody { id: number }
@@ -13,6 +13,8 @@ export interface Toaster {
   /** Shows "กำลัง…" while the promise runs, then turns the same toast into the result (or the error). */
   track<R>(p: Promise<R>, o: { loading: string; done: Done<R> }): Promise<R>
 }
+
+const FACE = { ok: 'face-joy', bad: 'face-worry', info: 'face-smile' } as const
 
 const idle = Object.assign(() => 0, { track: <R,>(p: Promise<R>) => p }) as Toaster
 const Ctx = createContext<Toaster>(idle)
@@ -53,8 +55,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             <motion.div key={t.id} layout className={'mk-toast ' + t.tone} initial={{ y: 40, opacity: 0, scale: 0.95 }} animate={{ y: 0, opacity: 1, scale: 1 }}
               exit={{ opacity: 0, y: 20, scale: 0.95 }} transition={{ type: 'spring', stiffness: 420, damping: 30 }}>
               {t.tone === 'loading'
-                ? <span className="tick spin" role="status" aria-label="กำลังทำงาน" />
-                : <span className="tick"><Ico n={t.tone === 'bad' ? 'x' : 'check'} size={16} className="tick-i" /></span>}
+                ? <span className="spin" role="status" aria-label="กำลังทำงาน" />
+                : <Mukky pose={FACE[t.tone]} size={56} />}
               <span>{t.text}</span>
               {t.action && <button onClick={() => { t.action!.run(); drop(t.id) }}>{t.action.label}</button>}
             </motion.div>

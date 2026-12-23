@@ -72,8 +72,8 @@ export function SignupPage() {
         <Field label="ชื่อที่ให้เรียก"><div className="mk-input"><Ico n="user" size={20} /><input value={name} onChange={(e) => setName(e.target.value)} placeholder="เช่น มุกกี้" autoComplete="nickname" /></div></Field>
         <Field label="อีเมล"><div className="mk-input"><Ico n="mail" size={20} /><input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" autoComplete="email" /></div></Field>
         <Field label="รหัสผ่าน"><Pw id="pw" value={pw} onChange={setPw} autoComplete="new-password" /></Field>
-        <div className="mk-strength" aria-live="polite">{[1, 2, 3, 4].map((i) => <i key={i} className={i <= sc ? 'on' : ''} style={i <= sc ? { background: sc <= 1 ? 'var(--coral)' : sc === 2 ? 'var(--yellow)' : 'var(--mint)' } : undefined} />)}<span>{labels[sc]}</span></div>
-        <label className="mk-check"><button type="button" role="checkbox" aria-checked={ok} aria-label="ยอมรับข้อกำหนด" onClick={() => setOk(!ok)} style={{ all: 'unset', cursor: 'pointer' }}><i style={{ background: ok ? 'var(--ink)' : 'var(--lilac-tint)', color: ok ? '#fff' : 'transparent' }}><Ico n="check" size={16} /></i></button>
+        <div className="mk-strength" aria-live="polite">{[1, 2, 3, 4].map((i) => <i key={i} className={i <= sc ? 'on' : ''} style={i <= sc ? { background: sc <= 1 ? 'var(--out)' : sc === 2 ? 'var(--yellow)' : 'var(--mint)' } : undefined} />)}<span>{labels[sc]}</span></div>
+        <label className="mk-check"><button type="button" role="checkbox" aria-checked={ok} aria-label="ยอมรับข้อกำหนด" onClick={() => setOk(!ok)} style={{ all: 'unset', cursor: 'pointer' }}><i style={{ background: ok ? 'var(--ink)' : 'var(--shell)', color: ok ? '#fff' : 'transparent' }}><Ico n="check" size={16} /></i></button>
           <span>ฉันยอมรับข้อกำหนดการใช้งานและนโยบายความเป็นส่วนตัว</span></label>
         <button className="mk-btn wide" disabled={!valid || busy}>{busy ? 'กำลังสมัคร…' : 'สมัครเลย'}</button>
         <p className="mk-foot">มีบัญชีแล้ว? <Link to="/login"><b>เข้าสู่ระบบ</b></Link></p>

@@ -9,9 +9,9 @@ import { useToast } from './Toast'
 import { CatIcon, Ico, Skeleton } from './Ui'
 
 const PARTS = [
-  { k: 'needs', art: 'family', label: 'จำเป็น', hint: 'ที่พัก อาหาร เดินทาง ค่าน้ำไฟ หนี้', col: 'var(--pink)', tint: 'var(--pink-tint)' },
-  { k: 'wants', art: 'shopping', label: 'อยากได้', hint: 'ช้อปปิ้ง เที่ยว บันเทิง ให้รางวัลตัวเอง', col: 'var(--yellow)', tint: 'var(--yellow-tint)' },
-  { k: 'savings', art: 'saving', label: 'ออม', hint: 'เงินสำรองฉุกเฉิน ลงทุน เป้าหมายอนาคต', col: 'var(--mint)', tint: 'var(--mint-tint)' },
+  { k: 'needs', art: 'family', label: 'จำเป็น', hint: 'ที่พัก อาหาร เดินทาง ค่าน้ำไฟ หนี้', col: 'var(--pink)', tint: 'var(--shell)' },
+  { k: 'wants', art: 'shopping', label: 'อยากได้', hint: 'ช้อปปิ้ง เที่ยว บันเทิง ให้รางวัลตัวเอง', col: 'var(--yellow)', tint: 'var(--butter)' },
+  { k: 'savings', art: 'saving', label: 'ออม', hint: 'เงินสำรองฉุกเฉิน ลงทุน เป้าหมายอนาคต', col: 'var(--mint)', tint: 'var(--mist)' },
 ] as const
 
 function Plan({ salary }: { salary: number }) {
@@ -23,7 +23,7 @@ function Plan({ salary }: { salary: number }) {
       <p className="sp-lead">ตามสูตร 50-30-20 เงินเดือน <b>{baht(p.salary)}</b> คุณควรแบ่งดังนี้</p>
       <div className="sp-donut" role="img" aria-label={`จำเป็น ${baht(p.needs)} อยากได้ ${baht(p.wants)} ออม ${baht(p.savings)}`}>
         <svg width="160" height="160" viewBox="0 0 160 160" style={{ transform: 'rotate(-90deg)' }}>
-          <circle cx="80" cy="80" r={R} fill="none" stroke="var(--lilac-tint)" strokeWidth="18" />
+          <circle cx="80" cy="80" r={R} fill="none" stroke="var(--shell)" strokeWidth="18" />
           {PARTS.map((x, i) => {
             const len = (PLAN_SPLIT[x.k] / 100) * C, off = acc
             acc += len

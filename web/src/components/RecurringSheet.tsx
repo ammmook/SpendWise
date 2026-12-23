@@ -8,6 +8,7 @@ import { MAX_RULES, nextDue, useRecurring, type RecurringRule, type RuleDraft } 
 import type { Kind } from '../lib/types'
 import { AccountPicker } from './AccountPicker'
 import { RecurringArt } from './RecurringArt'
+import { Mukky } from './Mukky'
 import { Sheet } from './Sheet'
 import { CatIcon, Field, Ico, Seg } from './Ui'
 
@@ -33,6 +34,7 @@ function RuleForm({ initial, onSave, onDelete, onBack }: { initial: RecurringRul
 
   if (ask) return (
     <div className="sheet-body confirm" role="alertdialog" aria-label="ยืนยันลบรายการประจำ">
+      <Mukky pose="face-worry" move size={132} />
       <h2 className="title" style={{ margin: 0 }}>ลบรายการประจำนี้ใช่ไหม?</h2>
       <p className="muted" style={{ margin: 0, lineHeight: 1.55 }}>“{initial?.title || '(ไม่มีชื่อ)'}” จะไม่ถูกเพิ่มเข้ามาอีก ส่วนรายการที่เคยบันทึกไปแล้วยังอยู่ครบ</p>
       <div className="ask-btns">
@@ -50,7 +52,7 @@ function RuleForm({ initial, onSave, onDelete, onBack }: { initial: RecurringRul
       <Seg label="ประเภท" value={kind} onChange={(k) => { setKind(k); setCatId('') }} options={[['expense', 'รายจ่าย'], ['income', 'รายรับ']]} />
       <label className="mk-amount" onClick={(e) => e.currentTarget.querySelector('input')?.focus()}>
         <span>฿</span>
-        <input inputMode="decimal" placeholder="0" value={amount} aria-label="จำนวนเงิน" style={{ color: n > 0 ? 'var(--ink)' : 'var(--lilac)' }}
+        <input inputMode="decimal" placeholder="0" value={amount} aria-label="จำนวนเงิน" style={{ color: n > 0 ? 'var(--ink)' : 'var(--ink-2)' }}
           onChange={(e) => /^\d{0,9}(\.\d{0,2})?$/.test(e.target.value) && setAmount(e.target.value)} />
       </label>
 
@@ -68,7 +70,7 @@ function RuleForm({ initial, onSave, onDelete, onBack }: { initial: RecurringRul
         <div className="mk-cats">
           {shown.map((c) => (
             <button type="button" key={c.id} className={'mk-cat' + (catId === c.id ? ' on' : '')} aria-pressed={catId === c.id} onClick={() => setCatId(c.id)}>
-              <span><CatIcon k={c.key} size={48} /></span>{c.name}
+              <span><CatIcon k={c.key} size={76} /></span>{c.name}
             </button>
           ))}
         </div>
@@ -83,7 +85,7 @@ function RuleForm({ initial, onSave, onDelete, onBack }: { initial: RecurringRul
         <p className="mk-help" aria-live="polite">{tried && missing ? <span className="err-text">{missing}</span> : ' '}</p>
         <button className="mk-btn wide" type="submit">บันทึกเลย</button>
         {initial && <button className="mk-btn soft wide" type="button" style={{ marginTop: 8 }} onClick={() => setActive((a) => !a)}>{active ? 'พักรายการนี้ไว้ก่อน' : 'เปิดใช้อีกครั้ง'}</button>}
-        {onDelete && <button className="mk-btn ghost wide" type="button" onClick={() => setAsk(true)} style={{ marginTop: 8, color: 'var(--coral)' }}>ลบรายการประจำนี้</button>}
+        {onDelete && <button className="mk-btn ghost wide" type="button" onClick={() => setAsk(true)} style={{ marginTop: 8, color: 'var(--out)' }}>ลบรายการประจำนี้</button>}
       </div>
     </form>
   )
@@ -129,7 +131,7 @@ export function RecurringSheet({ open, onClose }: { open: boolean; onClose: () =
             return (
               <motion.li key={r.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.03 }}>
                 <button type="button" className={'rc-item' + (r.active ? '' : ' paused')} onClick={() => setMode(r.id)} aria-label={`แก้ ${r.title || c?.name || 'รายการประจำ'}`}>
-                  <CatIcon k={c?.key ?? 'other'} size={44} />
+                  <CatIcon k={c?.key ?? 'other'} size={52} tile />
                   <span className="t">
                     <b>{r.title || c?.name || 'รายการประจำ'}</b>
                     <small>ทุกวันที่ {r.day}{acc ? ` · ${acc.name}` : ''} · {r.active ? `ครั้งถัดไป ${dayShort(nextDue(r.day, today))}` : 'พักอยู่'}</small>

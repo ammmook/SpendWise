@@ -1,6 +1,6 @@
-import '@fontsource/prompt/500.css'
-import '@fontsource/prompt/600.css'
-import '@fontsource/prompt/700.css'
+import '@fontsource/kodchasan/500.css'
+import '@fontsource/kodchasan/600.css'
+import '@fontsource/kodchasan/700.css'
 import '@fontsource/anuphan/400.css'
 import '@fontsource/anuphan/500.css'
 import '@fontsource/anuphan/600.css'
@@ -12,6 +12,5 @@ import { BrowserRouter } from 'react-router-dom'
 import App from './App'
 import './styles/design.css'
 import './styles/app.css'
-import './styles/v3.css'
 
 createRoot(document.getElementById('root')!).render(<StrictMode><BrowserRouter><App /></BrowserRouter></StrictMode>)

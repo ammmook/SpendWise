@@ -1,13 +1,9 @@
 import { motion } from 'motion/react'
 import { useState } from 'react'
+import { categoryArt } from '../lib/categoryArt'
 import { baht, dayNum } from '../lib/format'
 import type { MonthSummary } from '../lib/types'
 import { Money } from './Ui'
-
-export const CAT_COLOR: Record<string, string> = {
-  food: 'var(--cat-food)', debt: 'var(--cat-debt)', saving: 'var(--cat-saving)', family: 'var(--cat-family)', travel: 'var(--cat-travel)',
-  subscription: 'var(--cat-sub)', trip: 'var(--cat-trip)', shopping: 'var(--cat-shop)', other: 'var(--cat-other)',
-}
 
 export function Donut({ s }: { s: MonthSummary }) {
   const R = 80, C = 2 * Math.PI * R, GAP = 4
@@ -15,12 +11,12 @@ export function Donut({ s }: { s: MonthSummary }) {
   return (
     <div className="mk-donut-wrap" role="img" aria-label={`รายจ่ายรวม ${baht(s.expense)} แยก ${s.byCategory.length} หมวด`}>
       <svg width="200" height="200" viewBox="0 0 200 200" style={{ transform: 'rotate(-90deg)' }}>
-        <circle cx="100" cy="100" r={R} fill="none" stroke="var(--lilac-tint)" strokeWidth="20" />
+        <circle cx="100" cy="100" r={R} fill="none" stroke="var(--shell)" strokeWidth="20" />
         {s.byCategory.map((c, i) => {
           const len = Math.max((c.total / (s.expense || 1)) * C - GAP, 1), off = acc
           acc += (c.total / (s.expense || 1)) * C
           return (
-            <motion.circle key={c.category.id} cx="100" cy="100" r={R} fill="none" stroke={CAT_COLOR[c.category.key]} strokeWidth="20"
+            <motion.circle key={c.category.id} cx="100" cy="100" r={R} fill="none" stroke={categoryArt(c.category.key).bar} strokeWidth="20"
               strokeDasharray={`${len} ${C}`} strokeDashoffset={-off}
               initial={{ strokeDasharray: `0 ${C}`, opacity: 0 }} animate={{ strokeDasharray: `${len} ${C}`, opacity: 1 }}
               transition={{ delay: 0.08 * i, duration: 0.7, ease: [0.22, 1, 0.36, 1] }} />

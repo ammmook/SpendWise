@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { MAX_ACCOUNTS, TONES, useAccounts, type Account, type Tone } from '../lib/accounts'
 import { baht, dayShort } from '../lib/format'
 import { useAccountBalances, useLedger } from '../lib/ledger'
+import { Mukky } from './Mukky'
 import { PassbookArt, PassbookIcon } from './PassbookArt'
 import { Sheet } from './Sheet'
 import { TransferForm } from './TransferForm'
@@ -29,7 +30,7 @@ function AccRow({ a, opening, balance, onSave, onDelete }: { a: Account; opening
   return (
     <>
       <button type="button" className="acc-dot" aria-label={`เปลี่ยนสีบัญชี ${a.name}`}
-        onClick={() => setTone(TONES[(TONES.indexOf(tone) + 1) % TONES.length])}><PassbookIcon tone={tone} size={34} /></button>
+        onClick={() => setTone(TONES[(TONES.indexOf(tone) + 1) % TONES.length])}><PassbookIcon tone={tone} size={52} /></button>
       <div className="acc-main">
         <div className="acc-name">
           <input value={name} maxLength={24} aria-label="ชื่อบัญชี" onChange={(e) => setName(e.target.value)}
@@ -70,6 +71,7 @@ export function AccountsSheet({ open, onClose }: { open: boolean; onClose: () =>
   if (open && target) return (
     <Sheet open={open} onClose={onClose} title="ลบบัญชี">
       <div className="sheet-body confirm" role="alertdialog" aria-label={`ยืนยันลบบัญชี ${target.name}`}>
+        <Mukky pose="face-worry" move size={132} />
         <h2 className="title" style={{ margin: 0 }}>ลบบัญชี “{target.name}” ใช่ไหม?</h2>
         <p className="muted" style={{ margin: 0, lineHeight: 1.55 }}>ประวัติรายรับ-รายจ่ายยังอยู่ครบ แต่ลบแล้วต้องสร้างบัญชีใหม่เอง</p>
         <div className="ask-btns">

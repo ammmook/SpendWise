@@ -2,12 +2,13 @@ import { useQuery } from '@tanstack/react-query'
 import { motion } from 'motion/react'
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { CAT_COLOR, Donut } from '../components/Charts'
+import { Donut } from '../components/Charts'
 import { MonthCalendar } from '../components/MonthCalendar'
 import { MonthCompare } from '../components/MonthCompare'
 import { MonthPicker } from '../components/MonthPicker'
 import { useShell } from '../components/Shell'
 import { CatIcon, Illustration, Ico, Money, Ring, Skeleton } from '../components/Ui'
+import { categoryArt } from '../lib/categoryArt'
 import { useAuth } from '../lib/auth'
 import { addMonths, baht, monthLabel, todayISO } from '../lib/format'
 
@@ -50,13 +51,12 @@ export default function SummaryPage() {
       {s && !s.empty && (
         <div className="sum-grid">
           <motion.section className="mk-hero2 row" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} aria-label="คงเหลือ">
-            <i className="blob1" /><i className="blob2" />
             <div className="t" style={{ flex: 1 }}>
               <div className="mk-eyebrow">คงเหลือเดือนนี้</div>
               <div className="mk-big"><Money value={s.balance} /></div>
             </div>
             <div className="mk-ring white t" role="progressbar" aria-valuenow={s.spentPercent} aria-valuemin={0} aria-valuemax={100} aria-label="สัดส่วนที่ใช้ไป">
-              <Ring pct={Math.min(s.spentPercent, 100)} size={88} r={37} sw={8} col="#ff6aa2" track="#fff1b8" />
+              <Ring pct={Math.min(s.spentPercent, 100)} size={88} r={37} sw={8} col="var(--ink)" track="rgba(51,9,31,.14)" />
               <div>{s.spentPercent}%<small>ใช้แล้ว</small></div>
             </div>
           </motion.section>
@@ -80,9 +80,9 @@ export default function SummaryPage() {
             <div className="mk-leg">
               {s.byCategory.map((c, i) => (
                 <motion.div key={c.category.id} className="mk-leg-row" initial={{ opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.25 + i * 0.04 }}>
-                  <CatIcon k={c.category.key} size={40} />
+                  <CatIcon k={c.category.key} size={52} tile />
                   <div><div className="mk-leg-n">{c.category.name}</div>
-                    <div className="mk-leg-bar"><motion.i style={{ background: CAT_COLOR[c.category.key] }} initial={{ width: 0 }} animate={{ width: `${c.percent}%` }} transition={{ delay: 0.3 + i * 0.04, duration: 0.7 }} /></div></div>
+                    <div className="mk-leg-bar" style={{ background: categoryArt(c.category.key).tint }}><motion.i style={{ background: categoryArt(c.category.key).bar }} initial={{ width: 0 }} animate={{ width: `${c.percent}%` }} transition={{ delay: 0.3 + i * 0.04, duration: 0.7 }} /></div></div>
                   <div className="mk-leg-v">{baht(c.total)}<small>{c.percent}%</small></div>
                 </motion.div>
               ))}

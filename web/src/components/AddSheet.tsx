@@ -8,6 +8,7 @@ import { useAccounts } from '../lib/accounts'
 import type { VoiceDraft } from '../lib/voice'
 import { AccountPicker } from './AccountPicker'
 import { AccountsSheet } from './AccountsSheet'
+import { Mukky } from './Mukky'
 import { Sheet } from './Sheet'
 import { useToast } from './Toast'
 import { CatIcon, Field, Ico, Seg } from './Ui'
@@ -79,6 +80,7 @@ export function AddSheet({ open, onClose, editing, defaultDate }: Props) {
     <Sheet open={open} onClose={onClose} title={editing ? 'แก้ไขรายการ' : 'เพิ่มรายการ'}>
       {confirmDel && editing ? (
         <div className="sheet-body confirm" role="alertdialog" aria-label="ยืนยันลบรายการ">
+          <Mukky pose="face-worry" move size={132} />
           <h2 className="title" style={{ margin: 0 }}>ลบรายการนี้ใช่ไหม?</h2>
           <p className="muted" style={{ margin: 0, lineHeight: 1.55 }}>“{editing.title || editing.category.name}” {editing.kind === 'income' ? 'รายรับ' : 'รายจ่าย'} ฿{editing.amount.toLocaleString('en-US', { minimumFractionDigits: 2 })} · ยอดคงเหลือจะคำนวณใหม่</p>
           <div className="ask-btns">
@@ -97,7 +99,7 @@ export function AddSheet({ open, onClose, editing, defaultDate }: Props) {
 
         <label className="mk-amount" onClick={() => amountRef.current?.focus()}>
           <span>฿</span>
-          <input ref={amountRef} inputMode="decimal" placeholder="0" value={amount} aria-label="จำนวนเงิน" style={{ color: n > 0 ? 'var(--ink)' : 'var(--lilac)' }}
+          <input ref={amountRef} inputMode="decimal" placeholder="0" value={amount} aria-label="จำนวนเงิน" style={{ color: n > 0 ? 'var(--ink)' : 'var(--ink-2)' }}
             onChange={(e) => /^\d{0,9}(\.\d{0,2})?$/.test(e.target.value) && setAmount(e.target.value)} />
         </label>
 
@@ -117,7 +119,7 @@ export function AddSheet({ open, onClose, editing, defaultDate }: Props) {
               <motion.button type="button" key={c.id} className={'mk-cat' + (catId === c.id ? ' on' : '')} onClick={() => { setCatId(c.id); navigator.vibrate?.(6) }}
                 aria-pressed={catId === c.id} initial={{ opacity: 0, scale: 0.85 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: i * 0.025, type: 'spring', stiffness: 400, damping: 26 }}
                 whileTap={{ scale: 0.92 }}>
-                <motion.span animate={catId === c.id ? { scale: [1, 1.18, 1], rotate: [0, -6, 0] } : {}} transition={{ duration: 0.35 }}><CatIcon k={c.key} size={48} /></motion.span>
+                <motion.span animate={catId === c.id ? { scale: [1, 1.18, 1], rotate: [0, -6, 0] } : {}} transition={{ duration: 0.35 }}><CatIcon k={c.key} size={76} /></motion.span>
                 {c.name}
               </motion.button>
             ))}
@@ -131,7 +133,7 @@ export function AddSheet({ open, onClose, editing, defaultDate }: Props) {
         <div className="add-foot">
           <p className="mk-help" aria-live="polite">{tried && missing ? <span className="err-text">{missing}</span> : missing ? missing : ' '}</p>
           <button className="mk-btn wide" type="submit" disabled={!!missing || save.isPending}>{save.isPending ? 'กำลังบันทึก…' : 'บันทึกเลย'}</button>
-          {editing && <button className="mk-btn ghost wide" type="button" onClick={() => setConfirmDel(true)} style={{ marginTop: 8, color: 'var(--coral)' }}>ลบรายการนี้</button>}
+          {editing && <button className="mk-btn ghost wide" type="button" onClick={() => setConfirmDel(true)} style={{ marginTop: 8, color: 'var(--out)' }}>ลบรายการนี้</button>}
         </div>
       </form>
       )}

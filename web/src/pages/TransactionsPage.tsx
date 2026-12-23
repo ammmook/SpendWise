@@ -5,6 +5,7 @@ import { MonthPicker } from '../components/MonthPicker'
 import { useShell } from '../components/Shell'
 import { useToast } from '../components/Toast'
 import { TxRow } from '../components/TxRow'
+import { categoryArt } from '../lib/categoryArt'
 import { CatIcon, Illustration, Ico, Seg, Skeleton } from '../components/Ui'
 import { useAuth } from '../lib/auth'
 import { baht, dayShort, monthLabel } from '../lib/format'
@@ -59,7 +60,7 @@ export default function TransactionsPage() {
 
       <div className="chips" role="group" aria-label="หมวดหมู่">
         {visibleCats.map((c) => (
-          <button key={c.id} className={'mk-chip' + (cat === c.id ? ' on' : '')} aria-pressed={cat === c.id} onClick={() => setCat(cat === c.id ? '' : c.id)}>
+          <button key={c.id} className={'mk-chip' + (cat === c.id ? ' on' : '')} aria-pressed={cat === c.id} style={{ ['--t' as string]: categoryArt(c.key).tint }} onClick={() => setCat(cat === c.id ? '' : c.id)}>
             <CatIcon k={c.key} size={28} />{c.name}</button>
         ))}
       </div>

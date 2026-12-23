@@ -1,14 +1,16 @@
 import { AnimatePresence, motion, useDragControls } from 'motion/react'
 import { useEffect, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
+import { SheetLayer, useCoversPage } from './Mukky'
 import { Ico } from './Ui'
 
-const useDesktop = () => typeof window !== 'undefined' && window.matchMedia('(min-width: 960px)').matches
+const useDesktop = () => typeof window !== 'undefined' && window.matchMedia('(min-width: 700px)').matches
 
-/** Bottom sheet (drag handle to dismiss) on phones, centered dialog on desktop. */
+/** Bottom sheet (drag handle to dismiss) on phones, centered dialog from 700px up. */
 export function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
   const controls = useDragControls()
   const desktop = useDesktop()
+  useCoversPage(open)
   useEffect(() => {
     if (!open) return
     const k = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
@@ -31,7 +33,7 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
             onDragEnd={(_, i) => (i.offset.y > 120 || i.velocity.y > 600) && onClose()}>
             <div className="sheet-grab" onPointerDown={(e) => controls.start(e)}><i /></div>
             <button className="sheet-x mk-iconbtn" onClick={onClose} aria-label="ปิด"><Ico n="x" size={20} /></button>
-            {children}
+            <SheetLayer>{children}</SheetLayer>
           </motion.div>
         </div>
       )}

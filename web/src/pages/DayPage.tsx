@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { AnimatePresence, motion } from 'motion/react'
-import mascot from '../assets/mascot-coins.svg'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Mukky } from '../components/Mukky'
 import { Illustration, Ico, Money, Ring, Skeleton } from '../components/Ui'
 import { TransferRow } from '../components/TransferRow'
 import { TxRow } from '../components/TxRow'
@@ -54,8 +54,7 @@ export default function DayPage() {
           <WeekStrip selected={date} onSelect={go} />
 
           <section className="mk-hero2" aria-label="สรุปวัน">
-            <i className="blob1" /><i className="blob2" />
-            <span className="stk"><img src={mascot} alt="" /></span>
+            <span className="stk"><Mukky pose="save" move pet size={178} /></span>
             <div className="t">
               <div className="mk-eyebrow">{date === today ? 'ใช้ไปวันนี้' : `ใช้ไปวันที่ ${dayShort(date)}`}</div>
               <div className="mk-big">{d ? <Money value={d.spent} /> : <Skeleton h={50} w={160} />}</div>
@@ -64,7 +63,7 @@ export default function DayPage() {
           </section>
 
           <Link to="/summary" className="mk-teaser2">
-            {pct !== null && <div className="mk-ring sm"><Ring pct={pct} size={56} r={22} sw={7} col="#14231c" track="rgba(20,35,28,.18)" /><div>{Math.round(pct)}%</div></div>}
+            {pct !== null && <div className="mk-ring sm"><Ring pct={pct} size={56} r={22} sw={7} col="var(--ink)" track="rgba(51,9,31,.14)" /><div>{Math.round(pct)}%</div></div>}
             <div><small>คงเหลือเดือนนี้</small><b>{d ? <Money value={d.monthBalance} /> : '—'}</b></div>
             <span className="go" aria-label="ดูสรุปเดือน"><Ico n="right" size={22} /></span>
           </Link>
