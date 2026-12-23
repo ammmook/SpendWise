@@ -36,12 +36,7 @@ export function WeekStrip({ selected, onSelect }: { selected: string; onSelect: 
   const weeks = useMemo(() => [addDays(start, -7), start, addDays(start, 7)], [start])
   const months = useMemo(() => [...new Set([monthOf(weeks[0]), monthOf(addDays(weeks[2], 6))])], [weeks])
   const data = useQueries({ queries: months.map((m) => ({ queryKey: ['summary', m], queryFn: () => api.summary(m), staleTime: 20_000 })) })
-  const { has, spent, max } = useMemo(() => {
-    const set = new Set<string>(), sp = new Map<string, number>()
-    data.forEach((q) => q.data?.daily.forEach((d) => { if (d.expense > 0 || d.income > 0) set.add(d.date); sp.set(d.date, d.expense) }))
-    const wk = weeks.flatMap(days)
-    return { has: set, spent: sp, max: Math.max(1, ...wk.map((d) => sp.get(d) ?? 0)) }
-  }, [data, weeks])
+  const byDay = useMemo(() => new Map(data.flatMap((q) => q.data?.daily.map((d) => [d.date, d] as const) ?? [])), [data])
 
   const go = useCallback((dir: -1 | 1) => {
     busy.current = true
@@ -85,14 +80,16 @@ export function WeekStrip({ selected, onSelect }: { selected: string; onSelect: 
       <motion.div className="weeks-track" style={{ x }} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
         {weeks.map((ws, wi) => (
           <div className="week" key={ws} role="group" aria-label={wi === 1 ? 'เลือกวัน' : undefined} aria-hidden={wi !== 1}>
-            {days(ws).map((d) => (
-              <button key={d} tabIndex={wi === 1 ? 0 : -1} className={'mk-day-chip' + (d === selected ? ' on' : '')} aria-pressed={d === selected}
-                aria-label={`${dayNum(d)} ${has.has(d) ? 'มีรายการ' : 'ยังไม่มีรายการ'}${d === today ? ' วันนี้' : ''}`}
-                onClick={() => onSelect(d)}>
-                <small>{weekdayShort(d)}</small><b>{dayNum(d)}</b><span className="bar"><i style={{ height: `${(spent.get(d) ?? 0) > 0 ? Math.max(((spent.get(d) ?? 0) / max) * 100, 12) : 0}%` }} /></span>
-                {d === today && <em>วันนี้</em>}
-              </button>
-            ))}
+            {days(ws).map((d) => {
+              const out = (byDay.get(d)?.expense ?? 0) > 0, inc = (byDay.get(d)?.income ?? 0) > 0
+              return (
+                <button key={d} tabIndex={wi === 1 ? 0 : -1} className={'mk-day-chip' + (d === selected ? ' on' : '')} aria-pressed={d === selected}
+                  aria-label={`${dayNum(d)} ${out || inc ? 'มีรายการ' : 'ยังไม่มีรายการ'}${d === today ? ' วันนี้' : ''}`}
+                  onClick={() => onSelect(d)}>
+                  <small>{weekdayShort(d)}</small><b>{dayNum(d)}</b><span className="dots">{out && <i className="out" />}{inc && <i className="in" />}</span>
+                </button>
+              )
+            })}
           </div>
         ))}
       </motion.div>

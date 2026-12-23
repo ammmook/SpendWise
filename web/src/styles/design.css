@@ -29,7 +29,7 @@ b { font-weight: 600; }
 .err-text { color: var(--red); font-weight: 600; }
 .title { font-size: 28px; line-height: 40px; }
 /* every amount of money */
-.mk-big, .mk-stat-num, .mk-tx-a, .mk-leg-v, .mk-donut-c b, .mk-amount, .side-bal b, .mk-teaser2 b, .acc-bal b, .acc-total b, .acc-tr .v, .rc-item .v, .sp-amt, .sp-donut-c b, .cmp-bar-row b, .cmp-list .v, .vr-amt { font-family: var(--display); font-weight: 600; letter-spacing: -.03em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mk-big, .mk-stat-num, .mk-tx-a, .mk-leg-v, .mk-donut-c b, .mk-amount, .side-bal b, .acc-bal b, .acc-total b, .acc-tr .v, .rc-item .v, .sp-amt, .sp-donut-c b, .cmp-bar-row b, .cmp-list .v, .vr-amt { font-family: var(--display); font-weight: 600; letter-spacing: -.03em; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 /* ===== pictures ===== */
 .mk-ui, .mk-ic, .pb-ico { display: block; flex: none; }
