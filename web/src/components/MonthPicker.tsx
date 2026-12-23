@@ -8,9 +8,9 @@ export function MonthStep({ month, onPick }: { month: string; onPick: (m: string
   const [open, setOpen] = useState(false)
   return (
     <div className="mk-step">
-      <button type="button" className="mk-iconbtn" onClick={() => onPick(addMonths(month, -1))} aria-label="เดือนก่อนหน้า"><Ico n="left" size={20} /></button>
+      <button type="button" className="mk-iconbtn" onClick={() => onPick(addMonths(month, -1))} aria-label="เดือนก่อนหน้า"><Ico n="left" size={22} /></button>
       <button type="button" className="m" onClick={() => setOpen(true)} aria-label={`เลือกเดือน ${monthLabel(month)}`}>{monthLabel(month)}</button>
-      <button type="button" className="mk-iconbtn" onClick={() => onPick(addMonths(month, 1))} aria-label="เดือนถัดไป"><Ico n="right" size={20} /></button>
+      <button type="button" className="mk-iconbtn" onClick={() => onPick(addMonths(month, 1))} aria-label="เดือนถัดไป"><Ico n="right" size={22} /></button>
       <MonthPicker open={open} month={month} onPick={onPick} onClose={() => setOpen(false)} />
     </div>
   )

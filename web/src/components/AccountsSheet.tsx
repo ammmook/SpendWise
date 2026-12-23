@@ -93,7 +93,7 @@ export function AccountsSheet({ open, onClose }: { open: boolean; onClose: () =>
             <Mukky pose="hold" move pet size={290} alt="ยังไม่มีบัญชี" />
             <b>ยังไม่มีบัญชี</b>
             <p>เพิ่มบัญชีเงินสด ธนาคาร หรือ e-wallet จะได้รู้ว่าเงินเข้า-ออกจากที่ไหน</p>
-            <button type="button" className="mk-btn" onClick={() => add()}><Ico n="plus" size={20} />เพิ่มบัญชีแรก</button>
+            <button type="button" className="mk-btn" onClick={() => add()}><Ico n="plus" size={22} />เพิ่มบัญชีแรก</button>
           </motion.div>
         )}
         {accounts.length > 0 && <div className="duo">
@@ -112,8 +112,8 @@ export function AccountsSheet({ open, onClose }: { open: boolean; onClose: () =>
         </div>
         <div className="acc-right">
           <div className="acc-total"><span>รวมทุกบัญชี</span><b>{loading ? '…' : (total < 0 ? '-' : '') + baht(total)}</b></div>
-        <button type="button" className="mk-btn wide" disabled={full} onClick={() => add()}><Ico n="plus" size={20} />{full ? `ครบ ${MAX_ACCOUNTS} บัญชีแล้ว` : 'เพิ่มบัญชี'}</button>
-        {accounts.length >= 2 && <button type="button" className="mk-btn soft wide" onClick={() => setTransfer(true)}><Ico n="swap" size={20} />โอนเงินระหว่างบัญชี</button>}
+        <button type="button" className="mk-btn wide" disabled={full} onClick={() => add()}><Ico n="plus" size={22} />{full ? `ครบ ${MAX_ACCOUNTS} บัญชีแล้ว` : 'เพิ่มบัญชี'}</button>
+        {accounts.length >= 2 && <button type="button" className="mk-btn soft wide" onClick={() => setTransfer(true)}><Ico n="swap" size={22} />โอนเงินระหว่างบัญชี</button>}
         {transfers.length > 0 && (
           <div className="acc-tr">
             <h3>โอนล่าสุด</h3>

@@ -93,8 +93,8 @@ export default function MePage() {
       <Sheet open={edit === 'password'} onClose={() => setEdit(null)} title="เปลี่ยนรหัสผ่าน">
         <form className="sheet-body" onSubmit={(e) => { e.preventDefault(); curPw && val.length >= 6 && pw.mutate() }}>
           <h2 className="title" style={{ margin: 0 }}>เปลี่ยนรหัสผ่าน</h2>
-          <div className="mk-field"><label htmlFor="cpw">รหัสผ่านปัจจุบัน</label><div className="mk-input"><Ico n="lock" size={20} /><input id="cpw" type="password" value={curPw} autoComplete="current-password" onChange={(e) => setCurPw(e.target.value)} autoFocus /></div></div>
-          <div className="mk-field"><label htmlFor="npw">รหัสผ่านใหม่</label><div className="mk-input"><Ico n="lock" size={20} /><input id="npw" type="password" value={val} placeholder="อย่างน้อย 6 ตัวอักษร" autoComplete="new-password" onChange={(e) => setVal(e.target.value)} /></div></div>
+          <div className="mk-field"><label htmlFor="cpw">รหัสผ่านปัจจุบัน</label><div className="mk-input"><Ico n="lock" size={22} /><input id="cpw" type="password" value={curPw} autoComplete="current-password" onChange={(e) => setCurPw(e.target.value)} autoFocus /></div></div>
+          <div className="mk-field"><label htmlFor="npw">รหัสผ่านใหม่</label><div className="mk-input"><Ico n="lock" size={22} /><input id="npw" type="password" value={val} placeholder="อย่างน้อย 6 ตัวอักษร" autoComplete="new-password" onChange={(e) => setVal(e.target.value)} /></div></div>
           <button className="mk-btn wide" disabled={!curPw || val.length < 6 || pw.isPending}>{pw.isPending ? 'กำลังบันทึก…' : 'บันทึกเลย'}</button>
         </form>
       </Sheet>

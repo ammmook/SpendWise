@@ -38,7 +38,7 @@ export function TransferForm({ accounts, balances, onSave, onCancel }: {
   return (
     <form className="sheet-body add" onSubmit={(e) => { e.preventDefault(); setTried(true); if (!missing) onSave({ from, to, amount: Math.round(n * 100) / 100, date, note: note.trim() }) }}>
       <div className="voice-head">
-        <button type="button" className="mk-iconbtn" onClick={onCancel} aria-label="กลับ"><Ico n="left" size={20} /></button>
+        <button type="button" className="mk-iconbtn" onClick={onCancel} aria-label="กลับ"><Ico n="left" size={22} /></button>
         <h2 className="title" style={{ margin: 0 }}>โอนเงินระหว่างบัญชี</h2>
       </div>
       <div className="duo">

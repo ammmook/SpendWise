@@ -45,7 +45,7 @@ export function Sheet({ open, onClose, title, kind = '', children }: { open: boo
             drag={desktop ? false : 'y'} dragControls={controls} dragListener={false} dragConstraints={{ top: 0, bottom: 0 }} dragElastic={{ top: 0, bottom: 0.6 }}
             onDragEnd={(_, i) => (i.offset.y > 120 || i.velocity.y > 600) && onClose()}>
             <div className="sheet-grab" onPointerDown={(e) => controls.start(e)}><i /></div>
-            {full ? children : <><button className="sheet-x mk-iconbtn" onClick={onClose} aria-label="ปิด"><Ico n="x" size={20} /></button><SheetLayer>{children}</SheetLayer></>}
+            {full ? children : <><button className="sheet-x mk-iconbtn" onClick={onClose} aria-label="ปิด"><Ico n="x" size={22} /></button><SheetLayer>{children}</SheetLayer></>}
           </motion.div>
         </div>
       )}

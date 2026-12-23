@@ -92,10 +92,10 @@
 .tx-ask .mk-btn.soft { background: var(--white); }
 .tr-ico { display: grid; place-items: center; width: 52px; height: 52px; border-radius: var(--r-tile); background: var(--mist); color: var(--jade); }
 .empty-day, .mk-state, .acc-empty { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
-.empty-day b, .mk-state h2, .acc-empty b { font-family: var(--display); font-weight: 600; font-size: 24px; line-height: 36px; letter-spacing: -.02em; }
+.empty-day b, .mk-state h2, .acc-empty b { font-family: var(--display); font-weight: 600; font-size: 28px; line-height: 40px; letter-spacing: -.02em; }
 .empty-day p, .mk-state p, .acc-empty p { max-width: 380px; color: var(--ink-2); }
 .empty-day .mk-illus, .mk-state .mk-illus { margin: -30px 0 -26px; }
-.acc-empty .mukky img { margin: -10px 0 -26px; } .acc-empty .mk-btn { min-width: 260px; margin-top: 14px; }
+.acc-empty .mukky img { margin: -30px 0 -26px; } .acc-empty .mk-btn { min-width: 260px; margin-top: 14px; }
 .empty-day .mk-btn { margin-top: 10px; }
 .mk-state { padding: 40px 0; } .mk-state .acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 14px; }
 
@@ -126,6 +126,8 @@
 .mk-cal-cell.today { background: var(--ink); color: var(--white); } .mk-cal-cell.today b.in { color: #7be3c8; } .mk-cal-cell.today b.ex { color: #ffa8a6; }
 .sum-top, .sum-two { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; align-items: start; }
 .stats { display: grid; gap: 14px; } .stats .mk-stat { display: flex; flex-direction: column; justify-content: space-between; min-height: 92px; }
+/* phones: side by side, dropping to two rows only when an amount is too long to fit */
+@media (max-width: 699px) { .stats { display: flex; flex-wrap: wrap; gap: 12px; } .stats .mk-stat { flex: 1 1 calc(50% - 6px); min-width: max-content; padding: 14px 16px; } }
 .sum-left { display: flex; flex-direction: column; gap: 36px; min-width: 0; }
 .sum-sec { display: flex; flex-direction: column; gap: 12px; min-width: 0; } .sum-sec.cats { gap: 8px; }
 .sum-sec > h2 { font-size: 24px; line-height: 34px; }
@@ -194,7 +196,6 @@
 .voice-mic.on::before, .voice-mic.on::after { content: ""; position: absolute; inset: -14px; border-radius: 50%; border: 3px solid var(--berry); opacity: .45; animation: ring 1.8s ease-out infinite; }
 .voice-mic.on::after { inset: -26px; opacity: .22; animation-delay: .9s; }
 @keyframes ring { from { transform: scale(.8); opacity: .7; } to { transform: scale(1.35); opacity: 0; } }
-.lab { font-weight: 600; font-size: 15px; line-height: 22px; }
 .vr { display: flex; flex-direction: column; gap: 14px; padding: 18px 20px 20px; border-radius: 28px; }
 .vr.expense { background: var(--out-wash); color: var(--ink); } .vr.income { background: var(--in-wash); }
 .vr-kind { display: grid; grid-template-columns: 1fr 1fr; padding: 5px; border-radius: var(--r-pill); background: var(--white); }
@@ -206,7 +207,7 @@
 .vr-amt .sign { font-size: 30px; }
 .vr-amt:focus-within { border-radius: 24px; box-shadow: inset 0 0 0 2px var(--ink); }
 .vr-amt input { min-width: 0; max-width: 100%; height: 74px; padding: 0; border: 0; background: none; outline: 0; font: inherit; font-size: 58px; line-height: 72px; }
-.vr-meta, .vr-pick { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; } .vr-meta.tips { justify-content: flex-start; }
+.vr-meta, .vr-pick { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .vr-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px 0 10px; border-radius: var(--r-pill); background: var(--white); font-weight: 600; font-size: 15px; }
 .vr-chip.miss { padding-left: 16px; box-shadow: inset 0 0 0 2px var(--red); color: var(--red); } .vr-chip.ghost { padding-left: 16px; } .vr-chip.on { background: var(--ink); color: var(--white); }
 .vr-chip.acc { padding-right: 6px; } .vr-x { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--shell); }
@@ -223,6 +224,7 @@
 .acc-item { display: flex; align-items: center; gap: 14px; padding: 14px 0; }
 .acc-help { margin-top: 10px; font-size: 14px; }
 .acc-right, .form-col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.form-col .mk-field:not(:last-child) > label { line-height: 22px; } .form-col .mk-cat { padding: 8px 4px 12px; }
 .acc-item .acc-save { background: var(--jade); color: var(--white); }
 .acc-tr .mk-iconbtn:not(:hover), .acc-item .mk-iconbtn:not(.acc-save):not(:hover) { background: transparent; }
 .acc-dot { flex: none; border-radius: 18px; transition: transform .25s var(--spring); } .acc-dot:hover { transform: rotate(-7deg) scale(1.06); }
@@ -294,9 +296,9 @@
 .mk-auth { display: flex; flex-direction: column; gap: 16px; }
 .mk-auth-top h1 { font-size: 30px; line-height: 42px; }
 .auth-err { display: flex; align-items: center; gap: 12px; padding: 14px 18px; border-radius: var(--r-field); background: var(--red-wash); color: var(--red); font-weight: 600; font-size: 15px; line-height: 23px; }
-.mk-strength { display: flex; gap: 6px; align-items: center; }
-.mk-strength i { flex: 1; height: 8px; border-radius: 4px; background: #eed3df; } .mk-strength .on { background: var(--in); } .mk-strength.weak .on { background: var(--red); }
-.mk-strength span { min-width: 64px; padding-left: 8px; font-size: 14px; font-weight: 600; }
+.mk-strength { display: grid; grid-template-columns: repeat(4, 1fr) auto; gap: 6px; align-items: center; }
+.mk-strength i { height: 8px; border-radius: 4px; background: #eed3df; } .mk-strength .on { background: var(--in); } .mk-strength.weak .on { background: var(--red); }
+.mk-strength span { padding-left: 8px; font-size: 14px; font-weight: 600; }
 .mk-foot { text-align: center; } .mk-foot b { color: var(--berry); }
 
 /* ===== AI chat ===== */
@@ -365,9 +367,8 @@
   .poke { right: 24px; top: -84px; width: 216px; height: 206px; }
   .say { right: 236px; top: -66px; padding: 10px 18px; font-size: 16px; line-height: 24px; }
   .hero-left { font-size: 15px; line-height: 22px; }
-  .tx-ask .ask-btns { flex: none; display: flex; width: auto; }
+  .tx-ask .ask-btns { flex: none; display: flex; width: auto; } .tx-ask .mk-btn { padding: 0 20px; }
   .empty-day .mk-illus, .mk-state .mk-illus { width: 320px; height: 320px; }
-  .empty-day b, .mk-state h2 { font-size: 28px; line-height: 40px; }
   .mk-eyebrow { font-size: 17px; line-height: 26px; }
   .mk-big { font-size: 58px; line-height: 74px; }
   .mk-stat { padding: 18px 22px; border-radius: 24px; } .mk-stat-num { font-size: 26px; line-height: 38px; }

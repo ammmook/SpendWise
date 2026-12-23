@@ -46,7 +46,7 @@ function RuleForm({ initial, onSave, onDelete, onBack }: { initial: RecurringRul
   return (
     <form className="sheet-body add" onSubmit={(e) => { e.preventDefault(); setTried(true); if (!missing) onSave({ kind, amount: Math.round(n * 100) / 100, title: title.trim(), categoryId: catId, accountId, day, active }) }}>
       <div className="voice-head">
-        <button type="button" className="mk-iconbtn" onClick={onBack} aria-label="กลับ"><Ico n="left" size={20} /></button>
+        <button type="button" className="mk-iconbtn" onClick={onBack} aria-label="กลับ"><Ico n="left" size={22} /></button>
         <h2 className="title" style={{ margin: 0 }}>{initial ? 'แก้รายการประจำ' : 'เพิ่มรายการประจำ'}</h2>
       </div>
       <div className="duo">
@@ -127,7 +127,7 @@ export function RecurringSheet({ open, onClose }: { open: boolean; onClose: () =
             <img src={calendar} width={230} height={230} alt="ยังไม่มีรายการประจำ" />
             <b>ยังไม่มีรายการประจำ</b>
             <p>เพิ่มรายการที่เกิดขึ้นซ้ำทุกเดือน เช่น ค่าเช่าห้อง หรือเงินเดือน</p>
-            <button type="button" className="mk-btn" onClick={() => setMode('new')}><Ico n="plus" size={20} />เพิ่มรายการแรก</button>
+            <button type="button" className="mk-btn" onClick={() => setMode('new')}><Ico n="plus" size={22} />เพิ่มรายการแรก</button>
           </motion.div>
         )}
         {rules.length > 0 && <ul className="rc-list">
@@ -148,7 +148,7 @@ export function RecurringSheet({ open, onClose }: { open: boolean; onClose: () =
             )
           })}
         </ul>}
-        {rules.length > 0 && <button type="button" className="mk-btn wide" disabled={rules.length >= MAX_RULES} onClick={() => setMode('new')}><Ico n="plus" size={20} />เพิ่มรายการประจำ</button>}
+        {rules.length > 0 && <button type="button" className="mk-btn wide" disabled={rules.length >= MAX_RULES} onClick={() => setMode('new')}><Ico n="plus" size={22} />เพิ่มรายการประจำ</button>}
       </div>
     </Sheet>
   )

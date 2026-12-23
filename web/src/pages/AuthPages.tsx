@@ -17,9 +17,9 @@ function Problem({ text }: { text: string }) {
 function Pw({ value, onChange, error, id, autoComplete }: { value: string; onChange: (v: string) => void; error?: boolean; id: string; autoComplete: string }) {
   const [show, setShow] = useState(false)
   return (
-    <div className={'mk-input' + (error ? ' err' : '')}><Ico n="lock" size={20} />
+    <div className={'mk-input' + (error ? ' err' : '')}><Ico n="lock" size={22} />
       <input id={id} type={show ? 'text' : 'password'} value={value} onChange={(e) => onChange(e.target.value)} placeholder="อย่างน้อย 6 ตัวอักษร" autoComplete={autoComplete} aria-invalid={error} />
-      <button type="button" className="eye" onClick={() => setShow(!show)} aria-label={show ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน'}><Ico n={show ? 'eyeOff' : 'eye'} size={20} /></button></div>
+      <button type="button" className="eye" onClick={() => setShow(!show)} aria-label={show ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน'}><Ico n={show ? 'eyeOff' : 'eye'} size={22} /></button></div>
   )
 }
 
@@ -39,7 +39,7 @@ export function LoginPage() {
       <motion.form className="mk-auth" onSubmit={submit} noValidate animate={err ? { x: [0, -8, 8, -5, 5, 0] } : {}} transition={{ duration: 0.4 }}>
         <Brand title="ยินดีต้อนรับกลับ" sub="เข้าสู่ระบบเพื่อดูเงินของคุณ" />
         {err && <Problem text={err} />}
-        <Field label="อีเมล" id="email"><div className={'mk-input' + (err ? ' err' : '')}><Ico n="mail" size={20} /><input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" autoComplete="email" aria-invalid={!!err} /></div>
+        <Field label="อีเมล" id="email"><div className={'mk-input' + (err ? ' err' : '')}><Ico n="mail" size={22} /><input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" autoComplete="email" aria-invalid={!!err} /></div>
           {err && !EMAIL.test(email) && <p className="mk-help err">อีเมลต้องมี @ และ .com เช่น you@example.com</p>}</Field>
         <Field label="รหัสผ่าน" id="pw"><Pw id="pw" value={pw} onChange={setPw} error={!!err} autoComplete="current-password" />
           {err && pw.length < 6 && <p className="mk-help err">รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร</p>}</Field>
@@ -71,12 +71,12 @@ export function SignupPage() {
       <form className="mk-auth" onSubmit={submit} noValidate>
         <Brand title="สมัครสมาชิก" sub="เริ่มจดได้ในไม่กี่วินาที" />
         {err && <Problem text={err} />}
-        <Field label="ชื่อที่ให้เรียก" id="nick"><div className="mk-input"><Ico n="user" size={20} /><input id="nick" value={name} onChange={(e) => setName(e.target.value)} placeholder="เช่น มุกกี้" autoComplete="nickname" /></div></Field>
-        <Field label="อีเมล" id="email"><div className="mk-input"><Ico n="mail" size={20} /><input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" autoComplete="email" /></div></Field>
+        <Field label="ชื่อที่ให้เรียก" id="nick"><div className="mk-input"><Ico n="user" size={22} /><input id="nick" value={name} onChange={(e) => setName(e.target.value)} placeholder="เช่น มุกกี้" autoComplete="nickname" /></div></Field>
+        <Field label="อีเมล" id="email"><div className="mk-input"><Ico n="mail" size={22} /><input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" autoComplete="email" /></div></Field>
         <Field label="รหัสผ่าน" id="pw"><Pw id="pw" value={pw} onChange={setPw} autoComplete="new-password" />
           <div className={'mk-strength' + (sc < 2 ? ' weak' : '')} aria-live="polite">{[1, 2, 3, 4].map((i) => <i key={i} className={i <= sc ? 'on' : ''} />)}<span>{labels[sc]}</span></div>
           <p className="mk-help">{pw.length < 6 ? 'ใช้อย่างน้อย 6 ตัวอักษร' : sc < 4 ? 'เพิ่มสัญลักษณ์ หรือให้ยาวถึง 12 ตัวอักษร จะแข็งแรงขึ้น' : 'รหัสผ่านนี้แข็งแรงแล้ว'}</p></Field>
-        <label className="mk-check"><button type="button" role="checkbox" aria-checked={ok} aria-label="ยอมรับข้อกำหนด" onClick={() => setOk(!ok)}><Ico n="check" size={18} /></button>
+        <label className="mk-check"><button type="button" role="checkbox" aria-checked={ok} aria-label="ยอมรับข้อกำหนด" onClick={() => setOk(!ok)}><Ico n="check" size={22} /></button>
           <span>ฉันยอมรับข้อกำหนดการใช้งานและนโยบายความเป็นส่วนตัว</span></label>
         <button className="mk-btn wide" disabled={!valid || busy}>{busy ? 'กำลังสมัคร…' : 'สมัครเลย'}</button>
         <p className="mk-foot">มีบัญชีแล้ว? <Link to="/login"><b>เข้าสู่ระบบ</b></Link></p>

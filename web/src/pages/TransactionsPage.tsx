@@ -62,7 +62,7 @@ export default function TransactionsPage() {
       </header>
 
       <div className="tx-filters">
-      <div className="mk-search"><Ico n="search" size={20} /><input value={text} onChange={(e) => onText(e.target.value)} placeholder="ค้นหารายการหรือหมวด" aria-label="ค้นหา" />
+      <div className="mk-search"><Ico n="search" size={22} /><input value={text} onChange={(e) => onText(e.target.value)} placeholder="ค้นหารายการหรือหมวด" aria-label="ค้นหา" />
         {text && <button className="clear" onClick={() => { setText(''); setDebounced('') }} aria-label="ล้างคำค้น"><Ico n="x" size={18} /></button>}</div>
 
       <Seg label="ประเภท" value={kind} onChange={(k) => { setKind(k); setCat('') }} options={[['', 'ทั้งหมด'], ['income', 'รายรับ'], ['expense', 'รายจ่าย']]} />

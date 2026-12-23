@@ -63,7 +63,7 @@ function ChatBody({ chat }: { chat: NonNullable<ReturnType<typeof useAuth>['api'
           <h2>มุกิมันนี่</h2>
           <small>นักบัญชีส่วนตัว</small>
         </div>
-        {messages.length > 0 && <button type="button" className="mk-iconbtn" onClick={reset} aria-label="New chat"><Ico n="newchat" size={20} /></button>}
+        {messages.length > 0 && <button type="button" className="mk-iconbtn" onClick={reset} aria-label="New chat"><Ico n="newchat" size={22} /></button>}
       </div>
       <p className="chat-note">แชทนี้ไม่ถูกบันทึก ปิดแล้วหายหมด · AI เห็นสรุปรายรับรายจ่ายและแผนออมของคุณ · ไม่ใช่นักวางแผนการเงินมืออาชีพ</p>
 
@@ -104,8 +104,8 @@ function ChatBody({ chat }: { chat: NonNullable<ReturnType<typeof useAuth>['api'
             aria-label="ข้อความ" autoFocus enterKeyHint="send" />
         </label>
         {busy
-          ? <button type="button" className="mk-iconbtn chat-send" onClick={stop} aria-label="หยุด"><Ico n="x" size={20} /></button>
-          : <button type="submit" className="mk-iconbtn chat-send" disabled={!ready || !text.trim()} aria-label="ส่ง"><Ico n="send" size={20} /></button>}
+          ? <button type="button" className="mk-iconbtn chat-send" onClick={stop} aria-label="หยุด"><Ico n="x" size={22} /></button>
+          : <button type="submit" className="mk-iconbtn chat-send" disabled={!ready || !text.trim()} aria-label="ส่ง"><Ico n="send" size={22} /></button>}
       </form>
     </div>
   )

@@ -3,7 +3,7 @@ import { motion } from 'motion/react'
 import { useMemo } from 'react'
 import { compareMonths } from '../lib/compare'
 import { useAuth } from '../lib/auth'
-import { addMonths, baht, monthLabel, todayISO } from '../lib/format'
+import { addMonths, baht, daysInMonth, monthLabel, todayISO } from '../lib/format'
 import { Mukky } from './Mukky'
 import { CatIcon } from './Ui'
 
@@ -16,7 +16,21 @@ export function MonthCompare({ month }: { month: string }) {
   const cur = useQuery({ queryKey: ['cmp-tx', month], queryFn: () => api.transactions({ month }) })
   const prev = useQuery({ queryKey: ['cmp-tx', prevMonth], queryFn: () => api.transactions({ month: prevMonth }) })
   const c = useMemo(() => (cur.data && prev.data ? compareMonths(month, todayISO(), cur.data, prev.data) : null), [cur.data, prev.data, month])
-  if (!c) return null
+  if (!c) {
+    // nothing spent last month in that span: say so instead of hiding the card
+    const today = todayISO()
+    if (!cur.data || !prev.data || month > today.slice(0, 7)) return null
+    const upto = Math.min(month === today.slice(0, 7) ? Number(today.slice(8)) : 31, daysInMonth(prevMonth))
+    return (
+      <section className="sum-sec" aria-label="เทียบกับเดือนก่อน">
+        <h2>เทียบกับเดือนก่อน</h2>
+        <div className="cmp-card"><div className="cmp-head">
+          <Mukky pose="face-smile" move size={72} />
+          <div><b>ยังไม่มีข้อมูลให้เทียบ</b><small>{monthLabel(prevMonth)} ไม่มีรายจ่ายใน{upto === 1 ? 'วันที่ 1' : `ช่วงวันที่ 1–${upto}`}</small></div>
+        </div></div>
+      </section>
+    )
+  }
 
   const more = c.diff > 0, same = c.diff === 0
   const top = c.changes.slice(0, 2)

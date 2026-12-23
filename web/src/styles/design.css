@@ -84,12 +84,13 @@ b { font-weight: 600; }
 .mk-field { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .mk-field > label { font-weight: 600; font-size: 15px; line-height: 27px; }
 .mk-input, .mk-search { display: flex; align-items: center; gap: 12px; min-height: 58px; padding: 0 18px; border-radius: var(--r-field); background: var(--shell); box-shadow: inset 0 0 0 2px transparent; transition: background .2s, box-shadow .2s; }
-.mk-input > .mk-ui, .mk-search > .mk-ui { color: var(--ink-2); }
+/* Edge draws its own show-password button next to ours */
+.mk-input input::-ms-reveal, .mk-input input::-ms-clear { display: none; }
 .mk-input input, .mk-search input { flex: 1; min-width: 0; height: 56px; border: 0; background: transparent; outline: 0; font-size: 17px; }
 .mk-input input::placeholder, .mk-search input::placeholder { color: var(--ink-2); opacity: 1; }
 .mk-input:focus-within, .mk-search:focus-within { background: var(--white); box-shadow: inset 0 0 0 2px var(--ink); }
 .mk-input.err { background: var(--red-wash); box-shadow: inset 0 0 0 2px var(--red); }
-.mk-input .eye, .mk-search .clear { display: grid; place-items: center; flex: none; width: 44px; height: 44px; margin-right: -12px; border-radius: 50%; color: var(--ink-2); }
+.mk-input .eye, .mk-search .clear { display: grid; place-items: center; flex: none; width: 44px; height: 44px; margin-right: -12px; border-radius: 50%; }
 .mk-help { font-size: 14px; line-height: 20px; color: var(--ink-2); }
 .mk-help.err { color: var(--red); font-weight: 600; }
 .mk-amount { display: flex; align-items: baseline; justify-content: center; gap: 6px; cursor: text; }
@@ -104,6 +105,7 @@ b { font-weight: 600; }
 @supports (field-sizing: content) { .mk-amount input { width: auto; min-width: 1ch; } }
 .mk-check { display: flex; gap: 12px; align-items: flex-start; font-size: 16px; line-height: 25px; cursor: pointer; }
 .mk-check button { display: grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 9px; background: var(--shell); box-shadow: inset 0 0 0 2px var(--ink-2); color: transparent; }
+.mk-check .mk-ui { stroke-width: 3; }
 .mk-check button[aria-checked=true] { background: var(--ink); box-shadow: none; color: var(--white); }
 
 /* ===== progress and loading ===== */
@@ -123,7 +125,7 @@ body:has(.auth-page) .toast-host { bottom: 28px; }
 /* ===== sheet: rises from the bottom edge on phones, a centred window from 700px ===== */
 .sheet-root { position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-end; justify-content: center; }
 .sheet-scrim { position: absolute; inset: 0; background: rgba(51, 9, 31, .62); }
-.sheet { position: relative; width: 100%; max-height: 94dvh; overflow-y: auto; background: var(--white); border-radius: 32px 32px 0 0; padding-bottom: env(safe-area-inset-bottom); box-shadow: var(--float); overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--petal) transparent; }
+.sheet { position: relative; width: 100%; max-height: calc(100dvh - 44px); overflow-y: auto; background: var(--white); border-radius: 32px 32px 0 0; padding-bottom: env(safe-area-inset-bottom); box-shadow: var(--float); overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--petal) transparent; }
 .sheet-grab { position: sticky; top: 0; z-index: 2; display: grid; place-items: center; height: 26px; background: var(--white); cursor: grab; touch-action: none; }
 .sheet-grab i { width: 44px; height: 5px; border-radius: 3px; background: var(--petal); }
 .sheet-x { position: absolute; top: 24px; right: 16px; z-index: 3; }
@@ -142,7 +144,7 @@ body:has(.auth-page) .toast-host { bottom: 28px; }
 
 @media (min-width: 700px) {
   .sheet-root { align-items: center; padding: 40px; }
-  .sheet { max-width: 540px; max-height: 90dvh; border-radius: 36px; }
+  .sheet { max-width: 540px; max-height: calc(100dvh - 80px); border-radius: 36px; }
   .sheet-grab { height: 28px; cursor: default; touch-action: auto; } .sheet-grab i { display: none; }
   .sheet-x { top: 22px; right: 22px; }
   .sheet-body { gap: 20px; padding: 4px 36px 36px; }

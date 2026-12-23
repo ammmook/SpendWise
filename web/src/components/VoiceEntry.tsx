@@ -16,8 +16,6 @@ const getSR = (): (new () => Rec) | undefined => {
 
 interface Props { categories: Category[]; accounts: Account[]; onApply: (d: VoiceDraft) => void; onCancel: () => void }
 
-const TIPS = ['กาแฟ 65 บาท', 'เงินเดือนเข้า 30000', 'ค่าแท็กซี่ 120 จากเงินสด']
-
 /** Speak-to-add panel, in its own window over the add page. Listens → transcript → parsed chips → confirm. */
 export function VoiceEntry({ categories, accounts, onApply, onCancel }: Props) {
   const [listening, setListening] = useState(false)
@@ -37,7 +35,7 @@ export function VoiceEntry({ categories, accounts, onApply, onCancel }: Props) {
   const acc = accounts.find((a) => a.id === accId)
   const ready = Number(amountStr) > 0
   const stop = () => { recRef.current?.stop(); setListening(false) }
-  // typing or picking an example takes over from the microphone
+  // typing takes over from the microphone
   const changeText = (v: string) => { if (recRef.current) recRef.current.onresult = null; stop(); setText(v); setOv({}); setPick(null) }
 
   const start = () => {
@@ -68,12 +66,6 @@ export function VoiceEntry({ categories, accounts, onApply, onCancel }: Props) {
         <label htmlFor="vt">ที่ฟังได้</label>
         <div className="mk-input"><input id="vt" value={text} placeholder="เช่น “ข้าวมันไก่ 60 บาท”" onChange={(e) => changeText(e.target.value)} /></div>
       </div>
-      {!done && (
-        <div className="mk-field">
-          <b className="lab">ลองพูด</b>
-          <div className="vr-meta tips">{TIPS.map((t) => <button type="button" key={t} className="mk-chip" onClick={() => changeText(t)}>{t}</button>)}</div>
-        </div>
-      )}
 
       <AnimatePresence>
         {done && (
