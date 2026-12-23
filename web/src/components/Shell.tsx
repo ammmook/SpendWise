@@ -1,13 +1,13 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { motion } from 'motion/react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { NavLink, useLocation, useOutlet, useSearchParams } from 'react-router-dom'
+import { Link, NavLink, useLocation, useOutlet, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
 import { baht, todayISO } from '../lib/format'
 import type { Tx } from '../lib/types'
 import { AddSheet } from './AddSheet'
 import { ChatSheet } from './ChatSheet'
-import { MukiAvatar } from './MukiAvatar'
+import { Mukky } from './Mukky'
 import { Ico, Money } from './Ui'
 
 const TABS = [
@@ -16,9 +16,19 @@ const TABS = [
   { to: '/summary', label: 'สรุปเดือน', icon: 'chart' },
   { to: '/me', label: 'ฉัน', icon: 'user' },
 ] as const
-const order = (p: string) => TABS.findIndex((t) => p.startsWith(t.to))
 
 export interface ShellCtx { openAdd(opts?: { date?: string }): void; editTx(t: Tx): void }
+
+/** Mukky keeps talking; the bubble in the corner says it is a chat. */
+const ChatFace = () => (
+  <span className="chat-face">
+    <Mukky pose="chat-talk" move size={54} />
+    <i><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+      <path fill="#fff" d="M12 3.5c5.2 0 9.3 3.5 9.3 8s-4.1 8-9.3 8c-.9 0-1.8-.1-2.6-.3l-4.2 2.2c-.5.3-1-.2-.9-.7l.7-3.7C3.4 15.6 2.7 13.6 2.7 11.5c0-4.5 4.1-8 9.3-8z" />
+      <g fill="var(--ink)"><circle cx="7.8" cy="11.5" r="1.5" /><circle cx="12" cy="11.5" r="1.5" /><circle cx="16.2" cy="11.5" r="1.5" /></g>
+    </svg></i>
+  </span>
+)
 
 export function Shell() {
   const loc = useLocation()
@@ -41,24 +51,17 @@ export function Shell() {
   void month
 
   const nav = (cls: string) => TABS.map((t) => (
-    <NavLink key={t.to} to={t.to} className={({ isActive }) => cls + (isActive ? ' on' : '')}>
-      {cls === 'mk-nav-it' ? <span className="nav-ico">{order(loc.pathname) === TABS.indexOf(t) && <motion.i layoutId="navpill" className="nav-pill" transition={{ type: 'spring', stiffness: 500, damping: 34 }} />}<Ico n={t.icon} size={22} /></span> : <Ico n={t.icon} size={22} />}
-      {t.label}
-    </NavLink>
+    <NavLink key={t.to} to={t.to} className={({ isActive }) => cls + (isActive ? ' on' : '')}><Ico n={t.icon} size={24} />{t.label}</NavLink>
   ))
 
   return (
     <div className="app">
       <aside className="side" aria-label="เมนูหลัก">
-        <div className="side-logo"><span className="logo-dot" />Mukky Money</div>
-        <button className="mk-btn wide" onClick={() => ctx.openAdd()}><Ico n="plus" size={20} />เพิ่มรายการ</button>
+        <Link to="/day" className="side-logo" aria-label="Mukky Money หน้ารายวัน"><Mukky pose="face-smile" size={48} /><span>Mukky Money</span></Link>
+        <button className="mk-btn wide side-add" onClick={() => ctx.openAdd()} aria-label="เพิ่มรายการ"><Ico n="plus" size={26} /><span>เพิ่มรายการ</span></button>
         <nav className="side-nav">{nav('dnav')}</nav>
-        {api.chat && <button type="button" className="mk-btn sec wide" onClick={() => setChatOpen(true)}><MukiAvatar size={28} />คุยกับมุกิมันนี่</button>}
-        <div className="side-bal">
-          <small>คงเหลือเดือนนี้</small>
-          <b>{sum.data ? <Money value={sum.data.balance} /> : baht(0)}</b>
-          {sum.data && <div className="mk-prog"><i style={{ width: `${Math.min(sum.data.spentPercent, 100)}%` }} /></div>}
-        </div>
+        {api.chat && <button type="button" className="side-chat" onClick={() => setChatOpen(true)} aria-label="คุยกับมุกิมันนี่"><ChatFace /><span>คุยกับมุกิมันนี่</span></button>}
+        <Link to="/summary" className="side-bal">คงเหลือเดือนนี้<b>{sum.data ? <Money value={sum.data.balance} /> : baht(0)}</b></Link>
       </aside>
 
       <main className="main">
@@ -68,11 +71,11 @@ export function Shell() {
         </motion.div>
       </main>
 
-      {api.chat && <button type="button" className="chat-fab" onClick={() => setChatOpen(true)} aria-label="คุยกับมุกิมันนี่"><MukiAvatar size={42} className="muki-float" /></button>}
+      {api.chat && <button type="button" className="chat-fab" onClick={() => setChatOpen(true)} aria-label="คุยกับมุกิมันนี่"><ChatFace /></button>}
 
       <nav className="mk-nav bottom" aria-label="เมนูหลัก">
         {nav('mk-nav-it').slice(0, 2)}
-        <motion.button className="mk-fab" onClick={() => ctx.openAdd()} aria-label="เพิ่มรายการ" whileTap={{ scale: 0.88, rotate: 90 }} whileHover={{ scale: 1.05 }}><Ico n="plus" size={28} /></motion.button>
+        <motion.button className="mk-fab" onClick={() => ctx.openAdd()} aria-label="เพิ่มรายการ" whileTap={{ scale: 0.88, rotate: 90 }} whileHover={{ scale: 1.05 }}><Ico n="plus" size={26} /></motion.button>
         {nav('mk-nav-it').slice(2)}
       </nav>
 
