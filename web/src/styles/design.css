@@ -131,11 +131,12 @@ body:has(.auth-page) .toast-host { bottom: 28px; }
 .sheet-body > .title, .sheet-body > div:first-child > .title { padding-right: 52px; }
 /* "are you sure?" */
 .sheet-body.confirm, .cfm { align-items: center; text-align: center; gap: 8px; }
-.sheet:has(> .confirm) .sheet-x { display: none; }
+.sheet:has(> .confirm:not(.keep-x)) .sheet-x { display: none; }
 .sheet-body.confirm img, .cfm img { margin: -4px 0 -2px; }
 .sheet-body.confirm > .title, .cfm .title { padding: 0; font-size: 26px; line-height: 38px; }
 .sheet-body.confirm .muted, .cfm .muted { max-width: 380px; font-size: 17px; line-height: 27px; }
 .cfm { padding: 26px 20px calc(24px + env(safe-area-inset-bottom)); }
+.ask-btns .mk-btn { padding: 0 12px; }
 .ask-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; margin-top: 14px; }
 
 @media (min-width: 700px) {

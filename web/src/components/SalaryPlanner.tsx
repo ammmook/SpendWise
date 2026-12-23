@@ -66,13 +66,13 @@ export function SalaryPlanner() {
   return (
     <>
       {/* collapsed entry: tap to open the planner */}
-      <motion.button type="button" className="mk-card2 sp-entry" onClick={() => { setVal(saved ? String(saved) : ''); setOpen(true) }} whileTap={{ scale: 0.98 }} aria-label="วางแผนเงินเดือนสูตร 50-30-20">
-        <CatIcon k="salary" size={52} title="เงินเดือน" />
+      <motion.button type="button" className="sp-entry" onClick={() => { setVal(saved ? String(saved) : ''); setOpen(true) }} whileTap={{ scale: 0.98 }} aria-label="วางแผนเงินเดือนสูตร 50-30-20">
+        <CatIcon k="salary" size={84} title="เงินเดือน" />
         <span className="sp-entry-t">
           <b>วางแผนเงินเดือน</b>
           <small>{saved ? `เงินเดือน ${baht(saved)} · ออมเดือนละ ${baht(p.savings)}` : 'แตะเพื่อกรอกเงินเดือน แล้วดูสูตร 50-30-20'}</small>
         </span>
-        <Ico n="right" size={20} />
+        <Ico n="right" size={24} />
       </motion.button>
 
       <Sheet open={open} onClose={() => setOpen(false)} title="วางแผนเงินเดือน">

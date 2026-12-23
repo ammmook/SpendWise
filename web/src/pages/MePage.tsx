@@ -3,6 +3,7 @@ import { motion } from 'motion/react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { AccountsSheet } from '../components/AccountsSheet'
+import { Mukky } from '../components/Mukky'
 import { RecurringSheet } from '../components/RecurringSheet'
 import { SalaryPlanner } from '../components/SalaryPlanner'
 import { Sheet } from '../components/Sheet'
@@ -49,30 +50,34 @@ export default function MePage() {
 
   return (
     <div className="page">
-      <motion.div className="mk-prof" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}>
-        <div className="mk-avatar">
-          <svg viewBox="0 0 64 64" width="104" height="104" role="img" aria-label="รูปโปรไฟล์"><rect width="64" height="64" rx="22" fill="#FFE9F2" />
-            <circle cx="32" cy="34" r="19" fill="#fff" stroke="#FFB0CC" strokeWidth="2.5" /><circle cx="25.5" cy="32" r="2.2" fill="#2B2350" /><circle cx="38.5" cy="32" r="2.2" fill="#2B2350" />
-            <ellipse cx="21" cy="38" rx="3.2" ry="2" fill="#FF7BA9" opacity=".55" /><ellipse cx="43" cy="38" rx="3.2" ry="2" fill="#FF7BA9" opacity=".55" />
-            <path d="M27.5 39q4.5 4.8 9 0" fill="none" stroke="#2B2350" strokeWidth="2" strokeLinecap="round" /></svg>
-          <button onClick={() => open('name', p?.displayName)} aria-label="แก้ไขชื่อ"><Ico n="pen" size={18} /></button>
-        </div>
-        <b>{p?.displayName ?? '…'}</b><span>{p?.email}</span>
-      </motion.div>
-
-      <SalaryPlanner />
-
-      <div className="me-groups">
-        <div className="mk-menu">
+      <header className="mk-head"><h1 className="title" style={{ margin: 0 }}>ฉัน</h1></header>
+      <div className="me-grid">
+        <motion.section className="mk-prof" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}>
+          <Mukky pose="face-wink" move pet size={250} alt="รูปโปรไฟล์" />
+          <h2><button onClick={() => open('name', p?.displayName)} aria-label={`แก้ไขชื่อ ${p?.displayName ?? ''}`} title="แก้ไขชื่อ">{p?.displayName ?? '…'}</button></h2>
+          <span>{p?.email}</span>
+          {p?.stats && (
+            <div className="mk-grid2">
+              <div className="mk-stat"><div className="mk-stat-top">รายการเดือนนี้</div><div className="mk-stat-num">{p.stats.transactionsThisMonth}</div></div>
+              <div className="mk-stat"><div className="mk-stat-top">จดไว้ทั้งหมด</div><div className="mk-stat-num">{p.stats.daysRecorded} วัน</div></div>
+            </div>
+          )}
+        </motion.section>
+        <div className="me-right">
+        <SalaryPlanner />
+        <section>
+          <h2>การเงินของฉัน</h2>
           <Row icon="wallet" label="บัญชีของฉัน" value={`${accounts.length} บัญชี`} onClick={() => setAccOpen(true)} />
-          <Row icon="day" label="รายการประจำ" value={`${rules.length} รายการ`} onClick={() => setRcOpen(true)} />
+          <Row icon="repeat" label="รายการประจำ" value={`${rules.length} รายการ`} onClick={() => setRcOpen(true)} />
           <Row icon="tag" label="หมวดหมู่" value={`${cats.data?.length ?? 12} หมวด`} onClick={() => toast({ tone: 'info', text: 'หมวดหมู่เริ่มต้น 12 หมวด แก้ไขเองได้เร็วๆ นี้' })} />
           <Row icon="download" label="ส่งออก Excel" value={exp.isPending ? 'กำลังสร้าง…' : isDemo ? 'CSV เดือนนี้' : 'เดือนนี้'} onClick={() => exp.mutate()} />
-        </div>
-        <div className="mk-menu">
+        </section>
+        <section>
+          <h2>บัญชีผู้ใช้</h2>
           <Row icon="user" label="ข้อมูลส่วนตัว" onClick={() => open('name', p?.displayName)} />
           <Row icon="lock" label="เปลี่ยนรหัสผ่าน" onClick={() => { setCurPw(''); open('password') }} />
-          <button className="mk-row out" onClick={() => open('logout')}><span className="ico"><Ico n="logout" size={20} /></span>ออกจากระบบ</button>
+          <button className="mk-row out" onClick={() => open('logout')}><span className="ico"><Ico n="logout" size={24} /></span>ออกจากระบบ</button>
+        </section>
         </div>
       </div>
 
@@ -88,17 +93,20 @@ export default function MePage() {
       <Sheet open={edit === 'password'} onClose={() => setEdit(null)} title="เปลี่ยนรหัสผ่าน">
         <form className="sheet-body" onSubmit={(e) => { e.preventDefault(); curPw && val.length >= 6 && pw.mutate() }}>
           <h2 className="title" style={{ margin: 0 }}>เปลี่ยนรหัสผ่าน</h2>
-          <div className="mk-field"><label htmlFor="cpw">รหัสผ่านปัจจุบัน</label><div className="mk-input"><input id="cpw" type="password" value={curPw} autoComplete="current-password" onChange={(e) => setCurPw(e.target.value)} autoFocus /></div></div>
-          <div className="mk-field"><label htmlFor="npw">รหัสผ่านใหม่</label><div className="mk-input"><input id="npw" type="password" value={val} placeholder="อย่างน้อย 6 ตัวอักษร" autoComplete="new-password" onChange={(e) => setVal(e.target.value)} /></div></div>
+          <div className="mk-field"><label htmlFor="cpw">รหัสผ่านปัจจุบัน</label><div className="mk-input"><Ico n="lock" size={20} /><input id="cpw" type="password" value={curPw} autoComplete="current-password" onChange={(e) => setCurPw(e.target.value)} autoFocus /></div></div>
+          <div className="mk-field"><label htmlFor="npw">รหัสผ่านใหม่</label><div className="mk-input"><Ico n="lock" size={20} /><input id="npw" type="password" value={val} placeholder="อย่างน้อย 6 ตัวอักษร" autoComplete="new-password" onChange={(e) => setVal(e.target.value)} /></div></div>
           <button className="mk-btn wide" disabled={!curPw || val.length < 6 || pw.isPending}>{pw.isPending ? 'กำลังบันทึก…' : 'บันทึกเลย'}</button>
         </form>
       </Sheet>
       <Sheet open={edit === 'logout'} onClose={() => setEdit(null)} title="ออกจากระบบ">
-        <div className="sheet-body">
+        <div className="sheet-body confirm keep-x">
+          <Mukky pose="face-sleep" move size={132} />
           <h2 className="title" style={{ margin: 0 }}>ออกจากระบบ?</h2>
           <p className="muted" style={{ margin: 0 }}>ข้อมูลของคุณยังอยู่ครบ กลับมาเข้าสู่ระบบได้ทุกเมื่อ</p>
-          <button className="mk-btn wide danger" onClick={async () => { await signOut(); qc.clear(); nav('/login', { replace: true }) }}>ออกจากระบบ</button>
-          <button className="mk-btn soft wide" onClick={() => setEdit(null)}>อยู่ต่อก่อน</button>
+          <div className="ask-btns">
+            <button className="mk-btn soft" onClick={() => setEdit(null)}>อยู่ต่อก่อน</button>
+            <button className="mk-btn danger" onClick={async () => { await signOut(); qc.clear(); nav('/login', { replace: true }) }}>ออกจากระบบ</button>
+          </div>
         </div>
       </Sheet>
     </div>
@@ -107,7 +115,7 @@ export default function MePage() {
 
 function Row({ icon, label, value, onClick }: { icon: string; label: string; value?: string; onClick: () => void }) {
   return (
-    <button className="mk-row" onClick={onClick}><span className="ico"><Ico n={icon} size={20} /></span>{label}
+    <button className="mk-row" onClick={onClick}><span className="ico"><Ico n={icon} size={24} /></span>{label}
       <span className="val">{value}<Ico n="right" size={18} /></span></button>
   )
 }
