@@ -12,7 +12,7 @@ function Pick({ label, accounts, value, onChange }: { label: string; accounts: A
         {accounts.map((a) => (
           <button type="button" key={a.id} role="radio" aria-checked={value === a.id}
             className={'acc-chip' + (value === a.id ? ' on' : '')} onClick={() => onChange(a.id)}>
-            <PassbookIcon tone={a.tone} size={24} />{a.name}
+            <PassbookIcon tone={a.tone} size={34} />{a.name}
           </button>
         ))}
       </div>
@@ -41,26 +41,34 @@ export function TransferForm({ accounts, balances, onSave, onCancel }: {
         <button type="button" className="mk-iconbtn" onClick={onCancel} aria-label="กลับ"><Ico n="left" size={20} /></button>
         <h2 className="title" style={{ margin: 0 }}>โอนเงินระหว่างบัญชี</h2>
       </div>
-      <Pick label="จากบัญชี" accounts={accounts} value={from} onChange={pickFrom} />
-      <Pick label="ไปบัญชี" accounts={accounts} value={to} onChange={pickTo} />
-      <label className="mk-amount" onClick={(e) => e.currentTarget.querySelector('input')?.focus()}>
-        <span>฿</span>
-        <input inputMode="decimal" placeholder="0" value={amount} aria-label="จำนวนเงินที่โอน" style={{ color: n > 0 ? 'var(--ink)' : 'var(--ink-2)' }}
-          onChange={(e) => /^\d{0,9}(\.\d{0,2})?$/.test(e.target.value) && setAmount(e.target.value)} />
-      </label>
-      {short && <p className="mk-help err-text" role="status">บัญชีต้นทางมีแค่ {baht(Math.max(balances[from] ?? 0, 0))} โอนได้ แต่ยอดจะติดลบ</p>}
-      <div className="add-meta">
-        <label className="mk-chip txt date-chip">
-          <Ico n="day" size={18} />{date === todayISO() ? 'วันนี้' : dayShort(date)}
-          <input type="date" className="date-over" value={date} aria-label="วันที่โอน" onChange={(e) => e.target.value && setDate(e.target.value)} />
-        </label>
+      <div className="duo">
+        <div className="form-col">
+          <label className={'mk-amount big' + (amount.length > 9 ? ' xlong' : amount.length > 7 ? ' long' : '')} onClick={(e) => e.currentTarget.querySelector('input')?.focus()}>
+            <span>฿</span>
+            <input inputMode="decimal" placeholder="0" value={amount} aria-label="จำนวนเงินที่โอน"
+              onChange={(e) => /^\d{0,9}(\.\d{0,2})?$/.test(e.target.value) && setAmount(e.target.value)} />
+          </label>
+          {short && <p className="mk-note" role="status">บัญชีต้นทางมีแค่ {baht(Math.max(balances[from] ?? 0, 0))} โอนได้ แต่ยอดจะติดลบ</p>}
+          <Field label="วันที่โอน">
+            <div className="acc-row">
+              <label className="mk-chip on date-chip">
+                <Ico n="day" size={18} />{date === todayISO() ? 'วันนี้' : dayShort(date)}
+                <input type="date" className="date-over" value={date} aria-label="วันที่โอน" onChange={(e) => e.target.value && setDate(e.target.value)} />
+              </label>
+            </div>
+          </Field>
+        </div>
+        <div className="form-col">
+          <Pick label="จากบัญชี" accounts={accounts} value={from} onChange={pickFrom} />
+          <Pick label="ไปบัญชี" accounts={accounts} value={to} onChange={pickTo} />
+          <Field label="โน้ต (ไม่บังคับ)">
+            <div className="mk-input"><input value={note} maxLength={40} placeholder="เช่น ถอนเงินสดใช้ในสัปดาห์นี้" onChange={(e) => setNote(e.target.value)} /></div>
+          </Field>
+        </div>
       </div>
-      <Field label="โน้ต (ไม่บังคับ)">
-        <div className="mk-input"><Ico n="pen" size={20} /><input value={note} maxLength={40} placeholder="เช่น ถอนเงินสดใช้ในสัปดาห์นี้" onChange={(e) => setNote(e.target.value)} /></div>
-      </Field>
-      <div className="add-foot">
-        <p className="mk-help" aria-live="polite">{tried && missing ? <span className="err-text">{missing}</span> : ' '}</p>
+      <div className="add-acts">
         <button className="mk-btn wide" type="submit">โอนเลย</button>
+        <p className="mk-help" aria-live="polite">{tried && missing && <span className="err-text">{missing}</span>}</p>
       </div>
     </form>
   )

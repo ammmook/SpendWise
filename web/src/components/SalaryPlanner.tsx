@@ -16,33 +16,37 @@ const PARTS = [
 
 function Plan({ salary }: { salary: number }) {
   const p = planSalary(salary)
-  const R = 62, C = 2 * Math.PI * R, GAP = 4
+  const R = 66, C = 2 * Math.PI * R, GAP = 4
   let acc = 0
   return (
-    <div aria-live="polite">
+    <div className="sp-plan" aria-live="polite">
+      <div className="duo">
+      <div>
       <p className="sp-lead">ตามสูตร 50-30-20 เงินเดือน <b>{baht(p.salary)}</b> คุณควรแบ่งดังนี้</p>
       <div className="sp-donut" role="img" aria-label={`จำเป็น ${baht(p.needs)} อยากได้ ${baht(p.wants)} ออม ${baht(p.savings)}`}>
-        <svg width="160" height="160" viewBox="0 0 160 160" style={{ transform: 'rotate(-90deg)' }}>
-          <circle cx="80" cy="80" r={R} fill="none" stroke="var(--shell)" strokeWidth="18" />
+        <svg width="220" height="220" viewBox="0 0 160 160" style={{ transform: 'rotate(-90deg)' }}>
+          <circle cx="80" cy="80" r={R} fill="none" stroke="var(--shell)" strokeWidth="20" />
           {PARTS.map((x, i) => {
             const len = (PLAN_SPLIT[x.k] / 100) * C, off = acc
             acc += len
-            return <motion.circle key={x.k} cx="80" cy="80" r={R} fill="none" stroke={x.col} strokeWidth="18" strokeDashoffset={-off}
+            return <motion.circle key={x.k} cx="80" cy="80" r={R} fill="none" stroke={x.col} strokeWidth="20" strokeDashoffset={-off}
               initial={{ strokeDasharray: `0 ${C}` }} animate={{ strokeDasharray: `${len - GAP} ${C}` }} transition={{ delay: 0.1 * i, duration: 0.7, ease: [0.22, 1, 0.36, 1] }} />
           })}
         </svg>
-        <div className="sp-donut-c"><small>ออมเดือนละ</small><b>{baht(p.savings)}</b></div>
+        <div className="sp-donut-c"><small>ออมเดือนละ</small><b className={baht(p.savings).length > 10 ? 'long' : ''}>{baht(p.savings)}</b></div>
+      </div>
       </div>
       <div className="sp-rows">
         {PARTS.map((x, i) => (
           <motion.div key={x.k} className="sp-row" style={{ background: x.tint }} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 + i * 0.06 }}>
-            <CatIcon k={x.art} size={48} title={x.label} />
+            <CatIcon k={x.art} size={60} title={x.label} />
             <div className="sp-txt"><b>{x.label} {PLAN_SPLIT[x.k]}%</b><small>{x.hint}</small></div>
             <div className="sp-amt">{baht(p[x.k])}</div>
           </motion.div>
         ))}
       </div>
-      <p className="sp-tip">เดือนนี้ใช้จ่ายได้ประมาณวันละ <b>{baht(p.perDay)}</b> (จำเป็น + อยากได้) ที่เหลือเก็บเข้ากระปุกเลย</p>
+      </div>
+      <p className="mk-note">เดือนนี้ใช้จ่ายได้ประมาณวันละ <b>{baht(p.perDay)}</b> (จำเป็น + อยากได้) ที่เหลือเก็บเข้ากระปุกเลย</p>
     </div>
   )
 }
@@ -75,14 +79,14 @@ export function SalaryPlanner() {
         <Ico n="right" size={24} />
       </motion.button>
 
-      <Sheet open={open} onClose={() => setOpen(false)} title="วางแผนเงินเดือน">
+      <Sheet open={open} onClose={() => setOpen(false)} title="วางแผนเงินเดือน" kind={n > 0 ? 'wide' : ''}>
         <form className="sheet-body" onSubmit={(e) => { e.preventDefault(); n > 0 && save.mutate(n) }}>
           <div><h2 className="title" style={{ margin: 0 }}>วางแผนเงินเดือน</h2><span className="muted">สูตร 50-30-20</span></div>
           <div className="mk-field">
             <label htmlFor="salary">เงินเดือนของคุณ (บาท)</label>
-            <div className="mk-input"><span>฿</span><input id="salary" inputMode="decimal" value={val} placeholder="เช่น 30000" autoFocus onChange={(e) => change(e.target.value)} /></div>
+            <div className="mk-input sp-input"><span>฿</span><input id="salary" inputMode="decimal" value={val} placeholder="เช่น 30000" autoFocus onChange={(e) => change(e.target.value)} /></div>
           </div>
-          {n > 0 ? <Plan salary={n} /> : <p className="sp-empty">กรอกเงินเดือน แล้วเราจะคำนวณให้ว่าควรใช้และออมเท่าไหร่</p>}
+          {n > 0 ? <Plan salary={n} /> : <div className="sp-empty"><CatIcon k="salary" size={170} title="" /><p>กรอกเงินเดือน แล้วเราจะคำนวณให้ว่าควรใช้และออมเท่าไหร่</p></div>}
           <button className="mk-btn wide" disabled={!(n > 0) || n === saved || save.isPending}>{save.isPending ? 'กำลังบันทึก…' : n === saved && saved ? 'บันทึกแล้ว' : 'บันทึกเลย'}</button>
         </form>
       </Sheet>

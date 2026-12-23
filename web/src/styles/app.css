@@ -95,6 +95,7 @@
 .empty-day b, .mk-state h2, .acc-empty b { font-family: var(--display); font-weight: 600; font-size: 24px; line-height: 36px; letter-spacing: -.02em; }
 .empty-day p, .mk-state p, .acc-empty p { max-width: 380px; color: var(--ink-2); }
 .empty-day .mk-illus, .mk-state .mk-illus { margin: -30px 0 -26px; }
+.acc-empty .mukky img { margin: -10px 0 -26px; } .acc-empty .mk-btn { min-width: 260px; margin-top: 14px; }
 .empty-day .mk-btn { margin-top: 10px; }
 .mk-state { padding: 40px 0; } .mk-state .acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 14px; }
 
@@ -223,8 +224,10 @@
 .acc-list, .rc-list { list-style: none; margin: 0; padding: 0; }
 .acc-list li + li, .rc-list li + li { border-top: 1px solid var(--line); }
 .acc-item { display: flex; align-items: center; gap: 14px; padding: 14px 0; }
+.acc-help { margin-top: 10px; font-size: 14px; }
+.acc-right, .form-col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 .acc-item .acc-save { background: var(--jade); color: var(--white); }
-.acc-item .mk-iconbtn:not(.acc-save):not(:hover) { background: transparent; }
+.acc-tr .mk-iconbtn:not(:hover), .acc-item .mk-iconbtn:not(.acc-save):not(:hover) { background: transparent; }
 .acc-dot { flex: none; border-radius: 18px; transition: transform .25s var(--spring); } .acc-dot:hover { transform: rotate(-7deg) scale(1.06); }
 .acc-main { flex: 1; min-width: 0; }
 .acc-main input { min-width: 0; border: 0; border-radius: 10px; outline: 0; font-weight: 600; } .acc-main input:focus-visible { box-shadow: 0 0 0 2px var(--ink); }
@@ -238,7 +241,7 @@
 .acc-open input { width: 84px; height: 30px; padding: 0 10px; background: var(--shell); font-family: var(--display); }
 .acc-total { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 18px 24px; border-radius: 24px; background: var(--yellow); font-weight: 600; }
 .acc-total b { font-size: 30px; line-height: 42px; }
-.acc-tr h3 { font-size: 17px; line-height: 27px; }
+.acc-tr h3 { font: inherit; font-weight: 600; font-size: 15px; line-height: 27px; letter-spacing: 0; }
 .acc-tr ul { list-style: none; margin: 0; padding: 0; }
 .acc-tr li { display: flex; align-items: center; gap: 10px; min-height: 60px; }
 .acc-tr .t { flex: 1; min-width: 0; } .acc-tr .t b, .acc-tr .t small { display: block; } .acc-tr .t small { font-size: 14px; line-height: 20px; color: var(--ink-2); }
@@ -252,21 +255,23 @@
 .rc-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
 .rc-day { height: 44px; border-radius: 14px; font-family: var(--display); font-weight: 600; font-size: 16px; }
 .rc-day:hover { background: var(--shell); } .rc-day.on { background: var(--ink); color: var(--white); }
-.rc-next { padding: 12px 18px; border-radius: 18px; background: var(--butter); font-size: 15px; line-height: 23px; }
+.add-acts .mk-grid2 .mk-btn { padding: 0 8px; font-size: 16px; white-space: nowrap; }
 
 /* ===== salary planner ===== */
 .sp-entry { display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px 22px 14px 14px; border-radius: 28px; background: var(--mist); text-align: left; transition: background .2s; }
 .sp-entry:hover { background: #c3eee2; }
 .sp-entry-t { flex: 1; min-width: 0; } .sp-entry-t b, .sp-entry-t small { display: block; }
 .sp-entry-t b { font-family: var(--display); font-size: 21px; line-height: 30px; } .sp-entry-t small { font-size: 15px; line-height: 22px; }
-.sp-empty { padding: 8px 0; text-align: center; color: var(--ink-2); }
-.sp-donut { position: relative; display: grid; place-items: center; margin: 14px 0; }
-.sp-donut-c { position: absolute; text-align: center; } .sp-donut-c small { display: block; font-size: 14px; line-height: 20px; } .sp-donut-c b { font-size: 21px; line-height: 30px; }
+.sp-input span, .sp-input input { font-family: var(--display); font-weight: 600; font-size: 22px; letter-spacing: -.03em; }
+.sp-empty { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; } .sp-empty p { max-width: 380px; color: var(--ink-2); }
+.sp-plan { display: flex; flex-direction: column; gap: 18px; } .sp-plan .duo { align-items: center; }
+.sp-lead { text-align: center; } .sp-lead b, .sp-plan .mk-note b { font-weight: 600; }
+.sp-donut { position: relative; display: grid; place-items: center; margin-top: 14px; }
+.sp-donut-c { position: absolute; text-align: center; } .sp-donut-c small { display: block; font-size: 15px; line-height: 22px; } .sp-donut-c b { font-size: 26px; line-height: 36px; } .sp-donut-c b.long { font-size: 20px; }
 .sp-rows { display: flex; flex-direction: column; gap: 10px; }
-.sp-row { display: flex; align-items: center; gap: 12px; padding: 12px 18px 12px 12px; border-radius: 24px; }
-.sp-txt { flex: 1; min-width: 0; } .sp-txt b, .sp-txt small { display: block; } .sp-txt small { font-size: 14px; line-height: 20px; }
+.sp-row { display: flex; align-items: center; gap: 10px; padding: 10px 16px 10px 8px; border-radius: 24px; } .sp-row .mk-ic { width: 54px; height: 54px; }
+.sp-txt { flex: 1; min-width: 0; } .sp-txt b, .sp-txt small { display: block; } .sp-txt b { font-size: 18px; } .sp-txt small { font-size: 14px; line-height: 20px; }
 .sp-amt { font-size: 18px; }
-.sp-tip { margin-top: 14px; padding: 12px 18px; border-radius: 18px; background: var(--shell); font-size: 15px; line-height: 23px; }
 
 /* ===== me ===== */
 .me-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: start; }
@@ -297,21 +302,18 @@
 .mk-foot { text-align: center; color: var(--ink-2); } .mk-foot b { color: var(--berry); }
 
 /* ===== AI chat ===== */
-.muki { display: block; flex: none; overflow: visible; }
-.muki-eyes { transform-box: fill-box; transform-origin: center; animation: muki-blink 4.5s infinite; }
-@keyframes muki-blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.12); } }
-.sheet-body.chat { gap: 12px; }
-.chat-head { display: flex; align-items: center; gap: 14px; padding-right: 52px; }
-.chat-who { flex: 1; min-width: 0; } .chat-who h2 { font-size: 24px; line-height: 34px; } .chat-who small { font-size: 15px; line-height: 22px; color: var(--ink-2); }
-.chat-new { display: inline-flex; align-items: center; flex: none; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: var(--r-pill); background: var(--shell); font-family: var(--display); font-weight: 600; font-size: 14px; white-space: nowrap; } .chat-new:hover { background: var(--petal); }
-.chat-note { font-size: 13px; line-height: 19px; color: var(--ink-2); }
-.chat-list { display: flex; flex-direction: column; gap: 14px; height: min(50dvh, 430px); margin: 0 -8px; padding: 4px 8px; overflow-y: auto; overscroll-behavior: contain; }
-.chat-empty { margin: auto 0; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
-.chat-hi { font-family: var(--display); font-weight: 600; font-size: 20px; line-height: 32px; }
-.chat-sugs { display: flex; flex-direction: column; gap: 8px; width: 100%; }
-.chat-sugs .mk-chip { min-height: 60px; padding: 8px 20px; border-radius: 30px; font-size: 16px; line-height: 23px; text-align: left; white-space: normal; }
-.chat-row { display: flex; align-items: flex-end; gap: 8px; } .chat-row.user { justify-content: flex-end; }
-.chat-msg { max-width: 88%; padding: 12px 18px; border-radius: 24px; font-size: 16px; line-height: 26px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.sheet-body.chat { gap: 12px; height: min(734px, calc(94dvh - 26px - env(safe-area-inset-bottom))); }
+.chat-head { display: flex; align-items: center; gap: 14px; padding-right: 52px; } .chat-head img { margin: -4px; }
+.chat-who { flex: 1; min-width: 0; } .chat-who h2 { font-size: 24px; line-height: 34px; } .chat-who small { display: block; font-size: 15px; line-height: 22px; color: var(--ink-2); }
+.chat-note { font-size: 14px; line-height: 21px; color: var(--ink-2); }
+.chat-list { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 14px; margin: 0 -8px; padding: 4px 8px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--petal) transparent; }
+.chat-empty { margin: auto 0; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
+.chat-empty .mukky img { margin: -24px 0 -22px; } .chat-empty h3 { font-size: 24px; line-height: 36px; }
+.chat-sugs { display: flex; flex-direction: column; gap: 8px; width: 100%; margin-top: 10px; }
+.chat-sugs button { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 4px 20px 4px 8px; border-radius: 30px; background: var(--shell); font-weight: 600; font-size: 16px; line-height: 23px; text-align: left; transition: background .2s; }
+.chat-sugs button:hover:not(:disabled) { background: var(--petal); } .chat-sugs button:disabled { color: var(--ink-2); cursor: wait; }
+.chat-row { display: flex; align-items: flex-end; gap: 8px; max-width: 88%; } .chat-row.user { align-self: flex-end; }
+.chat-msg { max-width: 100%; padding: 12px 18px; border-radius: 24px; font-size: 16px; line-height: 26px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .chat-msg.user { background: var(--ink); color: var(--white); border-bottom-right-radius: 8px; }
 .chat-msg.assistant { background: var(--shell); border-bottom-left-radius: 8px; }
 .chat-typing { display: inline-flex; gap: 6px; align-items: center; height: 26px; }
@@ -322,6 +324,7 @@
 .chat-form { display: grid; grid-template-columns: minmax(0, 1fr) 58px; gap: 10px; }
 .chat-input { border-radius: 29px; padding: 0 24px; }
 .chat-send { width: 58px; height: 58px; background: var(--pink); }
+.chat-err .mk-btn { flex: none; background: var(--white); }
 
 /* ===== tablet: icon rail, larger type ===== */
 @media (min-width: 700px) {
@@ -339,7 +342,6 @@
   .side-chat:hover { background: var(--petal); }
   .toast-host { left: 112px; bottom: 28px; }
   body:has(.auth-page) .toast-host { left: 16px; }
-
   .adding .side-add { background: var(--petal); }
   .adding .dnav.on:not(:hover) { background: transparent; color: var(--ink-2); }
   .sheet-root.full { left: calc(96px + env(safe-area-inset-left)); }
@@ -350,6 +352,8 @@
   .stage .mk-amount span { font-size: 40px; line-height: 60px; } .stage .mk-amount input { height: 112px; font-size: 72px; line-height: 110px; }
   .add-right .mk-cat { font-size: 15px; } .add-right .mk-cat .mk-ic { width: 72px; height: 72px; }
   .vstage img { width: 250px; height: 250px; }
+  .sheet-body.chat { height: min(692px, calc(90dvh - 28px)); }
+  .sp-row { gap: 14px; padding: 12px 20px 12px 14px; } .sp-row .mk-ic { width: 60px; height: 60px; } .sp-amt { font-size: 21px; }
   .page { max-width: 1256px; gap: 32px; padding: 32px 32px 56px; }
   .mk-head .title { font-size: 42px; line-height: 56px; }
   .mk-hero2 { min-height: 264px; margin-top: 56px; padding: 32px 34px; }

@@ -4,7 +4,7 @@ import { MAX_ACCOUNTS, TONES, useAccounts, type Account, type Tone } from '../li
 import { baht, dayShort } from '../lib/format'
 import { useAccountBalances, useLedger } from '../lib/ledger'
 import { Mukky } from './Mukky'
-import { PassbookArt, PassbookIcon } from './PassbookArt'
+import { PassbookIcon } from './PassbookArt'
 import { Sheet } from './Sheet'
 import { TransferForm } from './TransferForm'
 import { Ico } from './Ui'
@@ -30,7 +30,7 @@ function AccRow({ a, opening, balance, onSave, onDelete }: { a: Account; opening
   return (
     <>
       <button type="button" className="acc-dot" aria-label={`เปลี่ยนสีบัญชี ${a.name}`}
-        onClick={() => setTone(TONES[(TONES.indexOf(tone) + 1) % TONES.length])}><PassbookIcon tone={tone} size={52} /></button>
+        onClick={() => setTone(TONES[(TONES.indexOf(tone) + 1) % TONES.length])}><PassbookIcon tone={tone} size={60} /></button>
       <div className="acc-main">
         <div className="acc-name">
           <input value={name} maxLength={24} aria-label="ชื่อบัญชี" onChange={(e) => setName(e.target.value)}
@@ -38,7 +38,7 @@ function AccRow({ a, opening, balance, onSave, onDelete }: { a: Account; opening
           <Ico n="pen" size={15} className="acc-pen" />
         </div>
         <div className="acc-sub">
-          <span className={'acc-bal' + (balance !== undefined && balance < 0 ? ' neg' : '')}>คงเหลือ <b>{balance === undefined ? '…' : (balance < 0 ? '−' : '') + baht(balance)}</b></span>
+          <span className={'acc-bal' + (balance !== undefined && balance < 0 ? ' neg' : '')}>คงเหลือ <b>{balance === undefined ? '…' : (balance < 0 ? '-' : '') + baht(balance)}</b></span>
           <label className="acc-open">ตั้งต้น ฿
             <input inputMode="decimal" placeholder="0" value={open} aria-label={`ยอดตั้งต้น ${a.name}`}
               onChange={(e) => /^\d{0,9}(\.\d{0,2})?$/.test(e.target.value) && setOpen(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && save()} />
@@ -63,14 +63,14 @@ export function AccountsSheet({ open, onClose }: { open: boolean; onClose: () =>
   const target = accounts.find((a) => a.id === ask)
   const nameOf = (id: string) => accounts.find((a) => a.id === id)?.name ?? ''
   if (open && transfer) return (
-    <Sheet open={open} onClose={onClose} title="โอนเงินระหว่างบัญชี">
+    <Sheet open={open} onClose={onClose} title="โอนเงินระหว่างบัญชี" kind="wide">
       <TransferForm accounts={accounts} balances={balances} onCancel={() => setTransfer(false)}
         onSave={(t) => { ledger.addTransfer(t); setTransfer(false) }} />
     </Sheet>
   )
   if (open && target) return (
     <Sheet open={open} onClose={onClose} title="ลบบัญชี">
-      <div className="sheet-body confirm" role="alertdialog" aria-label={`ยืนยันลบบัญชี ${target.name}`}>
+      <div className="sheet-body confirm keep-x" role="alertdialog" aria-label={`ยืนยันลบบัญชี ${target.name}`}>
         <Mukky pose="face-worry" move size={132} />
         <h2 className="title" style={{ margin: 0 }}>ลบบัญชี “{target.name}” ใช่ไหม?</h2>
         <p className="muted" style={{ margin: 0, lineHeight: 1.55 }}>ประวัติรายรับ-รายจ่ายยังอยู่ครบ แต่ลบแล้วต้องสร้างบัญชีใหม่เอง</p>
@@ -82,7 +82,7 @@ export function AccountsSheet({ open, onClose }: { open: boolean; onClose: () =>
     </Sheet>
   )
   return (
-    <Sheet open={open} onClose={onClose} title="บัญชีของฉัน">
+    <Sheet open={open} onClose={onClose} title="บัญชีของฉัน" kind={accounts.length ? 'wide' : ''}>
       <div className="sheet-body">
         <div>
           <h2 className="title" style={{ margin: 0 }}>บัญชีของฉัน</h2>
@@ -90,11 +90,14 @@ export function AccountsSheet({ open, onClose }: { open: boolean; onClose: () =>
         </div>
         {accounts.length === 0 && (
           <motion.div className="acc-empty" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
-            <PassbookArt empty size={180} />
+            <Mukky pose="hold" move pet size={290} alt="ยังไม่มีบัญชี" />
             <b>ยังไม่มีบัญชี</b>
             <p>เพิ่มบัญชีเงินสด ธนาคาร หรือ e-wallet จะได้รู้ว่าเงินเข้า-ออกจากที่ไหน</p>
+            <button type="button" className="mk-btn" onClick={() => add()}><Ico n="plus" size={20} />เพิ่มบัญชีแรก</button>
           </motion.div>
         )}
+        {accounts.length > 0 && <div className="duo">
+        <div>
         <ul className="acc-list">
           <AnimatePresence initial={false}>
             {accounts.map((a) => (
@@ -105,10 +108,11 @@ export function AccountsSheet({ open, onClose }: { open: boolean; onClose: () =>
             ))}
           </AnimatePresence>
         </ul>
-        {accounts.length > 0 && (
-          <div className="acc-total"><span>รวมทุกบัญชี</span><b>{loading ? '…' : (total < 0 ? '−' : '') + baht(total)}</b></div>
-        )}
-        <button type="button" className="mk-btn wide" disabled={full} onClick={() => add()}><Ico n="plus" size={20} />{full ? `ครบ ${MAX_ACCOUNTS} บัญชีแล้ว` : accounts.length ? 'เพิ่มบัญชี' : 'เพิ่มบัญชีแรก'}</button>
+        <p className="mk-help acc-help">แตะสมุดเพื่อเปลี่ยนสี · แก้ชื่อหรือยอดตั้งต้นแล้วกดติ๊กถูกเพื่อบันทึก</p>
+        </div>
+        <div className="acc-right">
+          <div className="acc-total"><span>รวมทุกบัญชี</span><b>{loading ? '…' : (total < 0 ? '-' : '') + baht(total)}</b></div>
+        <button type="button" className="mk-btn wide" disabled={full} onClick={() => add()}><Ico n="plus" size={20} />{full ? `ครบ ${MAX_ACCOUNTS} บัญชีแล้ว` : 'เพิ่มบัญชี'}</button>
         {accounts.length >= 2 && <button type="button" className="mk-btn soft wide" onClick={() => setTransfer(true)}><Ico n="swap" size={20} />โอนเงินระหว่างบัญชี</button>}
         {transfers.length > 0 && (
           <div className="acc-tr">
@@ -118,13 +122,14 @@ export function AccountsSheet({ open, onClose }: { open: boolean; onClose: () =>
                 <li key={t.id}>
                   <span className="t"><b>{nameOf(t.from)} → {nameOf(t.to)}</b><small>{dayShort(t.date)}{t.note ? ` · ${t.note}` : ''}</small></span>
                   <span className="v">{baht(t.amount)}</span>
-                  <button type="button" className="mk-iconbtn" aria-label={`ลบการโอน ${nameOf(t.from)} ไป ${nameOf(t.to)}`} onClick={() => ledger.removeTransfer(t.id)}><Ico n="trash" size={16} /></button>
+                  <button type="button" className="mk-iconbtn" aria-label={`ลบการโอน ${nameOf(t.from)} ไป ${nameOf(t.to)}`} onClick={() => ledger.removeTransfer(t.id)}><Ico n="trash" size={18} /></button>
                 </li>
               ))}
             </ul>
           </div>
         )}
-        {accounts.length > 0 && <p className="mk-help" style={{ textAlign: 'center', margin: 0 }}>แตะสมุดเพื่อเปลี่ยนสี · แก้ชื่อหรือยอดตั้งต้นแล้วกดติ๊กถูกเพื่อบันทึก</p>}
+        </div>
+        </div>}
       </div>
     </Sheet>
   )

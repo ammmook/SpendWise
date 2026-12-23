@@ -10,10 +10,10 @@ const useDesktop = () => typeof window !== 'undefined' && window.matchMedia('(mi
 const stack: symbol[] = []
 
 /**
- * Bottom sheet (drag handle to dismiss) on phones, centered dialog from 700px up (`wide` = two columns).
+ * Bottom sheet (drag handle to dismiss) on phones, centered dialog from 700px up (`mid` = a long list, `wide` = two columns).
  * `full` fills the screen beside the menu, slides up on phones, and draws its own header and close button.
  */
-export function Sheet({ open, onClose, title, kind = '', children }: { open: boolean; onClose: () => void; title: string; kind?: '' | 'wide' | 'full'; children: ReactNode }) {
+export function Sheet({ open, onClose, title, kind = '', children }: { open: boolean; onClose: () => void; title: string; kind?: '' | 'mid' | 'wide' | 'full'; children: ReactNode }) {
   const controls = useDragControls()
   const desktop = useDesktop()
   const full = kind === 'full'

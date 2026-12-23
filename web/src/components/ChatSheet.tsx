@@ -8,13 +8,13 @@ import { inlineMd } from '../lib/inlineMd'
 import { RULES_KEY } from '../lib/recurring'
 import { useChat } from '../lib/useChat'
 import { Sheet } from './Sheet'
-import { MukiAvatar } from './MukiAvatar'
-import { Ico } from './Ui'
+import { Mukky } from './Mukky'
+import { CatIcon, Ico } from './Ui'
 
 export const CHAT_SUGGESTIONS = [
-  { icon: '🐷', text: 'ถ้าเดือนหน้าอยากออม 5,000 ต้องลดอะไร?' },
-  { icon: '🔍', text: 'เดือนนี้ใช้เกินหมวดไหนบ้าง?' },
-  { icon: '🥧', text: 'แบ่งเงินเดือนยังไงดี?' },
+  { icon: 'saving', text: 'ถ้าเดือนหน้าอยากออม 5,000 ต้องลดอะไร?' },
+  { icon: 'debt', text: 'เดือนนี้ใช้เกินหมวดไหนบ้าง?' },
+  { icon: 'salary', text: 'แบ่งเงินเดือนยังไงดี?' },
 ] as const
 const MAX_INPUT = 500
 
@@ -58,30 +58,31 @@ function ChatBody({ chat }: { chat: NonNullable<ReturnType<typeof useAuth>['api'
   return (
     <div className="sheet-body chat">
       <div className="chat-head">
-        <MukiAvatar size={52} mood={busy ? 'think' : 'happy'} className="muki-float" />
+        <Mukky pose={busy ? 'chat-think' : 'chat-face'} move size={64} />
         <div className="chat-who">
           <h2>มุกิมันนี่</h2>
-          <small><i className="chat-dot" />นักบัญชีส่วนตัว</small>
+          <small>นักบัญชีส่วนตัว</small>
         </div>
-        {messages.length > 0 && <button type="button" className="chat-new" onClick={reset}><Ico n="newchat" size={16} />New chat</button>}
+        {messages.length > 0 && <button type="button" className="mk-iconbtn" onClick={reset} aria-label="New chat"><Ico n="newchat" size={20} /></button>}
       </div>
       <p className="chat-note">แชทนี้ไม่ถูกบันทึก ปิดแล้วหายหมด · AI เห็นสรุปรายรับรายจ่ายและแผนออมของคุณ · ไม่ใช่นักวางแผนการเงินมืออาชีพ</p>
 
       <div className="chat-list" role="log" aria-live="polite" aria-label="บทสนทนา">
         {messages.length === 0 && (
           <div className="chat-empty">
-            <div className="chat-hero"><i className="sp s1" /><i className="sp s2" /><i className="sp s3" /><MukiAvatar size={104} full mood="wink" className="muki-float" /></div>
-            <div className="chat-hi">ฮัลโหล{me.data?.displayName ? ` ${me.data.displayName}` : ''}~ มุกิมันนี่เอง! 💖<br />วันนี้อยากให้ช่วยดูเรื่องเงินตรงไหนดีนะ</div>
+            <Mukky pose="chat-hello" move pet size={230} />
+            <h3>ฮัลโหล{me.data?.displayName ? ` ${me.data.displayName}` : ''}~ มุกิมันนี่เอง! 💖</h3>
+            <p className="muted">วันนี้อยากให้ช่วยดูเรื่องเงินตรงไหนดีนะ</p>
             <div className="chat-sugs">
               {CHAT_SUGGESTIONS.map((s) => (
-                <button key={s.text} type="button" className="mk-chip" disabled={!ready} onClick={() => void send(s.text)}><span aria-hidden="true">{s.icon}</span>{s.text}</button>
+                <button key={s.text} type="button" disabled={!ready} onClick={() => void send(s.text)}><CatIcon k={s.icon} size={48} title="" />{s.text}</button>
               ))}
             </div>
           </div>
         )}
         {messages.map((m, i) => (
           <div key={i} className={'chat-row ' + m.role}>
-            {m.role === 'assistant' && <MukiAvatar size={34} mood={m.content ? 'happy' : 'think'} className={m.content ? '' : 'muki-float'} />}
+            {m.role === 'assistant' && <Mukky pose={m.content ? 'chat-face' : 'chat-think'} move={!m.content} size={42} />}
             <div className={'chat-msg ' + m.role}>
               {m.content ? (m.role === 'assistant' ? inlineMd(m.content) : m.content) : <span className="chat-typing" role="status" aria-label="มุกิมันนี่กำลังพิมพ์"><i /><i /><i /></span>}
             </div>
@@ -90,7 +91,7 @@ function ChatBody({ chat }: { chat: NonNullable<ReturnType<typeof useAuth>['api'
         {error && (
           <div className="chat-err" role="alert">
             <span>{error}</span>
-            <button type="button" className="mk-btn sec sm" onClick={() => void retry()}>ลองใหม่</button>
+            <button type="button" className="mk-btn sm" onClick={() => void retry()}>ลองใหม่</button>
           </div>
         )}
         {failed && <div className="chat-err" role="alert"><span>โหลดข้อมูลการเงินไม่สำเร็จ ลองปิดแล้วเปิดใหม่นะ</span></div>}

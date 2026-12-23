@@ -1,7 +1,7 @@
 import { motion } from 'motion/react'
 import type { Account } from '../lib/accounts'
 import type { Kind } from '../lib/types'
-import { PassbookArt, PassbookIcon } from './PassbookArt'
+import { PassbookIcon } from './PassbookArt'
 import { Field, Ico } from './Ui'
 
 interface Props { accounts: Account[]; value: string; onChange: (id: string) => void; kind: Kind; onManage?: () => void }
@@ -11,7 +11,7 @@ export function AccountPicker({ accounts, value, onChange, kind, onManage }: Pro
   return (
     <Field label={kind === 'expense' ? 'จ่ายจากบัญชี' : 'เข้าบัญชี'}>
       {accounts.length === 0 ? (
-        <button type="button" className="acc-none" onClick={onManage}><PassbookArt empty size={56} /><span><b>ยังไม่มีบัญชี</b><small>แตะเพื่อเพิ่ม (ข้ามไปก่อนก็ได้)</small></span><Ico n="right" size={18} /></button>
+        <button type="button" className="acc-none" onClick={onManage}><PassbookIcon tone="pink" size={48} /><span><b>ยังไม่มีบัญชี</b><small>แตะเพื่อเพิ่ม (ข้ามไปก่อนก็ได้)</small></span><Ico n="right" size={18} /></button>
       ) : (
       <div className="acc-row" role="radiogroup" aria-label="บัญชี">
         {accounts.map((a) => (
