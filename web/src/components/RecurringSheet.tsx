@@ -1,13 +1,16 @@
 import { useQuery } from '@tanstack/react-query'
 import { motion } from 'motion/react'
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import calendar from '../assets/mukky/recurring-calendar.webp'
 import { useAccounts } from '../lib/accounts'
 import { useAuth } from '../lib/auth'
-import { baht, dayShort, todayISO } from '../lib/format'
+import { brandIcon } from '../lib/brandIcon'
+import { baht, dayNum, dayShort, monthOf, todayISO } from '../lib/format'
 import { MAX_RULES, nextDue, useRecurring, type RecurringRule, type RuleDraft } from '../lib/recurring'
+import { dueIn } from '../lib/recurringDates'
 import type { Kind } from '../lib/types'
 import { AccountPicker } from './AccountPicker'
+import { BillCalendar, BillIcon } from './BillCalendar'
 import { Mukky } from './Mukky'
 import { Sheet } from './Sheet'
 import { CatIcon, Field, Ico, Seg } from './Ui'
@@ -77,8 +80,8 @@ function RuleForm({ initial, onSave, onDelete, onBack }: { initial: RecurringRul
               ))}
             </div>
           </Field>
-          <Field label="ชื่อรายการ">
-            <div className="mk-input"><input value={title} maxLength={80} placeholder={kind === 'expense' ? 'เช่น ค่าเช่าห้อง' : 'เช่น เงินเดือน'} onChange={(e) => setTitle(e.target.value)} /></div>
+          <Field label="ชื่อรายการ" id="rc-title" help={kind === 'expense' ? 'พิมพ์ชื่อบริการ เช่น Netflix แล้วไอคอนของบริการจะขึ้นในปฏิทิน' : undefined}>
+            <div className="mk-input">{brandIcon(title) && <BillIcon title={title} cat="other" size={34} />}<input id="rc-title" value={title} maxLength={80} placeholder={kind === 'expense' ? 'เช่น ค่าเช่าห้อง' : 'เช่น เงินเดือน'} onChange={(e) => setTitle(e.target.value)} /></div>
           </Field>
         </div>
       </div>
@@ -104,9 +107,19 @@ export function RecurringSheet({ open, onClose }: { open: boolean; onClose: () =
   const { rules, add, update, remove } = useRecurring()
   const [mode, setMode] = useState<'list' | 'new' | string>('list') // string = rule id being edited
   const editing = rules.find((r) => r.id === mode) ?? null
-  const close = () => { setMode('list'); onClose() }
+  const close = () => { setMode('list'); setDay(null); onClose() }
   const catOf = (id: string) => cats.data?.find((c) => c.id === id)
   const today = todayISO()
+  const [month, setMonth] = useState(monthOf(today))
+  const [day, setDay] = useState<number | null>(null) // day picked on the calendar
+  const list = useRef<HTMLDivElement>(null)
+  const bills = rules.filter((r) => r.active && r.kind === 'expense')
+  const onDay = day === null ? [] : bills.filter((r) => dayNum(dueIn(r.day, month)) === day)
+  const shown = onDay.length ? onDay : rules // a day emptied by an edit falls back to the whole list
+  const pickDay = (d: number | null) => {
+    setDay(d)
+    if (d !== null) requestAnimationFrame(() => list.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }))
+  }
 
   if (open && (mode === 'new' || editing)) return (
     <Sheet open={open} onClose={close} title={editing ? 'แก้รายการประจำ' : 'เพิ่มรายการประจำ'} kind="wide">
@@ -120,7 +133,7 @@ export function RecurringSheet({ open, onClose }: { open: boolean; onClose: () =
       <div className="sheet-body">
         <div>
           <h2 className="title" style={{ margin: 0 }}>รายการประจำ</h2>
-          <p className="muted" style={{ margin: '2px 0 0' }}>ค่าเช่า สมาชิกรายเดือน ผ่อนบัตร ตั้งครั้งเดียว ไม่ต้องจดซ้ำทุกเดือน</p>
+          {!bills.length && <p className="muted" style={{ margin: '2px 0 0' }}>ค่าเช่า สมาชิกรายเดือน ผ่อนบัตร ตั้งครั้งเดียว ไม่ต้องจดซ้ำทุกเดือน</p>}
         </div>
         {rules.length === 0 && (
           <motion.div className="acc-empty" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
@@ -130,14 +143,20 @@ export function RecurringSheet({ open, onClose }: { open: boolean; onClose: () =
             <button type="button" className="mk-btn" onClick={() => setMode('new')}><Ico n="plus" size={22} />เพิ่มรายการแรก</button>
           </motion.div>
         )}
-        {rules.length > 0 && <ul className="rc-list">
-          {rules.map((r, i) => {
+        {bills.length > 0 && <BillCalendar rules={bills} month={month} onMonth={(m) => { setMonth(m); setDay(null) }} day={onDay.length ? day : null} onDay={pickDay} catKey={(id) => catOf(id)?.key ?? 'other'} />}
+        {rules.length > 0 && <div ref={list}>
+          {bills.length > 0 && <div className="day-h rc-h">
+            <h3>{onDay.length ? dayShort(dueIn(day!, month)) : 'ทั้งหมด'}</h3>
+            {onDay.length > 0 && <button type="button" onClick={() => setDay(null)}>ดูทั้งหมด</button>}
+          </div>}
+          <ul className="rc-list">
+          {shown.map((r, i) => {
             const c = catOf(r.categoryId)
             const acc = accounts.find((a) => a.id === r.accountId)
             return (
               <motion.li key={r.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.03 }}>
                 <button type="button" className={'rc-item' + (r.active ? '' : ' paused')} onClick={() => setMode(r.id)} aria-label={`แก้ ${r.title || c?.name || 'รายการประจำ'}`}>
-                  <CatIcon k={c?.key ?? 'other'} size={52} tile />
+                  <BillIcon title={r.title} cat={c?.key ?? 'other'} size={52} />
                   <span className="t">
                     <b>{r.title || c?.name || 'รายการประจำ'}</b>
                     <small>ทุกวันที่ {r.day}{acc ? ` · ${acc.name}` : ''} · {r.active ? `ครั้งถัดไป ${dayShort(nextDue(r.day, today))}` : 'พักอยู่'}</small>
@@ -147,7 +166,7 @@ export function RecurringSheet({ open, onClose }: { open: boolean; onClose: () =
               </motion.li>
             )
           })}
-        </ul>}
+        </ul></div>}
         {rules.length > 0 && <button type="button" className="mk-btn wide" disabled={rules.length >= MAX_RULES} onClick={() => setMode('new')}><Ico n="plus" size={22} />เพิ่มรายการประจำ</button>}
       </div>
     </Sheet>
