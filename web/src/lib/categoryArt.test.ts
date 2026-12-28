@@ -1,18 +1,18 @@
-import { existsSync, readdirSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { CATEGORY_ART, categoryArt, findIcons } from './categoryArt'
 
 describe('category icons', () => {
   const ids = Object.keys(CATEGORY_ART)
+  const files = Object.keys(import.meta.glob('../assets/categories/*')).map((f) => f.split('/').pop()!)
 
   it('has a picture and an id the server accepts for every entry', () => {
     for (const id of ids) {
       expect(id).toMatch(/^[a-z0-9-]{1,32}$/)
-      expect(existsSync(`src/assets/categories/${id}.webp`), id).toBe(true)
+      expect(files, id).toContain(`${id}.webp`)
       expect(categoryArt(id).src, id).toBeTruthy()
     }
     // and no picture was drawn but left out of the picker
-    expect(readdirSync('src/assets/categories').map((f) => f.replace('.webp', '')).sort()).toEqual([...ids].sort())
+    expect(files.map((f) => f.replace('.webp', '')).sort()).toEqual([...ids].sort())
     expect(ids).toHaveLength(72)
     expect(new Set(ids.map((id) => CATEGORY_ART[id].name)).size).toBe(72)
   })
