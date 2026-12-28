@@ -248,7 +248,7 @@
 /* ===== recurring ===== */
 /* an app icon as phones draw it; a category picture sits on its pale tile at the same size */
 .bill-ic { display: block; flex: none; border-radius: 24%; object-fit: cover; box-shadow: 0 0 0 1px rgba(51, 9, 31, .07); }
-.bill-ic.cat { padding: 7%; object-fit: contain; }
+.bill-ic.cat { padding: 4px; object-fit: contain; }
 .bill { margin: 0 -20px; padding: 0 20px; overflow-x: clip; } /* a turning sheet may swing past the sides, but never makes the window scroll sideways */
 .bill-sum { text-align: center; } .bill-sum b, .bill-sum span { display: block; }
 .bill-sum b { font-family: var(--display); font-weight: 600; font-size: clamp(38px, 12vw, 52px); line-height: 1.25; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
