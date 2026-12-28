@@ -1,15 +1,26 @@
 // Offline demo backend: same contract as the Go API, persisted in localStorage.
 import { CATEGORY_ART } from './categoryArt'
-import { computeBalances } from './balances'
 import { todayISO } from './format'
+import { ApiError } from './realApi'
 import { dueDates, nextDue } from './recurringDates'
 import { computeDay, computeSummary } from './summary'
-import type { Account, AccountFull, Api, Category, Profile, RecurringRule, RuleDraft, Tone, Transfer, Tx } from './types'
+import type { Account, AccountFull, Api, Category, CategoryFull, Kind, Profile, RecurringRule, RuleDraft, Tone, Transfer, Tx } from './types'
+
+/** balance = opening + income − expense (rows tagged with the account) + transfers in − transfers out.
+ *  The real server computes this in SQL. */
+export function computeBalances(accounts: Pick<Account, 'id'>[], opening: Record<string, number>, txs: Tx[], transfers: Transfer[]): Record<string, number> {
+  const out: Record<string, number> = {}
+  for (const a of accounts) out[a.id] = opening[a.id] ?? 0
+  for (const t of txs) if (t.account && t.account.id in out) out[t.account.id] += t.kind === 'income' ? t.amount : -t.amount
+  for (const t of transfers) { if (t.from in out) out[t.from] -= t.amount; if (t.to in out) out[t.to] += t.amount }
+  for (const k of Object.keys(out)) out[k] = r2(out[k])
+  return out
+}
 
 const KEY = 'mukky.demo.v1'
 const ORDER = ['food', 'travel', 'shopping', 'family', 'trip', 'debt', 'saving', 'subscription', 'other', 'salary', 'side', 'owed']
 export const CATEGORIES: Category[] = ORDER.map((key) => ({
-  id: `cat-${key}`, key, name: CATEGORY_ART[key].name, kind: ['salary', 'side', 'owed'].includes(key) ? 'income' : 'expense',
+  id: `cat-${key}`, key, icon: key, name: CATEGORY_ART[key].name, kind: ['salary', 'side', 'owed'].includes(key) ? 'income' : 'expense',
 }))
 const cat = (key: string) => CATEGORIES.find((c) => c.key === key)!
 
@@ -20,9 +31,11 @@ const DEFAULT_ACCOUNTS: Account[] = [
   { id: 'acc-bank', name: 'บัญชีธนาคาร', tone: 'mint' },
 ]
 const MAX_RULES = 30
+const MAX_CUSTOM_CATEGORIES = 30
 interface Store {
   txs: Tx[]; seq: number; accounts: Account[]; profile: Omit<Profile, 'stats'>
   opening: Record<string, number>; transfers: Transfer[]; rules: RecurringRule[]
+  ownCats: Category[]; catEdits: Record<string, { name?: string; icon?: string }> // edits to the defaults, by category id
 }
 
 type Seed = [string, string, number, string] // date, categoryKey, amount, title
@@ -43,12 +56,12 @@ function seedStore(): Store {
   const txs: Tx[] = SEED.map(([date, key, amount, title], i) => ({
     id: `t${String(i + 1).padStart(6, '0')}`, kind: cat(key).kind, amount, title, date, category: cat(key), account: null,
   }))
-  return { txs, seq: txs.length, accounts: DEFAULT_ACCOUNTS.map((a) => ({ ...a })), opening: {}, transfers: [], rules: [], profile: { id: 'demo', displayName: 'มุกกี้', email: 'mukky@example.com', monthlyBudget: null, salary: null } }
+  return { txs, seq: txs.length, accounts: DEFAULT_ACCOUNTS.map((a) => ({ ...a })), opening: {}, transfers: [], rules: [], ownCats: [], catEdits: {}, profile: { id: 'demo', displayName: 'มุกกี้', email: 'mukky@example.com', monthlyBudget: null, salary: null } }
 }
 const load = (): Store => {
   try {
     const raw = localStorage.getItem(KEY)
-    if (raw) { const s = JSON.parse(raw) as Store; return { ...s, accounts: s.accounts ?? DEFAULT_ACCOUNTS.map((a) => ({ ...a })), opening: s.opening ?? {}, transfers: s.transfers ?? [], rules: s.rules ?? [] } } // older saves lacked these
+    if (raw) { const s = JSON.parse(raw) as Store; return { ...s, accounts: s.accounts ?? DEFAULT_ACCOUNTS.map((a) => ({ ...a })), opening: s.opening ?? {}, transfers: s.transfers ?? [], rules: s.rules ?? [], ownCats: s.ownCats ?? [], catEdits: s.catEdits ?? {} } } // older saves lacked these
   } catch { /* corrupt → reseed */ }
   const s = seedStore(); localStorage.setItem(KEY, JSON.stringify(s)); return s
 }
@@ -57,16 +70,31 @@ const wait = <T,>(v: T) => new Promise<T>((r) => setTimeout(() => r(v), 120)) //
 const fail = (message: string): never => { throw new Error(message) }
 /** '' / undefined → no account; an unknown id is rejected like the server does. */
 const accountOf = (s: Store, id?: string): Account | null => (id ? s.accounts.find((a) => a.id === id) ?? fail('ข้อมูลไม่ครบหรือไม่ถูกต้อง') : null)
-/** Transactions keep the account id; name/tone are looked up so renames show everywhere. */
-const view = (s: Store, t: Tx): Tx => ({ ...t, account: (t.account && s.accounts.find((a) => a.id === t.account!.id)) || null })
+/** The defaults with the user's changes, then the user's own, expenses first: the order the server uses. */
+const catsOf = (s: Store): CategoryFull[] => {
+  const all = [...CATEGORIES.map((c) => ({ ...c, ...s.catEdits[c.id], custom: false, edited: c.id in s.catEdits })), ...s.ownCats.map((c) => ({ ...c, custom: true, edited: false }))]
+  return [...all.filter((c) => c.kind === 'expense'), ...all.filter((c) => c.kind === 'income')]
+}
+const plain = ({ id, key, name, kind, icon }: Category): Category => ({ id, key, name, kind, icon })
+const catOf = (s: Store, id: string) => catsOf(s).find((c) => c.id === id)
+/** Transactions keep the account and category ids; names and pictures are looked up so changes show everywhere. */
+const view = (s: Store, t: Tx): Tx => ({ ...t, category: plain(catOf(s, t.category.id) ?? t.category), account: (t.account && s.accounts.find((a) => a.id === t.account!.id)) || null })
 
 const r2 = (n: number) => Math.round(n * 100) / 100
 const full = (s: Store, a: Account): AccountFull => ({ ...a, openingBalance: s.opening[a.id] ?? 0, balance: computeBalances(s.accounts, s.opening, s.txs, s.transfers)[a.id] ?? 0 })
 const BAD = 'ข้อมูลไม่ครบหรือไม่ถูกต้อง'
+/** Same rules as the server; id '' = a new category. */
+function checkCat(s: Store, id: string, kind: Kind, rawName: string, icon: string) {
+  const name = rawName.trim(), n = [...name].length
+  if (n < 1 || n > 24 || !/^[a-z0-9-]{1,32}$/.test(icon) || (kind !== 'expense' && kind !== 'income')) fail(BAD)
+  if (catsOf(s).some((c) => c.id !== id && c.kind === kind && c.name.toLowerCase() === name.toLowerCase())) throw new ApiError(409, 'มีหมวดชื่อนี้อยู่แล้ว')
+  return name
+}
+const quote = (v: string) => `"${v.replace(/"/g, '""')}"` // names and titles may hold commas
 const uid = (p: string) => `${p}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`
 
 function checkRule(s: Store, d: RuleDraft) {
-  const c = CATEGORIES.find((x) => x.id === d.categoryId)
+  const c = catOf(s, d.categoryId)
   if (!c || c.kind !== d.kind || !(d.amount > 0) || !Number.isInteger(d.day) || d.day < 1 || d.day > 31 || d.title.trim().length > 80) fail(BAD)
   if (d.accountId && !s.accounts.some((a) => a.id === d.accountId)) fail(BAD)
 }
@@ -78,7 +106,7 @@ function generateDue(s: Store) {
     if (!r.active || r.nextDue > today) continue
     const { dates, next } = dueDates(r.day, r.nextDue, today)
     for (const date of dates) {
-      s.txs.push({ id: `t${String(++s.seq).padStart(6, '0')}`, kind: r.kind, amount: r.amount, title: r.title, date, category: CATEGORIES.find((c) => c.id === r.categoryId)!, account: accountOf(s, r.accountId) })
+      s.txs.push({ id: `t${String(++s.seq).padStart(6, '0')}`, kind: r.kind, amount: r.amount, title: r.title, date, category: plain(catOf(s, r.categoryId)!), account: accountOf(s, r.accountId) })
     }
     r.nextDue = next; changed = true
   }
@@ -86,9 +114,52 @@ function generateDue(s: Store) {
 }
 
 export const demoApi: Api = {
-  categories: () => wait(CATEGORIES),
+  categories: () => wait(catsOf(load())),
+  createCategory: async (d) => {
+    const s = load(); const name = checkCat(s, '', d.kind, d.name, d.icon)
+    if (s.ownCats.length >= MAX_CUSTOM_CATEGORIES) fail(BAD)
+    const id = uid('cat')
+    s.ownCats.push({ id, key: `c_${id}`, name, kind: d.kind, icon: d.icon })
+    save(s); return wait(catOf(s, id)!)
+  },
+  updateCategory: async (id, p) => {
+    const s = load(); const cur = catOf(s, id)
+    if (!cur) return fail('ไม่พบรายการนี้')
+    if (p.name === undefined && p.icon === undefined) fail(BAD)
+    const icon = p.icon ?? cur.icon
+    // an unchanged name is not checked again: after a reset two categories may share one
+    const name = p.name === undefined || p.name.trim() === cur.name ? cur.name : checkCat(s, id, cur.kind, p.name, icon)
+    if (!/^[a-z0-9-]{1,32}$/.test(icon)) fail(BAD)
+    if (cur.custom) s.ownCats = s.ownCats.map((c) => (c.id === id ? { ...c, name, icon } : c))
+    else {
+      const base = CATEGORIES.find((c) => c.id === id)!
+      s.catEdits[id] = { ...(name !== base.name ? { name } : {}), ...(icon !== base.icon ? { icon } : {}) }
+      if (!Object.keys(s.catEdits[id]).length) delete s.catEdits[id] // the default typed back
+    }
+    save(s); return wait(catOf(s, id)!)
+  },
+  resetCategory: async (id) => {
+    const s = load(); const cur = catOf(s, id)
+    if (!cur || cur.custom) fail('ไม่พบรายการนี้')
+    delete s.catEdits[id]
+    save(s); return wait(catOf(s, id)!)
+  },
+  deleteCategory: async (id, moveTo) => {
+    const s = load(); const cur = catOf(s, id)
+    if (!cur?.custom) return fail('ไม่พบรายการนี้')
+    if (moveTo) {
+      const to = catOf(s, moveTo)
+      if (!to || to.id === id || to.kind !== cur.kind) return fail(BAD)
+      s.txs = s.txs.map((t) => (t.category.id === id ? { ...t, category: plain(to) } : t))
+      s.rules = s.rules.map((r) => (r.categoryId === id ? { ...r, categoryId: to.id } : r))
+    } else if (s.txs.some((t) => t.category.id === id) || s.rules.some((r) => r.categoryId === id)) {
+      throw new ApiError(409, 'หมวดนี้ยังมีรายการอยู่ เลือกหมวดที่จะย้ายไปก่อนนะ')
+    }
+    s.ownCats = s.ownCats.filter((c) => c.id !== id)
+    save(s); return wait(undefined)
+  },
   day: (date) => { const s = load(); return wait(computeDay(date, todayISO(), s.txs.map((t) => view(s, t)))) },
-  summary: (month) => { const s = load(); return wait(computeSummary(month, s.txs, todayISO(), s.profile.monthlyBudget)) },
+  summary: (month) => { const s = load(); return wait(computeSummary(month, s.txs.map((t) => view(s, t)), todayISO(), s.profile.monthlyBudget)) },
   transactions: ({ month, kind, category, q }) => {
     const needle = (q ?? '').trim().toLowerCase()
     const st = load()
@@ -99,16 +170,16 @@ export const demoApi: Api = {
     return wait(out)
   },
   createTx: async (i) => {
-    const s = load(); const c = CATEGORIES.find((x) => x.id === i.categoryId)
+    const s = load(); const c = catOf(s, i.categoryId)
     if (!c || c.kind !== i.kind || !(i.amount > 0)) fail('ข้อมูลไม่ครบหรือไม่ถูกต้อง')
-    const t: Tx = { id: `t${String(++s.seq).padStart(6, '0')}`, kind: i.kind, amount: i.amount, title: i.title.trim(), date: i.date, category: c!, account: accountOf(s, i.accountId) }
+    const t: Tx = { id: `t${String(++s.seq).padStart(6, '0')}`, kind: i.kind, amount: i.amount, title: i.title.trim(), date: i.date, category: plain(c!), account: accountOf(s, i.accountId) }
     s.txs.push(t); save(s); return wait(view(s, t))
   },
   updateTx: async (id, i) => {
-    const s = load(); const idx = s.txs.findIndex((t) => t.id === id); const c = CATEGORIES.find((x) => x.id === i.categoryId)
+    const s = load(); const idx = s.txs.findIndex((t) => t.id === id); const c = catOf(s, i.categoryId)
     if (idx < 0) fail('ไม่พบรายการนี้')
     if (!c || c.kind !== i.kind || !(i.amount > 0)) fail('ข้อมูลไม่ครบหรือไม่ถูกต้อง')
-    s.txs[idx] = { ...s.txs[idx], kind: i.kind, amount: i.amount, title: i.title.trim(), date: i.date, category: c!, account: accountOf(s, i.accountId) }
+    s.txs[idx] = { ...s.txs[idx], kind: i.kind, amount: i.amount, title: i.title.trim(), date: i.date, category: plain(c!), account: accountOf(s, i.accountId) }
     save(s); return wait(view(s, s.txs[idx]))
   },
   deleteTx: (id) => { const s = load(); s.txs = s.txs.filter((t) => t.id !== id); save(s); return wait(undefined) },
@@ -170,9 +241,10 @@ export const demoApi: Api = {
   },
   updateMe: (p) => { const s = load(); s.profile = { ...s.profile, ...p } as Store['profile']; save(s); return wait(s.profile) },
   exportMonth: async (month) => {
-    const rows = load().txs.filter((t) => t.date.startsWith(month)).sort((a, b) => (a.date < b.date ? -1 : 1))
+    const s = load()
+    const rows = s.txs.map((t) => view(s, t)).filter((t) => t.date.startsWith(month)).sort((a, b) => (a.date < b.date ? -1 : 1))
     const csv = '﻿วันที่,ประเภท,หมวดหมู่,ชื่อรายการ,จำนวนเงิน\n' + rows.map((t) =>
-      [t.date, t.kind === 'income' ? 'รายรับ' : 'รายจ่าย', t.category.name, `"${t.title.replace(/"/g, '""')}"`, t.kind === 'income' ? t.amount : -t.amount].join(',')).join('\n')
+      [t.date, t.kind === 'income' ? 'รายรับ' : 'รายจ่าย', quote(t.category.name), quote(t.title), t.kind === 'income' ? t.amount : -t.amount].join(',')).join('\n')
     return { blob: new Blob([csv], { type: 'text/csv;charset=utf-8' }), filename: `mukky-money-${month}.csv` }
   },
 }
@@ -188,4 +260,3 @@ export const demoUsers = {
     return u[email.toLowerCase()] === pw
   },
 }
-export const resetDemo = () => { localStorage.removeItem(KEY) }

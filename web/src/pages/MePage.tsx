@@ -3,6 +3,7 @@ import { motion } from 'motion/react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { AccountsSheet } from '../components/AccountsSheet'
+import { CategoriesSheet } from '../components/CategoriesSheet'
 import { Mukky } from '../components/Mukky'
 import { RecurringSheet } from '../components/RecurringSheet'
 import { SalaryPlanner } from '../components/SalaryPlanner'
@@ -11,6 +12,7 @@ import { useToast } from '../components/Toast'
 import { Ico } from '../components/Ui'
 import { useAccounts } from '../lib/accounts'
 import { isDemo, useAuth } from '../lib/auth'
+import { useCategories } from '../lib/categories'
 import { monthOf, todayISO } from '../lib/format'
 import { useRecurring } from '../lib/recurring'
 import type { ProfilePatch } from '../lib/types'
@@ -23,10 +25,11 @@ export default function MePage() {
   const toast = useToast()
   const nav = useNavigate()
   const me = useQuery({ queryKey: ['me'], queryFn: api.me })
-  const cats = useQuery({ queryKey: ['cats'], queryFn: api.categories, staleTime: Infinity })
+  const { categories } = useCategories()
   const { accounts } = useAccounts()
   const [accOpen, setAccOpen] = useState(false)
   const [rcOpen, setRcOpen] = useState(false)
+  const [catOpen, setCatOpen] = useState(false)
   const { rules } = useRecurring()
   const [edit, setEdit] = useState<Edit>(null)
   const [val, setVal] = useState('')
@@ -69,7 +72,7 @@ export default function MePage() {
           <h2>การเงินของฉัน</h2>
           <Row icon="wallet" label="บัญชีของฉัน" value={`${accounts.length} บัญชี`} onClick={() => setAccOpen(true)} />
           <Row icon="repeat" label="รายการประจำ" value={`${rules.length} รายการ`} onClick={() => setRcOpen(true)} />
-          <Row icon="tag" label="หมวดหมู่" value={`${cats.data?.length ?? 12} หมวด`} onClick={() => toast({ tone: 'info', text: 'หมวดหมู่เริ่มต้น 12 หมวด แก้ไขเองได้เร็วๆ นี้' })} />
+          <Row icon="tag" label="หมวดหมู่" value={`${categories.length || 12} หมวด`} onClick={() => setCatOpen(true)} />
           <Row icon="download" label="ส่งออก Excel" value={exp.isPending ? 'กำลังสร้าง…' : isDemo ? 'CSV เดือนนี้' : 'เดือนนี้'} onClick={() => exp.mutate()} />
         </section>
         <section>
@@ -83,6 +86,7 @@ export default function MePage() {
 
       <AccountsSheet open={accOpen} onClose={() => setAccOpen(false)} />
       <RecurringSheet open={rcOpen} onClose={() => setRcOpen(false)} />
+      <CategoriesSheet open={catOpen} onClose={() => setCatOpen(false)} />
       <Sheet open={edit === 'name'} onClose={() => setEdit(null)} title="แก้ไขชื่อ">
         <form className="sheet-body" onSubmit={(e) => { e.preventDefault(); val.trim() && patch.mutate({ displayName: val.trim() }) }}>
           <h2 className="title" style={{ margin: 0 }}>ข้อมูลส่วนตัว</h2>

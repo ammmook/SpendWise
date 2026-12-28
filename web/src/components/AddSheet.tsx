@@ -8,6 +8,7 @@ import { useAccounts } from '../lib/accounts'
 import type { VoiceDraft } from '../lib/voice'
 import { AccountPicker } from './AccountPicker'
 import { AccountsSheet } from './AccountsSheet'
+import { CategoriesSheet } from './CategoriesSheet'
 import { Mukky } from './Mukky'
 import { Sheet } from './Sheet'
 import { useToast } from './Toast'
@@ -31,12 +32,13 @@ export function AddSheet({ open, onClose, editing, defaultDate }: Props) {
   const [accountId, setAccountId] = useState('') // '' = no account (optional)
   const [voice, setVoice] = useState(false)
   const [manage, setManage] = useState(false)
+  const [manageCats, setManageCats] = useState(false)
   const [confirmDel, setConfirmDel] = useState(false)
   const amountRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => { // reset whenever the sheet opens
     if (!open) return
-    setTried(false); setVoice(false); setConfirmDel(false); setManage(false); setAccountId(editing?.account?.id ?? '')
+    setTried(false); setVoice(false); setConfirmDel(false); setManage(false); setManageCats(false); setAccountId(editing?.account?.id ?? '')
     setKind(editing?.kind ?? 'expense'); setAmount(editing ? String(editing.amount) : ''); setCatId(editing?.category.id ?? '')
     setTitle(editing?.title ?? ''); setDate(editing?.date ?? defaultDate ?? todayISO())
     const t = setTimeout(() => amountRef.current?.focus({ preventScroll: true }), 350)
@@ -44,8 +46,9 @@ export function AddSheet({ open, onClose, editing, defaultDate }: Props) {
   }, [open, editing, defaultDate]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const shown = useMemo(() => (cats.data ?? []).filter((c) => c.kind === kind), [cats.data, kind])
+  const picked = shown.some((c) => c.id === catId) // false again when the chosen one is deleted while managing
   const n = Number(amount)
-  const missing = !(n > 0) ? 'ใส่จำนวนเงินก่อนนะ' : !catId ? 'เลือกหมวดหมู่ก่อนนะ' : ''
+  const missing = !(n > 0) ? 'ใส่จำนวนเงินก่อนนะ' : !picked ? 'เลือกหมวดหมู่ก่อนนะ' : ''
 
   const save = useMutation({
     mutationFn: () => {
@@ -111,16 +114,17 @@ export function AddSheet({ open, onClose, editing, defaultDate }: Props) {
           <div className="add-right">
             <AccountPicker accounts={accounts} value={accountId} onChange={(id) => setAccountId((cur) => (cur === id ? '' : id))} kind={kind} onManage={() => setManage(true)} />
 
-            <Field label="หมวดหมู่" error={tried && !catId && n > 0 ? 'เลือกหมวดหมู่ก่อนนะ' : undefined}>
+            <Field label="หมวดหมู่" error={tried && !picked && n > 0 ? 'เลือกหมวดหมู่ก่อนนะ' : undefined}>
               <div className="mk-cats">
                 {shown.map((c, i) => (
                   <motion.button type="button" key={c.id} className={'mk-cat' + (catId === c.id ? ' on' : '')} onClick={() => { setCatId(c.id); navigator.vibrate?.(6) }}
                     aria-pressed={catId === c.id} initial={{ opacity: 0, scale: 0.85 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: i * 0.025, type: 'spring', stiffness: 400, damping: 26 }}
                     whileTap={{ scale: 0.92 }}>
-                    <motion.span animate={catId === c.id ? { scale: [1, 1.18, 1], rotate: [0, -6, 0] } : {}} transition={{ duration: 0.35 }}><CatIcon k={c.key} size={92} /></motion.span>
+                    <motion.span animate={catId === c.id ? { scale: [1, 1.18, 1], rotate: [0, -6, 0] } : {}} transition={{ duration: 0.35 }}><CatIcon k={c.icon} size={92} title="" /></motion.span>
                     {c.name}
                   </motion.button>
                 ))}
+                <button type="button" className="mk-cat" onClick={() => setManageCats(true)}><span className="cat-gear"><Ico n="pen" size={26} /></span>จัดการหมวด</button>
               </div>
             </Field>
 
@@ -155,6 +159,7 @@ export function AddSheet({ open, onClose, editing, defaultDate }: Props) {
       <VoiceEntry categories={cats.data ?? []} accounts={accounts} onApply={applyVoice} onCancel={() => setVoice(false)} />
     </Sheet>
     <AccountsSheet open={open && manage} onClose={() => setManage(false)} />
+    <CategoriesSheet open={open && manageCats} onClose={() => setManageCats(false)} startKind={kind} onCreated={(c) => { setKind(c.kind); setCatId(c.id); setManageCats(false) }} />
     </>
   )
 }

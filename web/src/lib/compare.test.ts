@@ -4,7 +4,7 @@ import type { Tx } from './types'
 
 let n = 0
 const tx = (date: string, amount: number, key = 'food', kind: 'expense' | 'income' = 'expense'): Tx => ({
-  id: String(++n), kind, amount, title: '', date, category: { id: key, key, name: key, kind }, account: null,
+  id: String(++n), kind, amount, title: '', date, category: { id: key, key, name: key, kind, icon: key }, account: null,
 })
 
 describe('compareMonths', () => {

@@ -9,7 +9,7 @@
   --line: #f3d3e0; --off: #f5e9ee; --off-ink: #7b6270;
   --r-card: 32px; --r-field: 18px; --r-tile: 14px; --r-pill: 999px;
   --display: "Kodchasan", "Anuphan", sans-serif;
-  --text: "Anuphan", "Noto Sans Thai", system-ui, sans-serif;
+  --text: "Anuphan", system-ui, sans-serif;
   --float: 0 18px 40px -12px rgba(120, 16, 64, .28);
   --spring: cubic-bezier(.3, 1.6, .5, 1);
 }

@@ -11,14 +11,14 @@ import { Ico } from './Ui'
 const WEEKDAYS = ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส']
 
 /** The service's own app icon; anything we have no icon for (rent, instalments) keeps its category picture. */
-export function BillIcon({ title, cat, size }: { title: string; cat: string; size?: number }) {
+export function BillIcon({ title, icon, size }: { title: string; icon: string; size?: number }) {
   const brand = brandIcon(title)
-  const art = categoryArt(cat)
+  const art = categoryArt(icon)
   return <img className={'bill-ic' + (brand ? '' : ' cat')} src={brand ?? art.src} width={size} height={size} alt="" draggable={false} style={brand ? undefined : { background: art.tint }} />
 }
 
 /** One month's sheet. */
-function Leaf({ rules, month, day, onDay, catKey, hidden }: { rules: RecurringRule[]; month: string; day: number | null; onDay: (d: number | null) => void; catKey: (id: string) => string; hidden?: boolean }) {
+function Leaf({ rules, month, day, onDay, catIcon, hidden }: { rules: RecurringRule[]; month: string; day: number | null; onDay: (d: number | null) => void; catIcon: (id: string) => string; hidden?: boolean }) {
   const today = todayISO()
   const count = daysInMonth(month)
   const lead = parseISO(`${month}-01`).getUTCDay()
@@ -41,7 +41,7 @@ function Leaf({ rules, month, day, onDay, catKey, hidden }: { rules: RecurringRu
           return (
             <button type="button" key={d} className={'bill-day due' + (now ? ' now' : '')} aria-pressed={day === d} aria-label={`วันที่ ${d} ${names}`} title={names} onClick={() => onDay(day === d ? null : d)}>
               <span className={'bill-pile' + (due.length > 1 ? ' many' : '')}>
-                {due.slice(0, 2).reverse().map((r) => <BillIcon key={r.id} title={r.title} cat={catKey(r.categoryId)} />)}
+                {due.slice(0, 2).reverse().map((r) => <BillIcon key={r.id} title={r.title} icon={catIcon(r.categoryId)} />)}
                 {due.length > 2 && <em>+{due.length - 2}</em>}
                 <b>{d}</b>
               </span>
@@ -55,16 +55,16 @@ function Leaf({ rules, month, day, onDay, catKey, hidden }: { rules: RecurringRu
 }
 
 /** Wall calendar of the month's bills: each due day shows who gets paid. `rules` are the active expenses only. */
-export function BillCalendar({ rules, month, onMonth, day, onDay, catKey }: {
+export function BillCalendar({ rules, month, onMonth, day, onDay, catIcon }: {
   rules: RecurringRule[]; month: string; onMonth: (m: string) => void
-  day: number | null; onDay: (d: number | null) => void; catKey: (id: string) => string
+  day: number | null; onDay: (d: number | null) => void; catIcon: (id: string) => string
 }) {
   const today = todayISO()
   const still = useReducedMotion()
   const [was, setWas] = useState(month)
   const [turn, setTurn] = useState<{ from: string; dir: 1 | -1 } | null>(null) // the sheet being turned right now
   if (was !== month) { setWas(month); setTurn(still ? null : { from: was, dir: month > was ? 1 : -1 }) }
-  const leaf = { rules, day, onDay, catKey }
+  const leaf = { rules, day, onDay, catIcon }
   const total = rules.reduce((n, r) => n + r.amount, 0)
   const [name] = monthLong(turn ? turn.from : month).split(' ') // changes once the sheet is down
 

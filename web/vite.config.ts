@@ -29,5 +29,5 @@ export default defineConfig({
     // Origin is rewritten so the Go server's CORS allow-list (localhost:5173) accepts POST/PATCH/DELETE coming through a tunnel
     proxy: { '/api': { target: 'http://localhost:8080', headers: { Origin: 'http://localhost:5173' } } },
   },
-  test: { environment: 'node', setupFiles: ['./src/test-setup.ts'], clearMocks: true, restoreMocks: true },
+  test: { environment: 'node', setupFiles: ['@testing-library/jest-dom/vitest'], clearMocks: true, restoreMocks: true },
 })

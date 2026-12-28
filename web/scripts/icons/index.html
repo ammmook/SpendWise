@@ -1,0 +1,7 @@
+<!doctype html>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+  const fail = (e) => fetch('/fail', { method: 'POST', body: String(e?.stack ?? e) })
+  addEventListener('error', (e) => fail(e.error ?? e.message))
+  import('./studio.js').then((m) => m.run(new URLSearchParams(location.search).get('only'))).catch(fail)
+</script>

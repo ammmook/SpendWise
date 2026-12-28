@@ -16,6 +16,18 @@ type Category struct {
 	Key  string `json:"key"`
 	Name string `json:"name"`
 	Kind string `json:"kind"`
+	Icon string `json:"icon"`
+}
+
+// CategoryFull is a category as the /categories endpoints return it, with what the user may do to it.
+type CategoryFull struct {
+	Category
+	Custom bool `json:"custom"` // the user's own: can be deleted
+	Edited bool `json:"edited"` // a changed default: can be reset
+}
+
+func CategoryFullOf(c models.Category) CategoryFull {
+	return CategoryFull{Category: Category{ID: c.ID, Key: c.Key, Name: c.Name, Kind: c.Kind, Icon: c.Icon}, Custom: c.Custom, Edited: c.Edited}
 }
 
 type Account struct {
@@ -90,10 +102,10 @@ type Stats struct {
 	DaysRecorded          int `json:"daysRecorded"`
 }
 
-func Categories(cs []models.Category) []Category {
-	out := make([]Category, 0, len(cs))
+func Categories(cs []models.Category) []CategoryFull {
+	out := make([]CategoryFull, 0, len(cs))
 	for _, c := range cs {
-		out = append(out, Category{ID: c.ID, Key: c.Key, Name: c.Name, Kind: c.Kind})
+		out = append(out, CategoryFullOf(c))
 	}
 	return out
 }
@@ -108,7 +120,7 @@ func TransactionOf(t models.Transaction) Transaction {
 		Account: acc,
 		ID: t.ID, Kind: t.Kind, Amount: t.Amount.Baht(), Title: t.Title,
 		Date:     FormatDate(t.Date),
-		Category: Category{ID: t.CategoryID, Key: t.CategoryKey, Name: t.Category, Kind: t.Kind},
+		Category: Category{ID: t.CategoryID, Key: t.CategoryKey, Name: t.Category, Kind: t.Kind, Icon: t.CategoryIcon},
 	}
 }
 
@@ -180,7 +192,7 @@ func MonthSummaryOf(s models.MonthSummary) MonthSummary {
 			pct = float64(int64(float64(c.Total)/float64(s.Expense)*1000+0.5)) / 10
 		}
 		out.ByCategory = append(out.ByCategory, CategoryTotal{
-			Category: Category{ID: c.CategoryID, Key: c.Key, Name: c.Name, Kind: models.KindExpense},
+			Category: Category{ID: c.CategoryID, Key: c.Key, Name: c.Name, Kind: models.KindExpense, Icon: c.Icon},
 			Total:    c.Total.Baht(), Percent: pct,
 		})
 	}

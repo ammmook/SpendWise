@@ -12,15 +12,6 @@ import (
 	"mukky/server/internal/views"
 )
 
-func (c *Controller) Categories(g *gin.Context) {
-	cs, err := c.Store.ListCategories(g, middleware.UserID(g))
-	if err != nil {
-		fail(g, err)
-		return
-	}
-	g.JSON(http.StatusOK, gin.H{"items": views.Categories(cs)})
-}
-
 func (c *Controller) Summary(g *gin.Context) {
 	y, m, err := parseMonth(g.Query("month"), c.today())
 	if err != nil {

@@ -14,6 +14,7 @@ type Transaction struct {
 	ID          string
 	CategoryID  string
 	CategoryKey string
+	CategoryIcon string
 	Category    string
 	Kind        string
 	Amount      Money
@@ -50,17 +51,18 @@ func (in TransactionInput) Validate() error {
 }
 
 const txSelect = `
-  select t.id::text, t.category_id::text, c.key, c.name, t.kind,
+  select t.id::text, t.category_id::text, c.key, coalesce(o.icon, c.icon, c.key), coalesce(o.name, c.name), t.kind,
          (t.amount*100)::bigint, t.title, t.occurred_on, t.created_at,
          a.id::text, a.name, a.tone
   from money_transactions t join money_categories c on c.id = t.category_id
+  left join money_category_overrides o on o.category_id = c.id and o.user_id = t.user_id
   left join money_accounts a on a.id = t.account_id`
 
 func scanTx(r pgx.Row) (Transaction, error) {
 	var t Transaction
 	var a int64
 	var accID, accName, accTone *string
-	err := r.Scan(&t.ID, &t.CategoryID, &t.CategoryKey, &t.Category, &t.Kind, &a, &t.Title, &t.Date, &t.CreatedAt,
+	err := r.Scan(&t.ID, &t.CategoryID, &t.CategoryKey, &t.CategoryIcon, &t.Category, &t.Kind, &a, &t.Title, &t.Date, &t.CreatedAt,
 		&accID, &accName, &accTone)
 	t.Amount = Money(a)
 	if accID != nil && accName != nil && accTone != nil {
@@ -80,7 +82,7 @@ func (s *Store) ListTransactions(ctx context.Context, userID string, f TxFilter)
 	rows, err := s.pool.Query(ctx, txSelect+`
 	  where t.user_id=$1 and t.occurred_on between $2 and $3
 	    and ($4='' or t.kind=$4) and ($5='' or t.category_id::text=$5)
-	    and ($6='' or t.title ilike '%'||$6||'%' or c.name ilike '%'||$6||'%')
+	    and ($6='' or t.title ilike '%'||$6||'%' or coalesce(o.name, c.name) ilike '%'||$6||'%')
 	  order by t.occurred_on desc, t.created_at desc`,
 		userID, f.From, f.To, f.Kind, f.CategoryID, escapeLike(f.Query))
 	if err != nil {

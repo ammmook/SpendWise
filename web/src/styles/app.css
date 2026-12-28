@@ -477,3 +477,18 @@
   .mk-prof { padding: 20px 28px 28px; } .mk-prof img { width: 250px; height: 250px; }
   .sum-top { gap: 20px; } .sum-two { gap: 40px; }
 }
+
+/* ===== categories ===== */
+.cat-show { display: grid; place-items: center; min-height: 172px; border-radius: 28px; background: var(--shell); }
+.cat-move { width: 100%; max-height: 46dvh; overflow-y: auto; }
+.mk-cat .cat-gear { display: grid; place-items: center; width: 64px; height: 64px; margin: auto; border-radius: 50%; background: var(--shell); color: var(--berry); } .mk-cat:hover .cat-gear { background: var(--petal); }
+.ip { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.ip-list { max-height: min(380px, 48dvh); overflow-y: auto; padding: 4px; margin: -4px; scrollbar-width: thin; scrollbar-color: var(--petal) transparent; }
+.ip-list section + section { margin-top: 12px; }
+.ip-list h3 { font-family: var(--text); font-size: 14px; line-height: 24px; letter-spacing: 0; color: var(--ink-2); }
+.ip-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 6px; }
+.ip-ic { position: relative; display: grid; place-items: center; height: 76px; border-radius: 20px; cursor: pointer; transition: background .2s; }
+.ip-ic:hover { background: var(--shell); }
+.ip-ic input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.ip-ic:has(:checked) { background: var(--petal); box-shadow: inset 0 0 0 2px var(--ink); }
+.ip-ic:has(:focus-visible) { outline: 3px solid var(--berry); outline-offset: 1px; }

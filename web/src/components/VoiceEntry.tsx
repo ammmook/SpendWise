@@ -2,11 +2,10 @@ import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Account } from '../lib/accounts'
 import { amountWidth } from '../lib/format'
-import type { Category, Kind } from '../lib/types'
+import type { CategoryFull, Kind } from '../lib/types'
 import { parseVoice, type VoiceDraft } from '../lib/voice'
 import { Mukky } from './Mukky'
-import { PassbookIcon } from './PassbookArt'
-import { CatIcon, Ico } from './Ui'
+import { CatIcon, Ico, PassbookIcon } from './Ui'
 
 interface Rec { lang: string; interimResults: boolean; onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null; onend: (() => void) | null; onerror: (() => void) | null; start(): void; stop(): void }
 const getSR = (): (new () => Rec) | undefined => {
@@ -14,7 +13,7 @@ const getSR = (): (new () => Rec) | undefined => {
   return w.SpeechRecognition ?? w.webkitSpeechRecognition
 }
 
-interface Props { categories: Category[]; accounts: Account[]; onApply: (d: VoiceDraft) => void; onCancel: () => void }
+interface Props { categories: CategoryFull[]; accounts: Account[]; onApply: (d: VoiceDraft) => void; onCancel: () => void }
 
 /** Speak-to-add panel, in its own window over the add page. Listens → transcript → parsed chips → confirm. */
 export function VoiceEntry({ categories, accounts, onApply, onCancel }: Props) {
@@ -84,7 +83,7 @@ export function VoiceEntry({ categories, accounts, onApply, onCancel }: Props) {
 
             <div className="vr-meta">
               <button type="button" className={'vr-chip' + (cat ? '' : ' miss')} onClick={() => setPick(pick === 'cat' ? null : 'cat')} aria-expanded={pick === 'cat'}>
-                {cat ? <><CatIcon k={cat.key} size={34} />{cat.name}</> : 'เลือกหมวดหมู่'}
+                {cat ? <><CatIcon k={cat.icon} size={34} title="" />{cat.name}</> : 'เลือกหมวดหมู่'}
               </button>
               {acc && (
                 <span className="vr-chip acc">
@@ -100,7 +99,7 @@ export function VoiceEntry({ categories, accounts, onApply, onCancel }: Props) {
                 <motion.div className="vr-pick" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }}>
                   {pick === 'cat'
                     ? categories.filter((c) => c.kind === kind).map((c) => (
-                      <button type="button" key={c.id} className={'vr-chip' + (c.key === catKey ? ' on' : '')} onClick={() => { setOv({ ...ov, cat: c.key }); setPick(null) }}><CatIcon k={c.key} size={34} />{c.name}</button>))
+                      <button type="button" key={c.id} className={'vr-chip' + (c.key === catKey ? ' on' : '')} onClick={() => { setOv({ ...ov, cat: c.key }); setPick(null) }}><CatIcon k={c.icon} size={34} title="" />{c.name}</button>))
                     : accounts.map((a) => (
                       <button type="button" key={a.id} className="vr-chip" onClick={() => { setOv({ ...ov, acc: a.id }); setPick(null) }}><PassbookIcon tone={a.tone} size={34} />{a.name}</button>))}
                 </motion.div>

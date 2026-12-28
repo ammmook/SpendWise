@@ -46,7 +46,7 @@ export default function TransactionsPage() {
     out: q.data?.filter((t) => t.kind === 'expense').reduce((s, t) => s + t.amount, 0) ?? 0,
   }), [q.data])
   const topCats = useMemo(() => {
-    const m = new Map<string, { key: string; name: string; total: number }>()
+    const m = new Map<string, { key: string; icon: string; name: string; total: number }>()
     q.data?.forEach((t) => { if (t.kind === 'expense') m.set(t.category.id, { ...t.category, total: (m.get(t.category.id)?.total ?? 0) + t.amount }) })
     return [...m.values()].sort((a, b) => b.total - a.total).slice(0, 5)
   }, [q.data])
@@ -69,8 +69,8 @@ export default function TransactionsPage() {
 
       <div className="chips" role="group" aria-label="หมวดหมู่">
         {visibleCats.map((c) => (
-          <button key={c.id} className={'mk-chip' + (cat === c.id ? ' on' : '')} aria-pressed={cat === c.id} style={{ ['--t' as string]: categoryArt(c.key).tint }} onClick={() => setCat(cat === c.id ? '' : c.id)}>
-            <CatIcon k={c.key} size={32} />{c.name}</button>
+          <button key={c.id} className={'mk-chip' + (cat === c.id ? ' on' : '')} aria-pressed={cat === c.id} style={{ ['--t' as string]: categoryArt(c.icon).tint }} onClick={() => setCat(cat === c.id ? '' : c.id)}>
+            <CatIcon k={c.icon} size={32} title="" />{c.name}</button>
         ))}
       </div>
 
@@ -96,7 +96,7 @@ export default function TransactionsPage() {
           <h2>สรุปตามตัวกรอง</h2>
           <div className="line big in"><span>รายรับ</span><b>{totals.in > 0 && '+'}{baht(totals.in)}</b></div>
           <div className="line big"><span>รายจ่าย</span><b>{totals.out > 0 && '-'}{baht(totals.out)}</b></div>
-          {topCats.map((c) => <div key={c.key} className="line"><span><CatIcon k={c.key} size={40} title="" />{c.name}</span><b>{baht(c.total)}</b></div>)}
+          {topCats.map((c) => <div key={c.key} className="line"><span><CatIcon k={c.icon} size={40} title="" />{c.name}</span><b>{baht(c.total)}</b></div>)}
           <p className="muted">{q.data.length} รายการในเดือนนี้</p>
         </aside>
       )}

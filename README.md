@@ -15,11 +15,11 @@ cd web && npm i && npm run dev
 
 ## รันของจริง
 1. Supabase: สร้างโปรเจกต์ (ไม่ต้องรัน SQL เอง)
-2. `server/.env` (ดู `.env.example`) → `cd server && go run ./cmd/api` — API จะ apply migration ทั้งหมด (001–007) ให้เองทุกครั้งที่เริ่ม (รันซ้ำได้ปลอดภัย) หรือใช้ `-migrate` เพื่อ apply แล้วออก
+2. `server/.env` (ดู `.env.example`) → `cd server && go run ./cmd/api` — API จะ apply migration ทั้งหมด ให้เองทุกครั้งที่เริ่ม (รันซ้ำได้ปลอดภัย) หรือใช้ `-migrate` เพื่อ apply แล้วออก
 3. `web/.env.local` → `VITE_API_URL`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`
 
 ## API (`/api/v1`, Bearer = Supabase JWT)
-`GET /me` `PATCH /me` · `GET /categories` · `GET|POST /transactions` `PATCH|DELETE /transactions/:id` ·
+`GET /me` `PATCH /me` · `GET|POST /categories` `PATCH|DELETE /categories/:id` `POST /categories/:id/reset` (ชื่อ/รูปที่แก้เป็นของผู้ใช้คนนั้น; ลบหมวดที่มีรายการต้องส่ง `?moveTo=<id>`) · `GET|POST /transactions` `PATCH|DELETE /transactions/:id` ·
 `GET /days/:date` · `GET /summary?month=YYYY-MM` · `GET /export?month=YYYY-MM` (xlsx) ·
 `POST /chat` (แชท AI, สตรีมข้อความ — ดูหัวข้อด้านล่าง)
 
@@ -27,6 +27,8 @@ cd web && npm i && npm run dev
 
 ## ทดสอบ
 `cd server && go test ./...` · `cd web && npm test`
+
+เทสต์ SQL ของหมวดหมู่จะถูกข้าม ถ้าไม่ตั้ง `TEST_DATABASE_URL` เป็น Postgres เปล่าในเครื่อง (ห้ามใช้ฐานจริง; เทสต์รับเฉพาะ localhost)
 
 ## แชท AI วางแผนเงิน
 ปุ่มแชท "มุกิมันนี่" (มุมจอบนมือถือ / ใน sidebar บนเดสก์ท็อป) คุยกับ Gemini (ฟรี) เรื่อง "ถ้าเดือนหน้า…" โดย AI เห็นสรุปรายรับรายจ่าย 3 เดือน เงินออม แผน 50/30/20 ยอดบัญชี และรายการประจำของผู้ใช้คนนั้น

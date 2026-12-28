@@ -75,13 +75,13 @@ function RuleForm({ initial, onSave, onDelete, onBack }: { initial: RecurringRul
             <div className="mk-cats">
               {shown.map((c) => (
                 <button type="button" key={c.id} className={'mk-cat' + (catId === c.id ? ' on' : '')} aria-pressed={catId === c.id} onClick={() => setCatId(c.id)}>
-                  <span><CatIcon k={c.key} size={64} /></span>{c.name}
+                  <span><CatIcon k={c.icon} size={64} title="" /></span>{c.name}
                 </button>
               ))}
             </div>
           </Field>
           <Field label="ชื่อรายการ" id="rc-title" help={kind === 'expense' ? 'พิมพ์ชื่อบริการ เช่น Netflix แล้วไอคอนของบริการจะขึ้นในปฏิทิน' : undefined}>
-            <div className="mk-input">{brandIcon(title) && <BillIcon title={title} cat="other" size={34} />}<input id="rc-title" value={title} maxLength={80} placeholder={kind === 'expense' ? 'เช่น ค่าเช่าห้อง' : 'เช่น เงินเดือน'} onChange={(e) => setTitle(e.target.value)} /></div>
+            <div className="mk-input">{brandIcon(title) && <BillIcon title={title} icon="other" size={34} />}<input id="rc-title" value={title} maxLength={80} placeholder={kind === 'expense' ? 'เช่น ค่าเช่าห้อง' : 'เช่น เงินเดือน'} onChange={(e) => setTitle(e.target.value)} /></div>
           </Field>
         </div>
       </div>
@@ -143,7 +143,7 @@ export function RecurringSheet({ open, onClose }: { open: boolean; onClose: () =
             <button type="button" className="mk-btn" onClick={() => setMode('new')}><Ico n="plus" size={22} />เพิ่มรายการแรก</button>
           </motion.div>
         )}
-        {bills.length > 0 && <BillCalendar rules={bills} month={month} onMonth={(m) => { setMonth(m); setDay(null) }} day={onDay.length ? day : null} onDay={pickDay} catKey={(id) => catOf(id)?.key ?? 'other'} />}
+        {bills.length > 0 && <BillCalendar rules={bills} month={month} onMonth={(m) => { setMonth(m); setDay(null) }} day={onDay.length ? day : null} onDay={pickDay} catIcon={(id) => catOf(id)?.icon ?? 'other'} />}
         {rules.length > 0 && <div ref={list}>
           {bills.length > 0 && <div className="day-h rc-h">
             <h3>{onDay.length ? dayShort(dueIn(day!, month)) : 'ทั้งหมด'}</h3>
@@ -156,7 +156,7 @@ export function RecurringSheet({ open, onClose }: { open: boolean; onClose: () =
             return (
               <motion.li key={r.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.03 }}>
                 <button type="button" className={'rc-item' + (r.active ? '' : ' paused')} onClick={() => setMode(r.id)} aria-label={`แก้ ${r.title || c?.name || 'รายการประจำ'}`}>
-                  <BillIcon title={r.title} cat={c?.key ?? 'other'} size={52} />
+                  <BillIcon title={r.title} icon={c?.icon ?? 'other'} size={52} />
                   <span className="t">
                     <b>{r.title || c?.name || 'รายการประจำ'}</b>
                     <small>ทุกวันที่ {r.day}{acc ? ` · ${acc.name}` : ''} · {r.active ? `ครั้งถัดไป ${dayShort(nextDue(r.day, today))}` : 'พักอยู่'}</small>

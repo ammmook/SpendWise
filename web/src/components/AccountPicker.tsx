@@ -1,8 +1,7 @@
 import { motion } from 'motion/react'
 import type { Account } from '../lib/accounts'
 import type { Kind } from '../lib/types'
-import { PassbookIcon } from './PassbookArt'
-import { Field, Ico } from './Ui'
+import { Field, Ico, PassbookIcon } from './Ui'
 
 interface Props { accounts: Account[]; value: string; onChange: (id: string) => void; kind: Kind; onManage?: () => void }
 

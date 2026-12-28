@@ -2,17 +2,17 @@
 import { addMonths, daysInMonth } from './format'
 import type { Tx } from './types'
 
-export interface CatChange { key: string; name: string; cur: number; prev: number; diff: number; pct: number | null }
+export interface CatChange { key: string; icon: string; name: string; cur: number; prev: number; diff: number; pct: number | null }
 export interface MonthCompare { upto: number; cur: number; prev: number; diff: number; pct: number; changes: CatChange[] }
 
 const r2 = (n: number) => Math.round(n * 100) / 100
 const r1 = (n: number) => Math.round(n * 10) / 10
 
 function expenseByCat(txs: Tx[], month: string, upto: number) {
-  const m = new Map<string, { name: string; total: number }>()
+  const m = new Map<string, { icon: string; name: string; total: number }>()
   for (const t of txs) {
     if (t.kind !== 'expense' || !t.date.startsWith(month) || Number(t.date.slice(8)) > upto) continue
-    const c = m.get(t.category.key) ?? { name: t.category.name, total: 0 }
+    const c = m.get(t.category.key) ?? { icon: t.category.icon, name: t.category.name, total: 0 }
     c.total += t.amount; m.set(t.category.key, c)
   }
   return m
@@ -32,7 +32,8 @@ export function compareMonths(month: string, today: string, curTxs: Tx[], prevTx
   const keys = new Set([...cur.keys(), ...prev.keys()])
   const changes = [...keys].map((key): CatChange => {
     const c = cur.get(key)?.total ?? 0, p = prev.get(key)?.total ?? 0
-    return { key, name: (cur.get(key) ?? prev.get(key))!.name, cur: r2(c), prev: r2(p), diff: r2(c - p), pct: p > 0 ? r1(((c - p) / p) * 100) : null }
+    const { icon, name } = (cur.get(key) ?? prev.get(key))!
+    return { key, icon, name, cur: r2(c), prev: r2(p), diff: r2(c - p), pct: p > 0 ? r1(((c - p) / p) * 100) : null }
   }).filter((c) => c.diff !== 0).sort((a, b) => Math.abs(b.diff) - Math.abs(a.diff))
   return { upto, cur: curTotal, prev: prevTotal, diff: r2(curTotal - prevTotal), pct: r1(((curTotal - prevTotal) / prevTotal) * 100), changes }
 }

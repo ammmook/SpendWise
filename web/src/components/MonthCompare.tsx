@@ -58,7 +58,7 @@ export function MonthCompare({ month }: { month: string }) {
         <ul className="cmp-list">
           {top.map((x) => (
             <li key={x.key}>
-              <CatIcon k={x.key} size={44} />
+              <CatIcon k={x.icon} size={44} title="" />
               <span className="n">{x.name}</span>
               <span className={'chip ' + (x.pct === null ? '' : x.diff > 0 ? 'up' : 'down')}>{x.pct === null ? 'หมวดใหม่' : `${x.diff > 0 ? 'มากขึ้น' : 'น้อยลง'} ${pctText(x.pct)}`}</span>
               <span className={'v ' + (x.diff > 0 ? 'up' : 'down')}>{x.diff > 0 ? 'เพิ่ม' : 'ลด'} {baht(x.diff)}</span>

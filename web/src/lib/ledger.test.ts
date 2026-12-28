@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest'
-import { computeBalances } from './balances'
+import { computeBalances } from './demoApi'
 import type { Transfer, Tx } from './types'
 
 const tx = (kind: 'income' | 'expense', amount: number, account: string | null): Tx => ({
-  id: Math.random().toString(), kind, amount, title: '', date: '2026-12-01', category: { id: 'c', key: 'food', name: 'อาหาร', kind },
+  id: Math.random().toString(), kind, amount, title: '', date: '2026-12-01', category: { id: 'c', key: 'food', name: 'อาหาร', kind, icon: 'food' },
   account: account ? { id: account, name: account, tone: 'mint' } : null,
 })
 const tr = (from: string, to: string, amount: number): Transfer => ({ id: from + to, from, to, amount, date: '2026-12-01', note: '' })

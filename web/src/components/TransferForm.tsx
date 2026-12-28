@@ -2,8 +2,7 @@ import { useState } from 'react'
 import type { Account } from '../lib/accounts'
 import { baht, dayShort, todayISO } from '../lib/format'
 import type { Transfer } from '../lib/ledger'
-import { PassbookIcon } from './PassbookArt'
-import { Field, Ico } from './Ui'
+import { Field, Ico, PassbookIcon } from './Ui'
 
 function Pick({ label, accounts, value, onChange }: { label: string; accounts: Account[]; value: string; onChange: (id: string) => void }) {
   return (

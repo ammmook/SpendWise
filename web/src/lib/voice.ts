@@ -1,7 +1,7 @@
 // Voice → draft transaction. Front-end only: turns a Thai transcript into kind / amount / category / account guesses.
 // TODO(backend): swap parseVoice for a server call (or LLM) if keyword matching is not enough.
 import type { Account } from './accounts'
-import type { Category, Kind } from './types'
+import type { CategoryFull, Kind } from './types'
 
 export interface VoiceDraft { kind: Kind; amount: number; categoryKey: string; accountId: string; title: string }
 
@@ -27,11 +27,13 @@ export function parseAmount(text: string): number {
   return Math.round(Number(m[1]) * (UNITS[(m[2] ?? '').toLowerCase()] ?? 1) * 100) / 100
 }
 
-export function parseVoice(text: string, categories: Category[], accounts: Account[]): VoiceDraft {
+export function parseVoice(text: string, categories: CategoryFull[], accounts: Account[]): VoiceDraft {
   const t = text.toLowerCase()
   const amount = parseAmount(t)
   const hit = KEYWORDS.find(([key, words]) => words.some((w) => t.includes(w)) && categories.some((c) => c.key === key))
-  const cat = hit ? categories.find((c) => c.key === hit[0]) : undefined
+  // a name the user chose wins over the built-in words; the longest one if several are said ("ค่าแมว" over "แมว")
+  const own = categories.filter((c) => (c.custom || c.edited) && c.name.length > 1 && t.includes(c.name.toLowerCase())).sort((a, b) => b.name.length - a.name.length)[0]
+  const cat = own ?? (hit ? categories.find((c) => c.key === hit[0]) : undefined)
   const kind: Kind = cat ? cat.kind : INCOME_WORDS.some((w) => t.includes(w)) ? 'income' : 'expense'
   const acc = accounts.find((a) => t.includes(a.name.toLowerCase()))
   const title = text.replace(/\d[\d,.]*\s*(ร้อย|พัน|หมื่น|แสน|k)?/gi, '').replace(/บาท|จ่าย|รายจ่าย|รายรับ|รับ/g, '').replace(/\s+/g, ' ').trim()

@@ -10,6 +10,7 @@ import (
 type CategoryTotal struct {
 	CategoryID string
 	Key        string
+	Icon       string
 	Name       string
 	Total      Money
 }
@@ -78,7 +79,7 @@ func ComputeSummary(year int, month time.Month, txs []Transaction, today time.Ti
 			}
 			c := cats[t.CategoryID]
 			if c == nil {
-				c = &CategoryTotal{CategoryID: t.CategoryID, Key: t.CategoryKey, Name: t.Category}
+				c = &CategoryTotal{CategoryID: t.CategoryID, Key: t.CategoryKey, Icon: t.CategoryIcon, Name: t.Category}
 				cats[t.CategoryID] = c
 			}
 			c.Total += t.Amount

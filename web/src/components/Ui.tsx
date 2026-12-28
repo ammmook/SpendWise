@@ -4,6 +4,13 @@ import { categoryArt } from '../lib/categoryArt'
 import { baht } from '../lib/format'
 import { Mukky } from './Mukky'
 
+const books = import.meta.glob<string>('../assets/passbooks/*.webp', { eager: true, query: '?url', import: 'default' })
+
+/** 3D passbook in the account's colour. */
+export function PassbookIcon({ tone, size = 24 }: { tone: string; size?: number }) {
+  return <img className="pb-ico" src={books[`../assets/passbooks/${tone}.webp`]} width={size} height={size} alt="" draggable={false} />
+}
+
 const P: Record<string, string> = {
   day: 'M6 5h12a2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V7a2 2 0 012-2zM4 10h16M9 3v4M15 3v4',
   list: 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01',

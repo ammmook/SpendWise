@@ -1,5 +1,9 @@
 export type Kind = 'expense' | 'income'
-export interface Category { id: string; key: string; name: string; kind: Kind }
+/** `key` says which default it is (savings and food are counted by it); `icon` is the picture to show, an id in categoryArt. */
+export interface Category { id: string; key: string; name: string; kind: Kind; icon: string }
+/** A category as /categories returns it: `custom` = the user's own (can be deleted), `edited` = a changed default (can be reset). */
+export interface CategoryFull extends Category { custom: boolean; edited: boolean }
+export interface CategoryDraft { name: string; kind: Kind; icon: string }
 export type Tone = 'yellow' | 'mint' | 'pink' | 'sky' | 'violet' | 'orange'
 export interface Account { id: string; name: string; tone: Tone }
 /** An account as /accounts returns it: with its opening balance and live balance. */
@@ -44,7 +48,12 @@ export interface ProfilePatch { displayName?: string; monthlyBudget?: number | n
 export interface ChatMessage { role: 'user' | 'assistant'; content: string }
 
 export interface Api {
-  categories(): Promise<Category[]>
+  categories(): Promise<CategoryFull[]>
+  createCategory(d: CategoryDraft): Promise<CategoryFull>
+  updateCategory(id: string, p: { name?: string; icon?: string }): Promise<CategoryFull>
+  resetCategory(id: string): Promise<CategoryFull>
+  /** Rejects with a 409 ApiError when the category still has entries and there is no moveTo. */
+  deleteCategory(id: string, moveTo?: string): Promise<void>
   day(date: string): Promise<DayView>
   summary(month: string): Promise<MonthSummary>
   transactions(q: TxQuery): Promise<Tx[]>

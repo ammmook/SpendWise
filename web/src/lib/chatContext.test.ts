@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest'
 import { buildChatContext, CONTEXT_MAX } from './chatContext'
 import type { AccountFull, MonthSummary, Profile, RecurringRule } from './types'
 
-const food = { id: 'c1', key: 'food', name: 'อาหาร', kind: 'expense' as const }
+const food = { id: 'c1', key: 'food', icon: 'food', name: 'อาหาร', kind: 'expense' as const }
 const summary = (month: string, over: Partial<MonthSummary> = {}): MonthSummary => ({
   month, empty: false, income: 20000, expense: 12000, balance: 8000, savings: 3000, spentPercent: 60, avgPerDay: 400, daysElapsed: 30, budget: null,
   byCategory: [{ category: food, total: 5000, percent: 41.7 }], daily: [], ...over,

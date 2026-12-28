@@ -4,10 +4,9 @@ import { MAX_ACCOUNTS, TONES, useAccounts, type Account, type Tone } from '../li
 import { baht, dayShort } from '../lib/format'
 import { useAccountBalances, useLedger } from '../lib/ledger'
 import { Mukky } from './Mukky'
-import { PassbookIcon } from './PassbookArt'
 import { Sheet } from './Sheet'
 import { TransferForm } from './TransferForm'
-import { Ico } from './Ui'
+import { Ico, PassbookIcon } from './Ui'
 
 type RowSave = { name?: string; tone?: Tone; opening?: number }
 
